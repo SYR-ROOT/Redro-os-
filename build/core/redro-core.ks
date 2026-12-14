@@ -20,6 +20,7 @@ spectacle
 plasma-discover
 NetworkManager-wifi
 firewalld
+dracut-live
 kernel
 sudo
 nano
