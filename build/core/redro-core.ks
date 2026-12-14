@@ -8,6 +8,11 @@ rootpw --lock
 firewall --enabled
 selinux --enforcing
 services --enabled=NetworkManager,sddm
+zerombr
+clearpart --all --initlabel
+part /boot/efi --size=600 --fstype=efi
+part /boot --size=1024 --fstype=ext4
+part / --size=16384 --fstype=ext4 --grow
 bootloader --timeout=5
 
 %packages
