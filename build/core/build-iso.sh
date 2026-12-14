@@ -2,20 +2,18 @@
 set -Eeuo pipefail
 
 BUILD_DIR="/var/tmp/redro-core-build"
-RESULT_DIR="/results"
+RESULT_DIR="/results/iso-output"
 KS="/workspace/build/core/redro-core.ks"
 RELEASEVER="45"
 MAX_BYTES="1700000000"
 
-mkdir -p "$BUILD_DIR" "$RESULT_DIR"
+mkdir -p "$BUILD_DIR"
+rm -rf "$RESULT_DIR"
 dnf -y upgrade --refresh
 dnf -y install lorax-lmc-novirt pykickstart qemu-img xorriso isomd5sum squashfs-tools syslinux git-core
 
-if ! command -v livemedia-creator >/dev/null 2>&1; then
-  echo "ERROR: livemedia-creator was not installed." >&2
-  exit 10
-fi
-
+command -v livemedia-creator >/dev/null
+command -v ksvalidator >/dev/null
 ksvalidator "$KS"
 
 livemedia-creator \
@@ -52,5 +50,13 @@ fi
     echo
   done
 } | tee "$RESULT_DIR/BUILD-REPORT.txt"
+
+for iso in "${ISOS[@]}"; do
+  xorriso -indev "$iso" -find / -name vmlinuz -print > "$RESULT_DIR/iso-kernel-files.txt" 2>&1
+  grep -qi 'vmlinuz' "$RESULT_DIR/iso-kernel-files.txt"
+  xorriso -indev "$iso" -find / -name initrd.img -print > "$RESULT_DIR/iso-initrd-files.txt" 2>&1
+  grep -qi 'initrd.img' "$RESULT_DIR/iso-initrd-files.txt"
+  xorriso -indev "$iso" -find / -name BOOTX64.EFI -print > "$RESULT_DIR/iso-uefi-files.txt" 2>&1 || true
+done
 
 find "$RESULT_DIR" -maxdepth 1 -type f -printf '%f %s bytes\n' | sort
