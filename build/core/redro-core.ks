@@ -38,7 +38,7 @@ install -d -m 0755 /etc/sddm.conf.d
 cat > /etc/sddm.conf.d/redro-autologin.conf <<'EOF'
 [Autologin]
 User=redro
-Session=plasmax11
+Session=plasma
 Relogin=false
 EOF
 cat > /etc/sudoers.d/90-redro-live <<'EOF'
@@ -47,7 +47,34 @@ EOF
 chmod 0440 /etc/sudoers.d/90-redro-live
 install -d -m 0755 /etc/skel/Pictures/Redro
 install -d -m 0755 /usr/share/backgrounds/redro
-cat > /etc/os-release.dummy <<'EOF'
-REDRO_EDITION="Redro OS Core"
+install -d -m 0755 /usr/share/redro/showcase
+cat > /etc/redro-release <<'EOF'
+Redro OS Core
+Based on Fedora Linux 45
+Desktop: KDE Plasma
+Build channel: Experimental
 EOF
+%end
+
+%post --nochroot
+set -eux
+install -D -m 0644 "/workspace/assets/images/logo for start.png" "$INSTALL_ROOT/usr/share/pixmaps/redro-logo.png"
+install -D -m 0644 "/workspace/assets/images/wallpaper 1.png" "$INSTALL_ROOT/usr/share/backgrounds/redro/wallpaper-1.png"
+install -D -m 0644 "/workspace/assets/images/wallpaper 2.png" "$INSTALL_ROOT/usr/share/backgrounds/redro/wallpaper-2.png"
+install -D -m 0644 "/workspace/assets/images/wallpaper 3.png" "$INSTALL_ROOT/usr/share/redro/showcase/desktop-concept.png"
+install -d -m 0755 "$INSTALL_ROOT/home/redro/.config"
+cat > "$INSTALL_ROOT/home/redro/.config/plasma-org.kde.plasma.desktop-appletsrc" <<'EOF'
+[Containments][1]
+activityId=
+formfactor=0
+immutability=1
+lastScreen=0
+location=0
+plugin=org.kde.plasma.folder
+wallpaperplugin=org.kde.image
+
+[Containments][1][Wallpaper][org.kde.image][General]
+Image=file:///usr/share/backgrounds/redro/wallpaper-1.png
+EOF
+chown -R 1000:1000 "$INSTALL_ROOT/home/redro"
 %end
