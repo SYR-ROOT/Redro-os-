@@ -1,6 +1,7 @@
 lang en_US.UTF-8
 keyboard --vckeymap=us --xlayouts='us'
 timezone Etc/UTC --utc
+network --bootproto=dhcp --device=link --activate
 url --url=https://download.fedoraproject.org/pub/fedora/linux/releases/45/Everything/x86_64/os/
 repo --name=fedora-updates --mirrorlist=https://mirrors.fedoraproject.org/metalink?repo=updates-released-f45&arch=x86_64
 rootpw --lock
