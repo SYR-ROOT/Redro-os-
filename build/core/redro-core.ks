@@ -55,6 +55,8 @@ firefox-langpacks
 # Graphical application and update path through Fedora package management.
 plasma-discover
 plasma-discover-notifier
+# QtWebEngine requires the matching Qt PDF package in Fedora 45.
+qt6-qtpdf
 PackageKit
 PackageKit-Qt6
 dnf5daemon-server
@@ -105,11 +107,10 @@ google-noto-sans-arabic-vf-fonts
 google-noto-naskh-arabic-vf-fonts
 google-noto-emoji-fonts
 
-# Keep Noto Sans for the hard KDE settings dependency; omit optional Qt PDF.
+# Keep Noto Sans for KDE settings and Qt PDF for Discover's QtWebEngine dependency.
 # These large weak/default desktop payloads are deliberately not included.
 -glibc-all-langpacks
 -plasma-workspace-wallpapers
--qt6-qtpdf
 %end
 
 %post

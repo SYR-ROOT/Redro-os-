@@ -111,8 +111,17 @@ Run #39, ID `49665072897`, used commit `a6ea20cddf9015d37beb71ba16baa0791e1cd22f
 
 The first causal error is a Kickstart exclusion conflict. `kde-settings-plasma-44.0-1.fc45.noarch` requires `google-noto-sans-fonts`, but the trial filtered that exact package out. This prevents `plasma-workspace` and `plasma-desktop` from resolving. Keep the static Noto Sans package. The other log messages about systemd presetting, GRUB overlay path, and build-container DBus are not the package-resolution failure.
 
-## Next controlled trial after Run #39
+## Run #40 failed Qt PDF exclusion candidate
 
-The next profile keeps and audits `google-noto-sans-fonts`, explicitly retains `linux-firmware`, and excludes optional `qt6-qtpdf` (26,077,611 installed bytes in Run #38). Run #36's resolver failure identified missing `qt6-qtwebview`; the next hosted run must still confirm that removing Qt PDF alone resolves. Retain `qt6-qtwebview`, `qt6-qtwebengine`, Discover, AppStream, and all other protected desktop, Arabic, accessibility, firmware/driver, security, installer, network/audio, and boot packages.
+Run #40 tested the Run #39 correction: it kept and audited `google-noto-sans-fonts`, explicitly selected `linux-firmware`, and excluded `qt6-qtpdf` (26,077,611 installed bytes in Run #38). The hosted resolver showed that `qt6-qtwebengine` has a hard exact-version dependency on Qt PDF. That exclusion prevents `qt6-qtwebengine`, `qt6-qtwebview`, and Discover from resolving. Restore and explicitly protect `qt6-qtpdf`; retain `qt6-qtwebview`, `qt6-qtwebengine`, Discover, AppStream, and all other protected desktop, Arabic, accessibility, firmware/driver, security, installer, network/audio, and boot packages.
 
-The exact-name package inventory and audit are in the branch. The next build must report whether the Qt PDF exclusion is valid, the new ISO byte size, and exact firmware presence. No size-compliant ISO exists yet. VM boot, installer, permanent-user security, and hardware validation remain open.
+Run #40 ID `49666947023`, commit `d6a5c207ea93774d1311b0b4a8db161adc89925f`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49666947023. Diagnostics artifact `16940995419`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49666947023/artifacts/16940995419. No RPM installation, ISO, target inventory, checksum, or size measurement completed. Full evidence is in `/home/ubuntu/redro-evidence/run40-results-summary.txt` and `/home/ubuntu/redro-evidence/build40-artifacts/`.
+
+## Next controlled trial after Run #40
+
+Run #41 restores and audits `qt6-qtpdf`, preserves `linux-firmware` and the entire Discover dependency chain, and changes only live filesystem compression: Lorax XZ with `-b 1M -Xdict-size 1M -no-recovery`. Passing custom compression arguments disables Lorax's default x86 BCJ filter. Fedora's SquashFS optimization proposal reports 142 MiB saved on its test media for this 1 MiB block configuration; Redro must measure its own image and test compatibility. Capture and gate the actual superblock as XZ with 1,048,576-byte blocks in `target-squashfs-superblock.txt`. No size-compliant ISO exists yet. VM boot, installer, permanent-user security, and hardware validation remain open.
+
+
+## Run #41 local validation — 2026-12-16
+
+Run #41 edits pass `bash -n`, ShellCheck, Fedora 45 `ksvalidator`, package-profile regression tests, exact target-package requirement tests, target RPM inventory/SquashFS-superblock fixture tests, ISO validator regression tests, GitHub Actions YAML parsing, Lorax compression argument shape/splitting, and `git diff --check`. This is local script/fixture validation only. The hosted build has not yet run; no ISO size, checksum, package manifest, boot, or installer result is available for Run #41.

@@ -12,7 +12,7 @@ fail() {
 [[ -f "$ISO" && -r "$ISO" ]] || fail "ISO is missing or unreadable: $ISO"
 mkdir -p "$RESULTS_DIR"
 
-for cmd in xorriso mount umount mountpoint rpm sort awk wc tr find mktemp; do
+for cmd in xorriso unsquashfs mount umount mountpoint rpm sort awk wc tr find mktemp; do
   command -v "$cmd" >/dev/null 2>&1 || fail "Required target-inventory tool is unavailable: $cmd"
 done
 
@@ -36,6 +36,13 @@ printf 'RPM_INVENTORY_SOURCE=ISO:/LiveOS/squashfs.img\n'
 printf 'Extracting the target runtime from %s\n' "$ISO"
 xorriso -osirrox on -indev "$ISO" -extract /LiveOS/squashfs.img "$SQUASHFS_IMAGE"
 [[ -s "$SQUASHFS_IMAGE" ]] || fail 'The ISO does not contain a non-empty /LiveOS/squashfs.img.'
+unsquashfs -s "$SQUASHFS_IMAGE" > "$TMP_DIR/squashfs-superblock.txt"
+grep -Fq 'Compression xz' "$TMP_DIR/squashfs-superblock.txt" || \
+  fail 'The target runtime is not XZ-compressed as configured.'
+grep -Fq 'Block size 1048576 bytes' "$TMP_DIR/squashfs-superblock.txt" || \
+  fail 'The target runtime does not use the configured 1 MiB SquashFS block size.'
+cp -- "$TMP_DIR/squashfs-superblock.txt" "$RESULTS_DIR/target-squashfs-superblock.txt"
+cat "$RESULTS_DIR/target-squashfs-superblock.txt"
 
 printf 'Mounting the Fedora live runtime read-only as SquashFS.\n'
 mount -t squashfs -o loop,ro "$SQUASHFS_IMAGE" "$ROOT_MOUNT"

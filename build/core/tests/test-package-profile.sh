@@ -16,6 +16,7 @@ if ! grep -Fxq "keyboard --vckeymap=us --xlayouts='us,ara' --switch='grp:alt_shi
 fi
 
 for forbidden in \
+  -qt6-qtpdf \
   -qt6-qtwebengine \
   -qt6-qtwebview \
   -kaccounts-providers \
@@ -26,10 +27,10 @@ for forbidden in \
   fi
 done
 
-grep -Fxq -- '-qt6-qtpdf' "$KS" || {
-  echo 'Core profile should exclude optional Qt PDF while retaining Discover web components.' >&2
+if grep -Fxq -- '-qt6-qtpdf' "$KS"; then
+  echo 'Core profile must retain Qt PDF because Fedora 45 QtWebEngine requires it.' >&2
   exit 1
-}
+fi
 
 for required in \
   @desktop-accessibility \
@@ -40,6 +41,7 @@ for required in \
   espeak-ng \
   plasma-discover \
   plasma-discover-notifier \
+  qt6-qtpdf \
   PackageKit \
   PackageKit-Qt6 \
   dnf5daemon-server \

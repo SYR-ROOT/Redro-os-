@@ -77,6 +77,7 @@ jobs:
             ${{ runner.temp }}/redro-results/target-package-names.txt
             ${{ runner.temp }}/redro-results/target-package-size-summary.txt
             ${{ runner.temp }}/redro-results/target-package-inventory-report.txt
+            ${{ runner.temp }}/redro-results/target-squashfs-superblock.txt
             ${{ runner.temp }}/redro-results/build-host-package-manifest.txt
             ${{ runner.temp }}/redro-results/build-context.txt
           if-no-files-found: error
@@ -98,6 +99,7 @@ jobs:
             ${{ runner.temp }}/redro-results/target-package-names.txt
             ${{ runner.temp }}/redro-results/target-package-size-summary.txt
             ${{ runner.temp }}/redro-results/target-package-inventory-report.txt
+            ${{ runner.temp }}/redro-results/target-squashfs-superblock.txt
             ${{ runner.temp }}/redro-results/iso-output/BUILD-REPORT.txt
             ${{ runner.temp }}/redro-results/iso-output/ISO-VALIDATION.txt
             ${{ runner.temp }}/redro-results/iso-output/iso-*.txt

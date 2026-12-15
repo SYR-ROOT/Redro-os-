@@ -15,6 +15,7 @@ REQUIRED_PACKAGES=(
   plasma-discover
   plasma-discover-notifier
   qt6-qtwebview
+  qt6-qtpdf
   PackageKit
   PackageKit-Qt6
   dnf5daemon-server

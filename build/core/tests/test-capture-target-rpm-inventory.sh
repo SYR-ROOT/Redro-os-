@@ -37,6 +37,12 @@ cat > "$FAKE_BIN/umount" <<'EOF'
 set -Eeuo pipefail
 rm -f -- "${1:?mountpoint path required}/.fake-mounted"
 EOF
+cat > "$FAKE_BIN/unsquashfs" <<'EOF'
+#!/usr/bin/env bash
+set -Eeuo pipefail
+[[ "${1:-}" == '-s' && -s "${2:-}" ]] || { echo "unexpected unsquashfs arguments: $*" >&2; exit 2; }
+printf '%s\n' 'Found a valid SQUASHFS 4:0 superblock' 'Compression xz' 'Block size 1048576 bytes'
+EOF
 cat > "$FAKE_BIN/rpm" <<'EOF'
 #!/usr/bin/env bash
 set -Eeuo pipefail
@@ -76,5 +82,7 @@ PATH="$FAKE_BIN:$PATH" TMPDIR="$TMP" bash "$CAPTURE_SCRIPT" "$ISO" "$TMP/results
 grep -q '^target_rpm_count=2$' "$TMP/results/target-package-inventory-report.txt"
 grep -q '^target_rpm_name_count=2$' "$TMP/results/target-package-inventory-report.txt"
 grep -q '^inventory_source=ISO:/LiveOS/squashfs.img' "$TMP/results/target-package-inventory-report.txt"
+grep -Fxq 'Compression xz' "$TMP/results/target-squashfs-superblock.txt"
+grep -Fxq 'Block size 1048576 bytes' "$TMP/results/target-squashfs-superblock.txt"
 
-printf '%s\n' 'Target RPM inventory regression tests: PASS (ISO extraction, direct-root layout, exact package names, manifest, deterministic size order, inventory report)'
+printf '%s\n' 'Target RPM inventory regression tests: PASS (ISO extraction, SquashFS settings, direct-root layout, exact package names, manifest, deterministic size order, inventory report)'

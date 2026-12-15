@@ -125,6 +125,10 @@ LMC_ARGS=(
   --releasever "$RELEASEVER"
   --volid "REDRO_OS_CORE"
   --tmp "$BUILD_DIR"
+  --compression xz
+  "--compress-arg=-b 1M"
+  "--compress-arg=-Xdict-size 1M"
+  --compress-arg=-no-recovery
 )
 printf 'LIVEMEDIA_CREATOR_COMMAND=livemedia-creator'
 printf ' %q' "${LMC_ARGS[@]}"
