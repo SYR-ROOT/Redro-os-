@@ -47,6 +47,13 @@ ark
 spectacle
 firefox
 
+# Drop optional embedded Qt web/PDF and online-account web-login features; Firefox stays the browser.
+-qt6-qtwebengine
+-qt6-qtpdf
+-qt6-qtwebview
+-kaccounts-providers
+-signon-ui
+
 # Graphical application and update path through Fedora package management.
 plasma-discover
 plasma-discover-notifier
