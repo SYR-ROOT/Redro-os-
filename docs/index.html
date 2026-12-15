@@ -22,6 +22,7 @@
     <nav class="nav" aria-label="التنقل الرئيسي">
       <a href="#editions">الإصدارات</a>
       <a href="#progress">حالة التطوير</a>
+      <a href="#downloads">التنزيل</a>
       <a href="#vision">الرؤية</a>
       <a href="#roadmap">خارطة الطريق</a>
       <a href="#community">المجتمع</a>
@@ -117,7 +118,19 @@
       </div>
     </section>
 
-    <section class="experience-section" id="vision">
+
+    <section class="download-section" id="downloads">
+      <div class="wrap download-layout">
+        <div class="download-intro"><div class="eyebrow">حرية اختيار طريقة التنزيل</div><h2>اتصالك ينقطع؟<br><em>لا تبدأ من الصفر.</em></h2><p>نخطط لتوفير أكثر من طريقة للحصول على ملفات Redro OS، حتى يتمكن المستخدم من اختيار الوسيلة الأنسب لاتصاله وظروفه.</p></div>
+        <div class="download-options">
+          <article class="download-option"><span class="download-number">01</span><div><h3>تنزيل مباشر لملف ISO</h3><p>رابط مباشر يمكن فتحه من المتصفح أو باستخدام مدير تنزيل يدعم استكمال التحميل مثل IDM، عندما يدعم الخادم استئناف التنزيل.</p><span class="download-label">خيار مخطط</span></div></article>
+          <article class="download-option"><span class="download-number">02</span><div><h3>ملف Torrent اختياري</h3><p>تنزيل مجزأ وقابل للاستكمال. إذا انقطع الإنترنت أو أُغلق الجهاز، يستطيع برنامج التورنت متابعة الأجزاء الناقصة عند عودة الاتصال وتوفر مصادر للملف.</p><span class="download-label">خيار مخطط</span></div></article>
+          <article class="download-option"><span class="download-number">03</span><div><h3>التحقق من سلامة الملف</h3><p>نخطط لنشر قيمة SHA256 لكل صورة، حتى يتمكن المستخدم من التأكد أن ملف ISO اكتمل ووصل دون تلف.</p><span class="download-label">ضمن خطة الإصدار</span></div></article>
+        </div>
+      </div>
+      <div class="wrap download-footnote"><span>!</span><p>هذه خيارات ضمن خطة التوزيع المستقبلية وليست روابط متاحة الآن. لن ننشر ملفات ISO أو Torrent قبل اجتياز البناء والاختبارات واعتماد الإصدار.</p></div>
+    </section>
+\n    <section class="experience-section" id="vision">
       <div class="wrap experience-layout">
         <div class="experience-intro"><div class="eyebrow">ما الذي نبنيه؟</div><h2>مألوف في الاستخدام.<br><em>أصيل في لينكس.</em></h2><p>Redro ليس نظاماً جديداً من الصفر ولا نسخة من Windows. إنه مشروع لتخصيص توزيعات لينكس ناضجة وتقديمها بتجربة متماسكة وواضحة.</p></div>
         <div class="feature-list">
@@ -141,7 +154,7 @@
     </section>
 
     <section class="section wrap roadmap" id="roadmap">
-      <div class="section-heading"><div><div class="eyebrow">الخطوات القادمة</div><h2>نبني الأساس، <em>ثم نتوسع.</em></h2></div><p>المشروع كبير ويحتاج مراحل تطوير وتجربة. قد تتغير الأولويات وفق نتائج البناء والاختبارات، وسنحدّث هذه الصفحة كلما توفرت أدلة جديدة.</p></div>
+      <div class="section-heading"><div><div class="eyebrow">الخطوات القادمة</div><h2>نبني الأساس، <em>ثم نتوسع.</em></h2></div><p>المشروع كبير ويحتاج مراحل تطوير وتجربة، والعمل عليه كان مكثفاً خلال أسبوع من العمل الفعلي. لا نقيس التقدم بعدد الأيام فقط؛ الأهم أن نبني أساساً مستقراً ونختبره قبل تسليمه للناس. قد تتغير الأولويات وفق نتائج البناء والاختبارات.</p></div>
       <div class="roadmap-grid">
         <article><span class="roadmap-state">01 · الآن</span><h3>الوصول إلى ISO مطابق</h3><p>تحليل أحجام الحزم، تحسين اختيارها، وإعادة البناء حتى يصبح حجم الصورة أقل من الحد المطلوب مع الحفاظ على المكونات الأساسية.</p></article>
         <article><span class="roadmap-state">02 · بعد البناء</span><h3>الاختبار والتحقق</h3><p>اختبار الإقلاع والتثبيت وسلامة إعدادات المستخدم والأمان والشبكة والصوت والتحديثات داخل أجهزة افتراضية.</p></article>
