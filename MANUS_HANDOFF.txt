@@ -1,0 +1,83 @@
+REDRO OS — MANUS PROJECT HANDOFF
+Updated: 2026-12-15
+Repository: https://github.com/mhamedshasho/Redro-os-
+Default branch: main
+
+MISSION
+Finish Redro OS, beginning with a working, tested Redro OS Core ISO. The owner is handing active engineering to Manus and authorizes autonomous repository development. Read AGENTS.md and OWNER_AUTHORIZATION.txt first.
+
+PRODUCT
+Redro OS is a beginner-friendly Linux desktop distribution project, not a new kernel or independent Linux distribution ecosystem.
+1. Redro OS Core: Fedora Linux 45 + KDE Plasma. This is the immediate release priority.
+2. Redro OS Core Light: Debian GNU/Linux + XFCE. A separate lightweight edition; do not mix Fedora and Debian packages or repositories.
+
+Redro customizes package selection, branding, defaults, live-session behavior, installer integration, and future Redro utilities. Preserve upstream package management and update mechanisms. Brand: charcoal/black with Redro red accents. Provide Arabic-friendly UX and RTL readiness where practical. Approved wallpapers/logo are under assets/images. Follow docs/ARCHITECTURE.md and docs/PRODUCT_REQUIREMENTS.md.
+
+IMPORTANT REPOSITORY STRUCTURE
+The default branch main is a clean/high-level product branch and does NOT contain the complete latest Core build implementation. The active Core build is on work/core-iso-build. Fetch the latest branch and PR refs before editing.
+- main: default branch; contains product docs and assets.
+- work/core-iso-build: active Core engineering branch; base commit b65be7621aaf6b9f4c7615cdb50b91a950a3c727 at handoff.
+- core/fedora-kde: Fedora edition branch, older build snapshot.
+- core-light/debian-xfce: Debian XFCE edition branch; inspect its actual contents before assuming a complete build pipeline exists.
+- develop: earlier project snapshot.
+- fix/core-lmc-diagnostics: PR #5 output-path and diagnostics work; head 35ee30cf6f4f933b1fc619fc781951d0b7f343ee at handoff.
+- fix/core-iso-under-2gb: PR #2 strict 2 GB policy; head 519b1100334ff2b2a0077dc3dc3649841227d928.
+- docs/ai-developer-onboarding: PR #3 documentation-only branch; head 05cda7588b77fb750d9addfeacbc087adacec93f.
+
+CURRENT GITHUB WORK
+PR #5: https://github.com/mhamedshasho/Redro-os-/pull/5
+Title: Fix Core ISO output path and capture Lorax diagnostics.
+Open/draft/unmerged at handoff. Adds Lorax --iso-only, explicit livemedia-creator log, build context, and failure diagnostics. This corrects the observed nested-output problem. It still has the old 1.70 GB threshold and a non-mandatory UEFI check in its build script. Do not assume PR #5 alone meets the release requirements.
+
+PR #2: https://github.com/mhamedshasho/Redro-os-/pull/2
+Title: Enforce strict Redro Core ISO size limit below 2 GB.
+Open/draft/unmerged at handoff. Sets MAX_BYTES=2000000000 and fails when bytes >= limit. Its build script is based on the older output-path implementation and must be reconciled with PR #5. Preserve mandatory UEFI validation from this PR when integrating.
+
+PR #3: https://github.com/mhamedshasho/Redro-os-/pull/3
+Documentation and agent guidance only. Open/draft/unmerged at handoff. It was created before this file and may contain useful contributor documents; inspect it and consolidate rather than duplicating blindly.
+
+Issue #4: https://github.com/mhamedshasho/Redro-os-/issues/4
+Tracks the original missing ISO output investigation.
+
+LATEST VERIFIED BUILD RESULT — BUILD #31
+Run: https://github.com/mhamedshasho/Redro-os-/actions/runs/49550321924
+Run ID: 49550321924
+Job ID: 152562518307
+Commit used for the run: ea70f63cce90abe2a07034662c8a01044995eaf0
+Conclusion: FAILURE.
+The run included the PR #5 --iso-only output-path fix. Lorax completed image creation and a top-level boot.iso was found. This proves the output-path correction moved the build past the earlier "no ISO found" failure.
+
+Generated ISO:
+- Name: boot.iso
+- Exact size: 4,285,315,072 bytes
+- Decimal size: 4.285 GB
+- SHA-256: 59e19124ca12340c3a3f8c84ead1d78d9d0d69af3933a99980ccfa9e09fa2367
+
+The ISO was NOT published as a successful ISO artifact. The workflow uploaded diagnostics only:
+https://github.com/mhamedshasho/Redro-os-/actions/runs/49550321924/artifacts/16887420581
+
+The build report said the old 1.70 GB size target was not met. The process exited with code 5 after writing the build report, during/around post-build validation. Inspect the full diagnostics artifact and identify the exact failing command; do not assume the size report alone caused exit code 5. No VM boot or installation test has been completed.
+
+The temporary commit ea70f63... added the PR branch to the workflow trigger to run Build #31. That trigger-only change was subsequently reverted. PR #5 current head is 35ee30cf6f4f933b1fc619fc781951d0b7f343ee. The PR #5 code changes, including --iso-only, remain in its branch.
+
+OLDER BUILD HISTORY
+Build #29: failed because xorriso could not find the expected EFI/BOOT source path. Run ID 49495516774.
+Build #30: Lorax completed but the wrapper searched only the result directory's top level; the ISO was nested at images/boot.iso. Run ID 49527365103. PR #5 introduced --iso-only to correct this output mismatch.
+Build #31: generated a top-level 4.285 GB boot.iso; output-path issue passed, but the build did not finish validation successfully. See BUILD_FAILURE_HISTORY.txt.
+
+RELEASE REQUIREMENT
+The current requested ceiling is strictly less than 2,000,000,000 bytes (decimal 2 GB). An ISO at or above 2,000,000,000 bytes fails. Older docs mention 1.70 GB; that is obsolete and must be reconciled. PR #2 has the strict 2 GB implementation, but it is unmerged. docs/ISO_SIZE_BUDGET.md is updated on main.
+
+CRITICAL LIVE/INSTALLER RISKS
+The current experimental Kickstart creates a live user named redro, enables SDDM autologin, removes the live user's password, and grants passwordless sudo. This is intended only for a disposable live session. Verify that none of these defaults leak into the installed OS. A first-boot permanent-user/security flow is still needed.
+The Kickstart contains zerombr, clearpart --all --initlabel, and explicit partition directives for the livemedia-creator build target. Do not assume the resulting Anaconda installer is safe. Test the actual installer only against a disposable VM disk and inspect the target-disk selection and storage summary carefully. Never test on the owner's real disk.
+
+DO NOT CLAIM
+- No verified release ISO exists yet.
+- Build #31 produced an ISO file during CI, but it failed validation and was not published as a successful ISO artifact.
+- No successful UEFI/BIOS VM boot test exists.
+- No successful Anaconda installation test exists.
+- No hardware compatibility certification exists.
+
+IMMEDIATE PRIORITY
+Read MANUS_EXECUTION_PLAN.txt and execute it. The next major task is to inspect Build #31 diagnostics and the actual package manifest, reduce the ISO below 2 GB without removing essential support, combine PR #5 output-path/diagnostics changes with PR #2 strict size/UEFI validation, then run CI until a verified ISO artifact is produced. Continue through VM boot and disposable-disk installation tests.
