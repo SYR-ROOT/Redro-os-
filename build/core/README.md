@@ -29,9 +29,9 @@ This is an initial live-image engineering profile, not a release-certified insta
 
 The current kickstart integrates the supplied Redro logo and wallpapers into the image. The first wallpaper is configured as the Plasma desktop background; the other supplied artwork is retained in the image for review.
 
-## Test credentials and release security
+## Live-session access and release security
 
-The current engineering kickstart creates a preconfigured live user for controlled testing. These credentials are temporary test credentials and must be replaced with a first-boot account-creation flow or unique credentials before any public or general-purpose release. Do not reuse the engineering password on personal systems.
+The live image creates a `redro` account, enables automatic SDDM sign-in, removes its password, and grants unrestricted passwordless `sudo`. This is a convenience configuration for an isolated live test session, not a secure permanent-user setup. Anyone with access to the running live session can obtain administrative privileges. Do not use this configuration as the security model for an installed system or a public multi-user release. A first-boot account-creation flow and a separate least-privilege policy are still required.
 
 ## ISO size
 
@@ -54,7 +54,7 @@ This is a focused Core desktop profile. It does not currently promise an office 
 
 ## Live session and installed user
 
-The `redro` account is a convenience account for the live environment. It signs in automatically and has administrative access for live-session testing. It has no preset password. Do not treat the live session as a secured multi-user installation. The installed system must be tested to confirm that Anaconda creates the intended permanent user and that the temporary live account and its live-session privilege policy are not carried into the installed system.
+The `redro` account is a convenience account for the live environment. SDDM signs it in automatically; the account has an empty password and unrestricted passwordless `sudo`. This is deliberately convenient for a disposable live session, but it is not secure for a permanent installation or a shared computer. The installed system must be tested to confirm that Anaconda creates the intended permanent user and that neither this account nor its live-session privilege policy is carried into the installed system.
 
 ## Updates without intentionally removing personal files
 
