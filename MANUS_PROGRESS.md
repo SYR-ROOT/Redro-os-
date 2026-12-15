@@ -6,7 +6,7 @@ Last updated: 2026-12-16 02:56 +03:00
 
 Redro OS Core is Fedora 45 with KDE Plasma. Its size milestone is an ISO strictly below 2,000,000,000 bytes with exact size, checksum, package inventory, and structural validation recorded. Core Light is a separate Debian XFCE edition and follows Core testing.
 
-The active Core engineering branch is `work/core-iso-build`. Do not build from `main`; this file is the durable handoff. The latest Core commit is `78a3ef5bccc5d16583761c483e69e6b1678cde22` (`build(core): test Falkon browser footprint`).
+The active Core engineering branch is `work/core-iso-build`. Do not build from `main`; this file is the durable handoff. The latest Core commit is `67f7a906eacffb9234ab0aaf278e9ff50a53a1bd` (`docs(core): record Run 43 verified ISO`).
 
 ## Core size milestone: Run #43 passed
 
