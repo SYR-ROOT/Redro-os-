@@ -59,6 +59,9 @@ cat > /etc/sudoers.d/90-redro-live <<'EOF'
 redro ALL=(ALL) NOPASSWD: ALL
 EOF
 chmod 0440 /etc/sudoers.d/90-redro-live
+visudo -cf /etc/sudoers.d/90-redro-live
+test "$(id -u redro)" -ge 1000
+test -s /etc/sddm.conf.d/redro-autologin.conf
 install -d -m 0755 /etc/skel/Pictures/Redro
 install -d -m 0755 /usr/share/backgrounds/redro
 install -d -m 0755 /usr/share/redro/showcase
