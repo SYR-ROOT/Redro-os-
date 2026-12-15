@@ -5,7 +5,6 @@ on:
     branches:
       - core/fedora-kde
       - work/core-iso-build
-      - fix/core-lmc-diagnostics
     paths:
       - ".github/workflows/build-core-iso.yml"
       - "build/core/**"
