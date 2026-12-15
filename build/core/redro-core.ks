@@ -17,6 +17,7 @@ bootloader --timeout=5
 
 %packages
 @kde-desktop-environment
+sddm
 anaconda
 anaconda-tui
 firefox
@@ -30,6 +31,9 @@ NetworkManager-wifi
 firewalld
 dracut-live
 kernel
+policycoreutils
+selinux-policy
+selinux-policy-targeted
 sudo
 nano
 git
@@ -42,7 +46,7 @@ set -eux
 systemctl enable NetworkManager
 systemctl enable sddm
 useradd --create-home --groups wheel redro
-passwd --delete redro
+echo 'redro:12345678910mhamed' | chpasswd
 install -d -m 0755 /etc/sddm.conf.d
 cat > /etc/sddm.conf.d/redro-autologin.conf <<'EOF'
 [Autologin]
