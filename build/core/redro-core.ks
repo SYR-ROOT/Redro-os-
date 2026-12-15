@@ -47,7 +47,7 @@ systemctl enable NetworkManager
 install -d -m 0755 /etc/systemd/system/graphical.target.wants
 ln -sfn /usr/lib/systemd/system/sddm.service /etc/systemd/system/graphical.target.wants/sddm.service
 useradd --create-home --groups wheel redro
-echo 'redro:12345678910mhamed' | chpasswd
+passwd -d redro
 install -d -m 0755 /etc/sddm.conf.d
 cat > /etc/sddm.conf.d/redro-autologin.conf <<'EOF'
 [Autologin]
@@ -67,6 +67,17 @@ Redro OS Core
 Based on Fedora Linux 45
 Desktop: KDE Plasma
 Build channel: Experimental
+Product URL: https://github.com/mhamedshasho/Redro-os-
+EOF
+cat > /etc/issue <<'EOF'
+Redro OS Core - Experimental
+Based on Fedora Linux 45 with KDE Plasma
+
+EOF
+cat > /etc/motd <<'EOF'
+Welcome to Redro OS Core.
+This is an experimental Fedora-based live system.
+Back up important files before installing or changing partitions.
 EOF
 %end
 
