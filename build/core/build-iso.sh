@@ -13,8 +13,8 @@ rm -f "$LOG_FILE"
 exec > >(tee -a "$LOG_FILE") 2>&1
 trap 'status=$?; echo "BUILD_EXIT_CODE=$status"; echo "BUILD_FINISHED_UTC=$(date -u +%FT%TZ)"; df -h; df -ih; exit "$status"' EXIT
 rm -rf "$RESULT_DIR"
-dnf -y upgrade --refresh
-dnf -y install lorax-lmc-novirt pykickstart qemu-img xorriso isomd5sum squashfs-tools syslinux git-core policycoreutils selinux-policy-targeted
+timeout --signal=TERM --kill-after=60 5400 dnf -y upgrade --refresh --setopt=retries=3 --setopt=timeout=30
+timeout --signal=TERM --kill-after=60 5400 dnf -y install --setopt=retries=3 --setopt=timeout=30 lorax-lmc-novirt pykickstart qemu-img xorriso isomd5sum squashfs-tools syslinux git-core policycoreutils selinux-policy-targeted
 
 command -v livemedia-creator >/dev/null
 command -v ksvalidator >/dev/null
