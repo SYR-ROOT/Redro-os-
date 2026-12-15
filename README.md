@@ -20,12 +20,13 @@ The Core engineering profile includes Fedora Linux 45, KDE Plasma, SDDM, Firefox
 - [Architecture](docs/ARCHITECTURE.md)
 - [Product requirements](docs/PRODUCT_REQUIREMENTS.md)
 - [Development and release workflow](docs/DEVELOPMENT_WORKFLOW.md)
+- [Contributor task board](docs/CONTRIBUTOR_TASKS.md)
 
 ## For developers and AI coding agents
 
 Start with [AGENTS.md](AGENTS.md). It defines repository-specific engineering rules, high-risk areas, testing expectations, and pull-request discipline.
 
-Contributors should also read [CONTRIBUTING.md](CONTRIBUTING.md). Use the pull-request template to report scope, validation evidence, safety impact, and known limitations.
+Contributors should also read [CONTRIBUTING.md](CONTRIBUTING.md). Use the pull-request template to report scope, validation evidence, safety impact, and known limitations. The contributor task board lists concrete work for build engineers, Fedora testers, Arabic contributors, and future Debian developers.
 
 ## Product principles
 
