@@ -46,6 +46,7 @@ LMC_LOG="$RESULTS_ROOT/livemedia-creator.log"
 rm -f "$LOG_FILE" "$LMC_LOG" \
   "$RESULTS_ROOT/target-package-manifest.txt" \
   "$RESULTS_ROOT/target-package-sizes.tsv" \
+  "$RESULTS_ROOT/target-package-names.txt" \
   "$RESULTS_ROOT/target-package-size-summary.txt" \
   "$RESULTS_ROOT/target-package-inventory-report.txt" \
   "$RESULTS_ROOT/build-host-package-manifest.txt"
@@ -153,14 +154,16 @@ else
   INVENTORY_STATUS=$?
   printf 'TARGET_RPM_INVENTORY_EXIT_CODE=%s\n' "$INVENTORY_STATUS"
 fi
-if [[ ! -s "$RESULTS_ROOT/target-package-manifest.txt" || ! -s "$RESULTS_ROOT/target-package-sizes.tsv" ]]; then
+if [[ ! -s "$RESULTS_ROOT/target-package-manifest.txt" || \
+      ! -s "$RESULTS_ROOT/target-package-sizes.tsv" || \
+      ! -s "$RESULTS_ROOT/target-package-names.txt" ]]; then
   if (( INVENTORY_STATUS == 0 )); then INVENTORY_STATUS=23; fi
   printf 'ERROR: Target RPM inventory files are missing or empty after capture.\n' >&2
 fi
 
 PACKAGE_REQUIREMENTS_STATUS=0
 if (( INVENTORY_STATUS == 0 )); then
-  if "$TARGET_REQUIREMENTS_CHECK" "$RESULTS_ROOT/target-package-manifest.txt"; then
+  if "$TARGET_REQUIREMENTS_CHECK" "$RESULTS_ROOT/target-package-names.txt"; then
     PACKAGE_REQUIREMENTS_STATUS=0
   else
     PACKAGE_REQUIREMENTS_STATUS=$?

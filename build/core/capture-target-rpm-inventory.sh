@@ -49,24 +49,31 @@ fi
 
 MANIFEST_TMP="$TMP_DIR/target-package-manifest.txt"
 SIZES_TMP="$TMP_DIR/target-package-sizes.tsv"
+NAMES_TMP="$TMP_DIR/target-package-names.txt"
 rpm --root "$ROOT_MOUNT" -qa \
   --qf '%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}\n' \
   | LC_ALL=C sort > "$MANIFEST_TMP"
 rpm --root "$ROOT_MOUNT" -qa \
   --qf '%{SIZE}\t%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}\n' \
   | LC_ALL=C sort -t $'\t' -k1,1nr -k2,2 > "$SIZES_TMP"
+rpm --root "$ROOT_MOUNT" -qa \
+  --qf '%{NAME}\n' \
+  | LC_ALL=C sort > "$NAMES_TMP"
 
 MANIFEST_COUNT="$(wc -l < "$MANIFEST_TMP" | tr -d '[:space:]')"
 SIZES_COUNT="$(awk -F '\t' 'NF >= 2 { count++ } END { print count+0 }' "$SIZES_TMP")"
+NAMES_COUNT="$(wc -l < "$NAMES_TMP" | tr -d '[:space:]')"
 (( MANIFEST_COUNT > 0 )) || fail 'RPM query returned an empty target package manifest.'
-[[ "$MANIFEST_COUNT" == "$SIZES_COUNT" ]] || \
-  fail "RPM manifest and size inventory counts differ ($MANIFEST_COUNT vs $SIZES_COUNT)."
+[[ "$MANIFEST_COUNT" == "$SIZES_COUNT" && "$MANIFEST_COUNT" == "$NAMES_COUNT" ]] || \
+  fail "RPM inventory counts differ (manifest=$MANIFEST_COUNT sizes=$SIZES_COUNT names=$NAMES_COUNT)."
 
 mv -- "$MANIFEST_TMP" "$RESULTS_DIR/target-package-manifest.txt"
 mv -- "$SIZES_TMP" "$RESULTS_DIR/target-package-sizes.tsv"
+mv -- "$NAMES_TMP" "$RESULTS_DIR/target-package-names.txt"
 {
   printf 'inventory_source=ISO:/LiveOS/squashfs.img (read-only SquashFS root)\n'
   printf 'target_rpm_count=%s\n' "$MANIFEST_COUNT"
+  printf 'target_rpm_name_count=%s\n' "$NAMES_COUNT"
   printf 'target_rpmdb_path=%s\n' \
     "$([[ -d "$ROOT_MOUNT/usr/lib/sysimage/rpm" ]] && printf '%s' /usr/lib/sysimage/rpm || printf '%s' /var/lib/rpm)"
 } > "$RESULTS_DIR/target-package-inventory-report.txt"

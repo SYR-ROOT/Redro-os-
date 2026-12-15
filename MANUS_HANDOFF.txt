@@ -88,8 +88,18 @@ The ISO measures 2,242,019,328 bytes and has SHA-256 `c490225ba745a1721a6060d5c1
 
 The target SquashFS inventory contains 1,378 RPMs and 4,629,153,882 RPM-reported installed bytes. Run #37's target package manifest and size table are byte-identical to Run #35. The ISO grew 2,113,536 bytes relative to Run #35, all in the SquashFS payload; the English/Arabic translation-filter trial produced no net image reduction. The package-profile and inventory regression tests passed in hosted CI. A VM boot or installer test has not been performed.
 
-## Next controlled trial — weak-dependency filtering
+## Run #38 package-profile plan — weak-dependency filtering
 
-The next build adds `%packages --exclude-weakdeps` while retaining the English/Arabic language filter. It explicitly keeps Arabic keyboard switching (`us,ara`), Firefox Arabic langpacks, Discover and AppStream data, Orca and speech support, firmware/drivers, network/audio, Anaconda, security, and recovery tools. A new post-build target-package audit checks these requirements against the RPM database extracted from the ISO. No hosted size result is available for this trial yet.
+Run #38 added `%packages --exclude-weakdeps` while retaining the English/Arabic language filter. It explicitly kept Arabic keyboard switching (`us,ara`), Firefox Arabic langpacks, Discover and AppStream data, Orca and speech support, firmware/drivers, network/audio, Anaconda, security, and recovery tools. The completed build and the later audit correction are recorded below.
 
-Local checks for the trial passed: Bash syntax, ShellCheck with external-source resolution, Fedora 45 `ksvalidator`, package-profile and target-package requirement regressions, ISO-validator regressions, target RPM inventory regressions, workflow YAML parsing, and `git diff --check`. The new build should be triggered by the package profile, tests, or checker changes; the workflow path filter excludes README-only changes.
+Run #38's size, package-inventory, and audit findings follow. The original required-package checker used prefix matching and did not prove every protected RPM was present.
+
+## Run #38 result and audit correction — 2026-12-16
+
+Run #38, ID `49660890842`, used commit `c8d256d1fb83ba2fca1807b3161da328a8ec45b1`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49660890842. Its diagnostics artifact is `16937741219`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49660890842/artifacts/16937741219. The ISO was composed, its target RPM inventory captured, and BIOS/UEFI El Torito entries plus kernel, initramfs, and UEFI loaders were found. Validation failed because the ISO was 2,024,767,488 bytes, 24,767,488 bytes over the strict ceiling. SHA-256: `1601f245344dd7cbf13237e008e4ed91ccf299223f367fba298e861349140069`. No ISO was published.
+
+The target inventory contains 1,079 RPMs and 3,971,670,728 RPM-reported installed bytes. Run #38 removed 299 RPMs and 657,483,154 installed bytes compared with Run #37. The initial protected-package checker reported PASS, but a later exact-name audit found that `linux-firmware` was absent. The checker matched `linux-firmware-whence` by prefix, so Run #38 did not satisfy the firmware requirement. Treat the prior audit result and matching test as invalid; see `/home/ubuntu/redro-evidence/run38-package-audit-findings.txt` and `/home/ubuntu/redro-evidence/run38-results-summary.txt`.
+
+The correction now captures a standalone RPM package-name inventory and checks required names with full-line equality. Regression coverage includes `linux-firmware-whence` failing to satisfy `linux-firmware`. The next Kickstart explicitly includes `linux-firmware` and excludes redundant static `google-noto-sans-fonts`; variable Noto Sans, Arabic Sans, Naskh, emoji fonts, Discover, accessibility, security, installer, drivers, network, audio, and boot support remain selected. Focused Bash syntax, package-audit, inventory-capture, package-profile, and whitespace checks pass. Hosted Kickstart/package resolution, size, and exact-name inventory validation remain pending.
+
+No VM boot, installer, permanent-user security, or hardware test has been performed. The sandbox lacks `/dev/kvm`; keep those release gates open.

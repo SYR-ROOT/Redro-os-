@@ -45,6 +45,14 @@ case "$*" in
     printf '1024\talpha-1.0-1.fc45.x86_64\n'
     printf '4096\tbeta-2.0-3.fc45.noarch\n'
     ;;
+  *'%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}\n'*)
+    printf 'beta-2.0-3.fc45.noarch\n'
+    printf 'alpha-1.0-1.fc45.x86_64\n'
+    ;;
+  *'%{NAME}\n'*)
+    printf 'beta\n'
+    printf 'alpha\n'
+    ;;
   *'%{NAME}'*)
     printf 'beta-2.0-3.fc45.noarch\n'
     printf 'alpha-1.0-1.fc45.x86_64\n'
@@ -61,9 +69,12 @@ PATH="$FAKE_BIN:$PATH" TMPDIR="$TMP" bash "$CAPTURE_SCRIPT" "$ISO" "$TMP/results
 
 [[ "$(cat "$TMP/results/target-package-manifest.txt")" == $'alpha-1.0-1.fc45.x86_64\nbeta-2.0-3.fc45.noarch' ]]
 [[ "$(wc -l < "$TMP/results/target-package-manifest.txt" | tr -d '[:space:]')" == 2 ]]
+[[ "$(cat "$TMP/results/target-package-names.txt")" == $'alpha\nbeta' ]]
+[[ "$(wc -l < "$TMP/results/target-package-names.txt" | tr -d '[:space:]')" == 2 ]]
 [[ "$(sed -n '1p' "$TMP/results/target-package-sizes.tsv")" == $'4096\tbeta-2.0-3.fc45.noarch' ]]
 [[ "$(sed -n '2p' "$TMP/results/target-package-sizes.tsv")" == $'1024\talpha-1.0-1.fc45.x86_64' ]]
 grep -q '^target_rpm_count=2$' "$TMP/results/target-package-inventory-report.txt"
+grep -q '^target_rpm_name_count=2$' "$TMP/results/target-package-inventory-report.txt"
 grep -q '^inventory_source=ISO:/LiveOS/squashfs.img' "$TMP/results/target-package-inventory-report.txt"
 
-printf '%s\n' 'Target RPM inventory regression tests: PASS (ISO extraction, direct-root layout, manifest, deterministic size order, inventory report)'
+printf '%s\n' 'Target RPM inventory regression tests: PASS (ISO extraction, direct-root layout, exact package names, manifest, deterministic size order, inventory report)'

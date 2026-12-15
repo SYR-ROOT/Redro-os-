@@ -27,9 +27,15 @@ for forbidden in \
   fi
 done
 
+grep -Fxq -- '-google-noto-sans-fonts' "$KS" || {
+  echo 'Core profile should exclude redundant static Noto Sans while retaining variable and Arabic families.' >&2
+  exit 1
+}
+
 for required in \
   @desktop-accessibility \
   @hardware-support \
+  linux-firmware \
   orca \
   speech-dispatcher \
   espeak-ng \
@@ -53,8 +59,10 @@ for required in \
   selinux-policy-targeted \
   glibc-langpack-en \
   glibc-langpack-ar \
+  google-noto-sans-vf-fonts \
   google-noto-sans-arabic-vf-fonts \
-  google-noto-naskh-arabic-vf-fonts; do
+  google-noto-naskh-arabic-vf-fonts \
+  google-noto-emoji-fonts; do
   if ! grep -Fxq -- "$required" "$KS"; then
     echo "Core profile is missing a required package/group: $required" >&2
     exit 1

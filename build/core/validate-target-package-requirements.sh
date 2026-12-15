@@ -70,19 +70,19 @@ if [[ "${1:-}" == '--list-required' ]]; then
   exit 0
 fi
 
-MANIFEST="${1:?Usage: validate-target-package-requirements.sh TARGET_PACKAGE_MANIFEST}"
-[[ -r "$MANIFEST" ]] || { printf 'ERROR: target package manifest is missing or unreadable: %s\n' "$MANIFEST" >&2; exit 2; }
-[[ -s "$MANIFEST" ]] || { printf 'ERROR: target package manifest is empty: %s\n' "$MANIFEST" >&2; exit 2; }
+PACKAGE_NAMES="${1:?Usage: validate-target-package-requirements.sh TARGET_PACKAGE_NAMES}"
+[[ -r "$PACKAGE_NAMES" ]] || { printf 'ERROR: target package-name inventory is missing or unreadable: %s\n' "$PACKAGE_NAMES" >&2; exit 2; }
+[[ -s "$PACKAGE_NAMES" ]] || { printf 'ERROR: target package-name inventory is empty: %s\n' "$PACKAGE_NAMES" >&2; exit 2; }
 
 missing=()
 for package in "${REQUIRED_PACKAGES[@]}"; do
-  if ! grep -Eq "^${package}-" "$MANIFEST"; then
+  if ! grep -Fxq -- "$package" "$PACKAGE_NAMES"; then
     missing+=("$package")
   fi
 done
 
 if (( ${#missing[@]} > 0 )); then
-  printf 'ERROR: target ISO is missing required package(s): %s\n' "${missing[*]}" >&2
+  printf 'ERROR: target ISO is missing required exact package name(s): %s\n' "${missing[*]}" >&2
   exit 1
 fi
 

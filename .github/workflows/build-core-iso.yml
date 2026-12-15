@@ -74,6 +74,7 @@ jobs:
             ${{ runner.temp }}/redro-results/iso-output/iso-eltorito-report.txt
             ${{ runner.temp }}/redro-results/target-package-manifest.txt
             ${{ runner.temp }}/redro-results/target-package-sizes.tsv
+            ${{ runner.temp }}/redro-results/target-package-names.txt
             ${{ runner.temp }}/redro-results/target-package-size-summary.txt
             ${{ runner.temp }}/redro-results/target-package-inventory-report.txt
             ${{ runner.temp }}/redro-results/build-host-package-manifest.txt
@@ -94,6 +95,7 @@ jobs:
             ${{ runner.temp }}/redro-results/build-host-package-manifest.txt
             ${{ runner.temp }}/redro-results/target-package-manifest.txt
             ${{ runner.temp }}/redro-results/target-package-sizes.tsv
+            ${{ runner.temp }}/redro-results/target-package-names.txt
             ${{ runner.temp }}/redro-results/target-package-size-summary.txt
             ${{ runner.temp }}/redro-results/target-package-inventory-report.txt
             ${{ runner.temp }}/redro-results/iso-output/BUILD-REPORT.txt

@@ -21,6 +21,7 @@ bootloader --timeout=5
 @base-graphical
 @desktop-accessibility
 @hardware-support
+linux-firmware
 orca
 speech-dispatcher
 espeak-ng
@@ -93,7 +94,7 @@ sudo
 nano
 vim-minimal
 
-# English and Arabic locale and font coverage without the all-languages payload.
+# English and Arabic locale coverage with variable fonts and dedicated Arabic families.
 glibc-langpack-en
 glibc-langpack-ar
 default-fonts-core-sans
@@ -103,9 +104,11 @@ google-noto-sans-arabic-vf-fonts
 google-noto-naskh-arabic-vf-fonts
 google-noto-emoji-fonts
 
+# Avoid redundant static Noto Sans beside the retained variable and Arabic fonts.
 # These large weak/default desktop payloads are deliberately not included.
 -glibc-all-langpacks
 -plasma-workspace-wallpapers
+-google-noto-sans-fonts
 %end
 
 %post
