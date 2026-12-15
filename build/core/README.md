@@ -20,13 +20,13 @@ The build script writes the ISO and build report under `/results/iso-output`. It
 
 ## Current build status
 
-Build #34: https://github.com/mhamedshasho/Redro-os-/actions/runs/49631336446
+Build #35: https://github.com/mhamedshasho/Redro-os-/actions/runs/49636631999
 
-- Fedora package installation and Lorax ISO composition completed.
-- The wrapper exited 22 because the Kickstart `%post --nochroot` RPM inventory was not visible in the outer `/results` mount.
-- Lorax reported 1,093,638 sectors. Multiplying by 2,048 bytes gives a 2,239,770,624-byte sector-derived estimate. The wrapper stopped before recording an exact file stat, checksum, or validation report.
-- The current implementation replaces Kickstart output with post-build read-only RPM database capture and runs ISO validation before returning an inventory or size failure.
-- No ISO candidate has passed the strict `< 2,000,000,000` byte ceiling. VM boot, installer, and hardware tests remain unperformed.
+- Exact size: 2,239,905,792 bytes (2.239910 decimal GB); strict ceiling: below 2,000,000,000 bytes.
+- SHA-256: `9fb7ea42d0263bda32ce8d83ec2ef9c1937cba80cb8a8bfbce58715f744d15ed`.
+- The target inventory helper captured 1,378 RPMs from the ISO’s read-only SquashFS root. Their RPM-reported installed-size sum is 4,629,153,882 bytes.
+- The scripted ISO filesystem, kernel, initramfs, required EFI loader, and BIOS/UEFI catalog checks passed. The only recorded validator failure was the ISO size.
+- No size-compliant candidate exists yet. VM boot, installer, and hardware tests remain unperformed.
 
 ## Installer and storage safety
 
