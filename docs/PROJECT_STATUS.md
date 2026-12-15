@@ -3,7 +3,7 @@
 **Snapshot date:** 2026-12-15  
 **Engineering baseline reviewed:** `work/core-iso-build` at `b65be7621aaf6b9f4c7615cdb50b91a950a3c727`
 
-This document separates implemented work from plans and unverified behavior. Re-check GitHub branches, pull requests, and Actions before relying on run status.
+This document separates implemented work from plans and unverified behavior. Re-check GitHub branches, pull requests, and Actions before relying on status snapshots.
 
 ## Current implementation
 
@@ -36,22 +36,29 @@ Debian + XFCE is a planned edition, not a verified build in the reviewed baselin
 
 - Source commit: `b65be7621aaf6b9f4c7615cdb50b91a950a3c727`.
 - Final status: `completed`; conclusion: `failure`.
-- The Fedora live-image build step failed. ISO publication was skipped; no ISO artifact was produced.
-- The diagnostics artifact `redro-os-core-diagnostics-30` was produced (artifact ID `16875365661`).
-- The downloaded log shows package installation and disk-image installation completed, then the pipeline entered initramfs rebuilding and `Building boot.iso`. The captured log ends shortly after `running x86.tmpl` and `Disk image erased`, with a final `SUMMARY` line but no explicit exception or exit code.
-- The available log therefore does not establish the exact failure cause. Do not assume it is the earlier missing `EFI/BOOT` directory issue without new evidence.
+- The Fedora live-image build step failed. No ISO artifact was produced.
+- Diagnostics artifact: [redro-os-core-diagnostics-30](https://github.com/mhamedshasho/Redro-os-/actions/runs/49527365103/artifacts/16875365661).
+- The complete job log shows the image installation completed and Lorax entered `Building boot.iso`, then `running x86.tmpl`. The build script subsequently exited with code `20`.
+- In `build/core/build-iso.sh`, exit code `20` is explicitly emitted when the result directory contains no `.iso` file after `livemedia-creator` returns. This confirms the immediate failure condition: the expected ISO was absent. It does **not** identify why Lorax did not leave an ISO in the result directory.
+- The captured log has no definitive Lorax exception before the script's no-ISO check. Do not claim a specific underlying cause without deeper Lorax/xorriso diagnostics.
+- The earlier missing `EFI/BOOT` directory failure was from a different build attempt; do not assume it explains run #30.
 
-Open draft pull requests at the time of this snapshot:
+Open draft pull requests at snapshot time:
 
 - [PR #1 — Build diagnostics and timeout](https://github.com/mhamedshasho/Redro-os-/pull/1)
 - [PR #2 — ISO size limit and UEFI verification](https://github.com/mhamedshasho/Redro-os-/pull/2)
+- [PR #3 — AI and developer onboarding](https://github.com/mhamedshasho/Redro-os-/pull/3)
 
-Neither was merged at snapshot time. Inspect their current state and diffs before using their changes.
+Inspect their current state and diffs before relying on or merging their changes.
+
+## Immediate engineering task
+
+Investigate why `livemedia-creator` reaches `Building boot.iso` but the script finds no ISO in `/results/iso-output`. Capture the full Lorax/xorriso command output, relevant temporary work-directory contents before cleanup, and the actual subprocess exit status. Preserve the failing workspace or a focused diagnostic bundle on failure. Do not treat exit code 20 as the root cause; it is the build script's downstream "no ISO found" guard.
 
 ## Release blockers
 
 1. Produce an ISO from a known commit and preserve complete build logs.
-2. Determine why run #30 failed during live ISO generation and add actionable failure diagnostics.
+2. Identify and fix the underlying no-ISO failure from run #30.
 3. Verify ISO structure, boot files, exact byte size, and SHA-256.
 4. Boot in a disposable VM using UEFI; test legacy BIOS if supported.
 5. Verify KDE, display, networking, audio, and included applications.
