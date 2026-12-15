@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - core/fedora-kde
+      - work/core-iso-build
     paths:
       - ".github/workflows/build-core-iso.yml"
       - "build/core/**"
