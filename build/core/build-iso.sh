@@ -70,7 +70,8 @@ for iso in "${ISOS[@]}"; do
   grep -qi 'vmlinuz' "$RESULT_DIR/iso-kernel-files.txt"
   xorriso -indev "$iso" -find / -name initrd.img -print > "$RESULT_DIR/iso-initrd-files.txt" 2>&1
   grep -qi 'initrd.img' "$RESULT_DIR/iso-initrd-files.txt"
-  xorriso -indev "$iso" -find / -name BOOTX64.EFI -print > "$RESULT_DIR/iso-uefi-files.txt" 2>&1 || true
+  xorriso -indev "$iso" -find / -name BOOTX64.EFI -print > "$RESULT_DIR/iso-uefi-files.txt" 2>&1
+  grep -qi 'BOOTX64.EFI' "$RESULT_DIR/iso-uefi-files.txt"
 done
 
 find "$RESULT_DIR" -maxdepth 1 -type f -printf '%f %s bytes\n' | sort
