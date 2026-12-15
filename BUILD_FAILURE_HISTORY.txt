@@ -14,31 +14,38 @@ Run ID: 49527365103
 Commit: b65be7621aaf6b9f4c7615cdb50b91a950a3c727
 Job ID: 152482313096
 Result: failed with wrapper exit code 20.
-Evidence: Lorax reached the SUMMARY stage and reported Disk image erased. The Redro wrapper then searched only the top level of /results/iso-output for *.iso and found none. Upstream Lorax's default output was nested under images/boot.iso. The immediate problem was the wrapper's expected output location, not proven failure of Anaconda or Lorax image generation.
-PR #5 added --iso-only and detailed logs to correct this.
+Lorax reached SUMMARY and reported Disk image erased. The wrapper searched only the top level of /results/iso-output for *.iso. Lorax's default output was nested at images/boot.iso. PR #5 added --iso-only to correct the output-path mismatch.
 
 BUILD #31
 Run: https://github.com/mhamedshasho/Redro-os-/actions/runs/49550321924
 Run ID: 49550321924
 Job ID: 152562518307
 Build commit: ea70f63cce90abe2a07034662c8a01044995eaf0
-Result: failed; diagnostics artifact uploaded.
-Artifact: https://github.com/mhamedshasho/Redro-os-/actions/runs/49550321924/artifacts/16887420581
-Key evidence from the job log:
-- Fedora 45 image installation completed.
-- Lorax created the boot ISO and returned to the result summary.
-- The --iso-only output path worked: boot.iso existed at the top level of the result directory.
-- Generated size: 4,285,315,072 bytes (4.285 GB decimal).
+Diagnostics artifact: https://github.com/mhamedshasho/Redro-os-/actions/runs/49550321924/artifacts/16887420581
+Result: ISO generated, post-build validation failed, no ISO release artifact.
+
+Verified details:
+- --iso-only worked. A top-level /results/iso-output/boot.iso was generated.
+- Size: 4,285,315,072 bytes (4.285 GB decimal).
 - SHA-256: 59e19124ca12340c3a3f8c84ead1d78d9d0d69af3933a99980ccfa9e09fa2367.
-- The old build script reported its 1.70 GB target was not met.
-- The process then exited with code 5 after the report was written. The exact failing validation command must be established from the full diagnostic artifact. Inspect livemedia-creator.log, redro-core-build.log, xorriso output files, and command exit statuses.
+- Old size target reported NOT MET.
+- Exact exit-code-5 cause: the validation command used xorriso -find with -print, but xorriso 1.5.8.pl02 does not support -print as a -find action. Artifact file iso-output/iso-kernel-files.txt records:
+  "xorriso : FAILURE : -find[ix]: unknown option '-print'"
+  "xorriso : aborting : -abort_on 'FAILURE' encountered 'FAILURE'"
+- This invalid xorriso syntax caused the validation failure. Use a valid supported xorriso listing/inspection command and keep kernel/initrd/UEFI checks meaningful.
+- Lorax log shows kernel and initramfs paths were generated, and x86.tmpl created EFI/BOOT/BOOTX64.EFI.
+- program.log reports 2,272 installed packages.
+- SquashFS live runtime: 3,896,214.24 KB (3,804.90 MB), 45.98% of uncompressed filesystem size 8,472,856.79 KB.
+- DNF logs show a broad package selection including many proj-data language/region datasets, LibreOffice data, multiple fonts, and other packages. Exact package-size attribution still needs a manifest and analysis.
+
+Build #32
+Run: https://github.com/mhamedshasho/Redro-os-/actions/runs/49618065261
+Triggered by docs-only commit cd7988033a9cd5a0213cd492b028ad53d07ed0f7 because the workflow path filter includes all of build/core/**. It runs on work/core-iso-build, not PR #5's --iso-only branch. At last check it was in progress. Inspect its result, but do not treat it as validation of the PR #5 output fix. Narrow workflow path filters to avoid triggering expensive builds for README/documentation-only changes.
 
 Interpretation:
-1. The earlier missing/top-level ISO issue was overcome in this run.
-2. The generated ISO is far above the current strict 2 GB ceiling.
-3. The post-build validation failure remains to be isolated.
-4. The ISO was not published by the success-only ISO artifact step.
-5. No VM boot, installation, or hardware test has been completed.
-
-Important branch detail:
-The Build #31 run was triggered by temporary commit ea70f63... on fix/core-lmc-diagnostics. The workflow trigger change was reverted afterward. Current PR #5 head at handoff is 35ee30cf6f4f933b1fc619fc781951d0b7f343ee. The --iso-only script change remains in PR #5.
+1. The output-path issue from Build #30 was overcome in Build #31.
+2. Build #31's exact validation failure is known and fixable.
+3. The 4.285 GB ISO is more than twice the 2 GB ceiling.
+4. The broad package profile is the main optimization target; analyze the full package manifest and sizes before removing packages.
+5. Build #31 did not publish an ISO artifact.
+6. No VM boot, installation, or hardware test has been completed.
