@@ -2,6 +2,10 @@
 
 This build profile targets Fedora Linux 45 with KDE Plasma.
 
+## Distribution architecture
+
+Redro OS Core is currently a Fedora-based Linux distribution profile. Fedora supplies the Linux kernel, system services, package management, security framework, and upstream repositories; KDE Plasma supplies the desktop environment. Redro currently contributes the product identity, selected packages, live-session defaults, artwork, and image-build configuration. This project does not yet maintain an independent kernel, package manager, or desktop environment. The immediate engineering goal is a dependable, clearly branded and safely installable Fedora-based system; original Redro system utilities can be developed on top of that foundation.
+
 ## Automated build
 
 The GitHub Actions workflow `.github/workflows/build-core-iso.yml` runs on pushes to the Core build branch and the engineering branch, and can also be started manually from the Actions tab.
@@ -27,7 +31,7 @@ The script writes ISO files and `BUILD-REPORT.txt` to `/results/iso-output`.
 
 This is an initial live-image engineering profile, not a release-certified installer. It must be boot-tested in both UEFI and BIOS virtual machines where supported, and checked for desktop login, networking, audio, display, storage, package updates, and installer behavior.
 
-The current kickstart integrates the supplied Redro logo and wallpapers into the image. The first wallpaper is configured as the Plasma desktop background; the other supplied artwork is retained in the image for review.
+The current kickstart integrates the supplied Redro logo and wallpapers into the image. The first wallpaper is configured as the Plasma desktop background; the other supplied artwork is retained in the image for review. The ISO builder now explicitly installs the BIOS GRUB module package and checks for its `i386-pc/moddep.lst` file before starting image creation, because the previous build failed when that file was absent.
 
 ## Live-session access and release security
 
