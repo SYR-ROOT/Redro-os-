@@ -19,6 +19,7 @@ timeout --signal=TERM --kill-after=60 5400 dnf -y install --setopt=retries=3 --s
 command -v livemedia-creator >/dev/null
 command -v ksvalidator >/dev/null
 command -v load_policy >/dev/null
+test -s /usr/lib/grub/i386-pc/moddep.lst
 ksvalidator "$KS"
 
 timeout --signal=TERM --kill-after=300 14400 livemedia-creator \
