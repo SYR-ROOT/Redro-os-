@@ -45,12 +45,24 @@ jobs:
             fedora:45 \
             bash /workspace/build/core/build-iso.sh
 
-      - name: Publish ISO and build report
-        if: always()
+      - name: Publish verified ISO and build report
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: redro-os-core-iso-${{ github.run_number }}
           path: |
-            ${{ runner.temp }}/redro-results/**
+            ${{ runner.temp }}/redro-results/iso-output/*.iso
+            ${{ runner.temp }}/redro-results/iso-output/BUILD-REPORT.txt
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish build diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: redro-os-core-diagnostics-${{ github.run_number }}
+          path: |
+            ${{ runner.temp }}/redro-results/redro-core-build.log
+            ${{ runner.temp }}/redro-results/iso-output/iso-*.txt
           if-no-files-found: warn
           retention-days: 14
