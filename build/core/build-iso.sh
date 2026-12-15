@@ -10,11 +10,12 @@ MAX_BYTES="1700000000"
 mkdir -p "$BUILD_DIR"
 rm -rf "$RESULT_DIR"
 dnf -y upgrade --refresh
-dnf -y install lorax-lmc-novirt pykickstart qemu-img xorriso isomd5sum squashfs-tools syslinux git-core policycoreutils selinux-policy-targeted
+dnf -y install lorax-lmc-novirt pykickstart qemu-img xorriso isomd5sum squashfs-tools syslinux grub2-pc-modules git-core policycoreutils selinux-policy-targeted
 
 command -v livemedia-creator >/dev/null
 command -v ksvalidator >/dev/null
 command -v load_policy >/dev/null
+test -s /usr/lib/grub/i386-pc/moddep.lst
 ksvalidator "$KS"
 
 livemedia-creator \
