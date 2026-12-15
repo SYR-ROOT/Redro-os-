@@ -17,7 +17,6 @@ fi
 
 for forbidden in \
   -qt6-qtwebengine \
-  -qt6-qtpdf \
   -qt6-qtwebview \
   -kaccounts-providers \
   -signon-ui; do
@@ -27,8 +26,8 @@ for forbidden in \
   fi
 done
 
-grep -Fxq -- '-google-noto-sans-fonts' "$KS" || {
-  echo 'Core profile should exclude redundant static Noto Sans while retaining variable and Arabic families.' >&2
+grep -Fxq -- '-qt6-qtpdf' "$KS" || {
+  echo 'Core profile should exclude optional Qt PDF while retaining Discover web components.' >&2
   exit 1
 }
 
@@ -59,6 +58,7 @@ for required in \
   selinux-policy-targeted \
   glibc-langpack-en \
   glibc-langpack-ar \
+  google-noto-sans-fonts \
   google-noto-sans-vf-fonts \
   google-noto-sans-arabic-vf-fonts \
   google-noto-naskh-arabic-vf-fonts \

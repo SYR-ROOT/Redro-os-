@@ -100,6 +100,19 @@ Run #38, ID `49660890842`, used commit `c8d256d1fb83ba2fca1807b3161da328a8ec45b1
 
 The target inventory contains 1,079 RPMs and 3,971,670,728 RPM-reported installed bytes. Run #38 removed 299 RPMs and 657,483,154 installed bytes compared with Run #37. The initial protected-package checker reported PASS, but a later exact-name audit found that `linux-firmware` was absent. The checker matched `linux-firmware-whence` by prefix, so Run #38 did not satisfy the firmware requirement. Treat the prior audit result and matching test as invalid; see `/home/ubuntu/redro-evidence/run38-package-audit-findings.txt` and `/home/ubuntu/redro-evidence/run38-results-summary.txt`.
 
-The correction now captures a standalone RPM package-name inventory and checks required names with full-line equality. Regression coverage includes `linux-firmware-whence` failing to satisfy `linux-firmware`. The next Kickstart explicitly includes `linux-firmware` and excludes redundant static `google-noto-sans-fonts`; variable Noto Sans, Arabic Sans, Naskh, emoji fonts, Discover, accessibility, security, installer, drivers, network, audio, and boot support remain selected. Focused Bash syntax, package-audit, inventory-capture, package-profile, and whitespace checks pass. Hosted Kickstart/package resolution, size, and exact-name inventory validation remain pending.
+The correction captures a standalone RPM package-name inventory and checks required names with full-line equality. Regression coverage includes `linux-firmware-whence` failing to satisfy `linux-firmware`. Run #39 established that KDE settings require static `google-noto-sans-fonts`; keep and audit it. The next Kickstart explicitly includes `linux-firmware` and excludes optional `qt6-qtpdf` while retaining Discover's web components. Hosted package resolution, size, and exact-name inventory validation remain pending.
 
 No VM boot, installer, permanent-user security, or hardware test has been performed. The sandbox lacks `/dev/kvm`; keep those release gates open.
+
+
+## Run #39 package-resolution failure — 2026-12-16
+
+Run #39, ID `49665072897`, used commit `a6ea20cddf9015d37beb71ba16baa0791e1cd22f`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49665072897. Diagnostics artifact `16938861641`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49665072897/artifacts/16938861641. The build stopped during Anaconda software selection, before RPM installation, Lorax ISO composition, inventory capture, or size validation. No ISO or target inventory exists for Run #39.
+
+The first causal error is a Kickstart exclusion conflict. `kde-settings-plasma-44.0-1.fc45.noarch` requires `google-noto-sans-fonts`, but the trial filtered that exact package out. This prevents `plasma-workspace` and `plasma-desktop` from resolving. Keep the static Noto Sans package. The other log messages about systemd presetting, GRUB overlay path, and build-container DBus are not the package-resolution failure.
+
+## Next controlled trial after Run #39
+
+The next profile keeps and audits `google-noto-sans-fonts`, explicitly retains `linux-firmware`, and excludes optional `qt6-qtpdf` (26,077,611 installed bytes in Run #38). Run #36's resolver failure identified missing `qt6-qtwebview`; the next hosted run must still confirm that removing Qt PDF alone resolves. Retain `qt6-qtwebview`, `qt6-qtwebengine`, Discover, AppStream, and all other protected desktop, Arabic, accessibility, firmware/driver, security, installer, network/audio, and boot packages.
+
+The exact-name package inventory and audit are in the branch. The next build must report whether the Qt PDF exclusion is valid, the new ISO byte size, and exact firmware presence. No size-compliant ISO exists yet. VM boot, installer, permanent-user security, and hardware validation remain open.

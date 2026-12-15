@@ -20,24 +20,24 @@ The build script writes the ISO and build report under `/results/iso-output`. It
 
 ## Current build status
 
-Run #38, ID `49660890842`, used commit `c8d256d1fb83ba2fca1807b3161da328a8ec45b1`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49660890842
+Run #39, ID `49665072897`, used commit `a6ea20cddf9015d37beb71ba16baa0791e1cd22f`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49665072897
 
-- Exact size: 2,024,767,488 bytes; the strict ceiling is below 2,000,000,000 bytes. Run #38 missed by 24,767,488 bytes.
-- SHA-256: `1601f245344dd7cbf13237e008e4ed91ccf299223f367fba298e861349140069`.
-- The target SquashFS inventory contains 1,079 RPMs with 3,971,670,728 RPM-reported installed bytes. Compared with Run #37, 299 packages and 657,483,154 installed bytes were removed.
-- The ISO contains the kernel, initramfs, `EFI/BOOT/BOOTX64.EFI`, and `EFI/BOOT/grubx64.efi`. The El Torito catalog has BIOS and UEFI entries. The explicit ISO validation failure was the size gate.
-- A later exact-name audit found that Run #38 omitted `linux-firmware`; the package `linux-firmware-whence` incorrectly satisfied the prefix-based audit. The original audit PASS is a false positive and is not valid firmware evidence.
-- Diagnostics artifact: https://github.com/mhamedshasho/Redro-os-/actions/runs/49660890842/artifacts/16937741219. The ISO was not published. VM boot, installer, and hardware tests remain unperformed.
+- The build failed during Anaconda software selection, before package installation, ISO composition, RPM inventory capture, or size validation.
+- The trial excluded `google-noto-sans-fonts`, but Fedora's `kde-settings-plasma` requires it. Plasma could not resolve without this hard dependency. Keep the package.
+- Diagnostics artifact `16938861641`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49665072897/artifacts/16938861641. Run #39 produced no ISO, checksum, or target package manifest.
+- The last composed image remains Run #38: 2,024,767,488 bytes, SHA-256 `1601f245344dd7cbf13237e008e4ed91ccf299223f367fba298e861349140069`. It missed the strict ceiling by 24,767,488 bytes.
+- Run #38's target inventory contained 1,079 RPMs and 3,971,670,728 installed bytes. A later exact-name audit found `linux-firmware` missing; `linux-firmware-whence` had falsely satisfied the earlier prefix-based check.
+- Run #38 artifact `16937741219`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49660890842/artifacts/16937741219. Neither run produced a release ISO. VM boot, installer, and hardware tests remain unperformed.
 
 ## Run #36 Qt package-resolution failure
 
 Run #36, ID `49652014357`, failed during Fedora software selection on commit `cff27aa7e9d08f002ce91a8e33e6ac1298134562`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49652014357. Fedora requires `libQt6WebView.so.6` for `plasma-discover`; the trial excluded `qt6-qtwebview`, so Discover and its notifier could not resolve. The build stopped before ISO creation or target RPM inventory. No size, checksum, or package delta exists for Run #36.
 
-## Next controlled trial: exact firmware and package-name audit
+## Next controlled trial: retain KDE fonts and remove optional Qt PDF
 
-The next Kickstart explicitly retains `linux-firmware` after weak-dependency filtering. It excludes the redundant static `google-noto-sans-fonts` package while keeping variable Noto Sans, Arabic Sans, Naskh, and emoji fonts. Discover, AppStream, Firefox Arabic langpacks, Orca, speech support, networking, audio, drivers, security, installer, and boot packages remain selected.
+The next Kickstart keeps `google-noto-sans-fonts` because KDE settings require it, and it explicitly retains `linux-firmware`. It excludes optional `qt6-qtpdf` while preserving the required Discover `qt6-qtwebview` and `qt6-qtwebengine` components. The current inventory reports 26,077,611 installed bytes for Qt PDF. This build will test whether the exclusion resolves and measure the compressed ISO delta.
 
-The inventory now captures a separate exact RPM package-name list. The protected-package checker uses full-line equality, and a regression test confirms that `linux-firmware-whence` cannot satisfy `linux-firmware`. Local Bash syntax, exact-name audit, inventory capture, package-profile, and `git diff --check` tests pass. The next hosted build must confirm package resolution, measured image size, and the corrected target package audit. No ISO candidate has passed the size gate, and VM/installer validation remains open.
+The inventory captures a separate exact RPM package-name list. The protected-package checker uses full-line equality, and a regression test confirms that `linux-firmware-whence` cannot satisfy `linux-firmware`. Local Bash syntax, exact-name audit, inventory capture, package-profile, and `git diff --check` tests pass. The next hosted build must confirm package resolution, measured image size, and the corrected target package audit. No ISO candidate has passed the size gate, and VM/installer validation remains open.
 
 ## Installer and storage safety
 The Kickstart contains `zerombr`, `clearpart --all --initlabel`, and explicit partition directives for the livemedia-creator build target. These directives are not proof that the generated user-facing Anaconda flow is safe. Test the actual installer only against a newly created disposable VM disk. Inspect the target-disk selection and storage summary. Never test on a real disk or any disk containing important data.

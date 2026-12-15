@@ -51,6 +51,7 @@ REQUIRED_PACKAGES=(
   cryptsetup
   glibc-langpack-en
   glibc-langpack-ar
+  google-noto-sans-fonts
   google-noto-sans-vf-fonts
   google-noto-sans-arabic-vf-fonts
   google-noto-naskh-arabic-vf-fonts

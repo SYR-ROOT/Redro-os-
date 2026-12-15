@@ -99,16 +99,17 @@ glibc-langpack-en
 glibc-langpack-ar
 default-fonts-core-sans
 default-fonts-core-mono
+google-noto-sans-fonts
 google-noto-sans-vf-fonts
 google-noto-sans-arabic-vf-fonts
 google-noto-naskh-arabic-vf-fonts
 google-noto-emoji-fonts
 
-# Avoid redundant static Noto Sans beside the retained variable and Arabic fonts.
+# Keep Noto Sans for the hard KDE settings dependency; omit optional Qt PDF.
 # These large weak/default desktop payloads are deliberately not included.
 -glibc-all-langpacks
 -plasma-workspace-wallpapers
--google-noto-sans-fonts
+-qt6-qtpdf
 %end
 
 %post
