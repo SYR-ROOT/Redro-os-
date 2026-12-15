@@ -1,26 +1,24 @@
-# Redro OS website
+# موقع Redro OS
 
-The bilingual static project website lives in this directory.
+الموقع الرسمي للمشروع باللغة العربية. يستخدم العربية كلغة أساسية، ويمكن للزوار استخدام ترجمة المتصفح أو Google Translate لقراءة المحتوى بلغات أخرى.
 
-## Enable GitHub Pages
+## تفعيل GitHub Pages
 
-1. Open the repository settings.
-2. Open **Pages** under **Code and automation**.
-3. Under **Build and deployment**, choose **Deploy from a branch**.
-4. Select branch **main** and folder **/docs**, then save.
+1. افتح إعدادات المستودع.
+2. انتقل إلى **Pages** ضمن **Code and automation**.
+3. اختر **Deploy from a branch**.
+4. اختر الفرع **main** والمجلد **/docs** ثم احفظ.
 
-The expected project site URL is:
-
+الرابط المتوقع للموقع:
 https://mhamedshasho.github.io/Redro-os-/
 
-The repository currently reports GitHub Pages as disabled, so the site files are committed but the public website is not live until Pages is enabled.
+قد لا يكون الموقع منشوراً للعامة حتى يتم تفعيل GitHub Pages من إعدادات المستودع.
 
-## Content accuracy
+## الإصدارات الموثقة
 
-The website describes the two documented editions:
-- Redro OS Core — Fedora Linux with KDE Plasma.
-- Redro OS Core Light — Debian GNU/Linux with XFCE.
+- Redro OS Core — Fedora Linux مع KDE Plasma.
+- Redro OS Core Light — Debian GNU/Linux مع XFCE.
 
-The Fedora build entry point exists, but the Kickstart profile and verified ISO are not yet present. The Debian build workflow is not yet present in the repository. The site intentionally does not advertise downloads or claim release readiness.
+ملف بناء Fedora موجود، لكن ملف Kickstart وصورة ISO موثقة ومختبرة لم يكتمل إعدادها بعد. كما أن آلية بناء إصدار Debian لم تضاف بعد. لذلك لا يعرض الموقع روابط تنزيل غير متاحة ولا يدّعي جاهزية إصدار نهائي.
 
-The page uses the reviewed logo and wallpaper files from ../assets/images/.
+تستخدم الصفحة الشعار والخلفية المعتمدين من مجلد ../assets/images/.
