@@ -1,22 +1,35 @@
 # ISO Size Budget and Release Measurement
 
-## Requirement
+## Binding release ceiling
 
-Each edition has a requested maximum of **1,699,999,999 bytes**. Measure the final ISO file itself; do not estimate from package download size.
+The current requested maximum is **strictly less than 2,000,000,000 bytes** (decimal 2 GB).
 
-## Measurement
+- 1,999,999,999 bytes: passes the size ceiling.
+- 2,000,000,000 bytes or more: fails.
+- Do not confuse decimal GB with GiB.
+- Measure the final ISO file itself, not package download size or the temporary disk image.
+
+This 2 GB requirement supersedes older 1.70 GB wording in earlier project notes. PR #2 implements the strict decimal 2 GB check but remains unmerged; the active Core build branch must be reconciled with that implementation.
+
+## Required evidence
 
 For every release candidate, record:
-- Exact file size in bytes
-- Human-readable size in decimal GB
+- Exact file size in bytes and decimal GB
 - SHA-256 checksum
-- Base distribution release and image build date
-- Included package manifest
-- Compression and filesystem settings
-- Test results and known omissions
+- Base distribution release and build commit
+- Package manifest and package-group expansion
+- Build logs and validation output
+- UEFI and legacy BIOS boot results, where supported
+- VM installation, first-boot, user/security, reboot, and update test results
+- Known limitations
 
-## Trade-off policy
+## Optimization policy
 
-Do not remove essential firmware, graphics/network/storage drivers, security updates, installer functionality, or supported boot paths merely to satisfy the size target. First evaluate duplicate applications, optional language packs, unnecessary background services, and redundant assets. Keep the two editions' package selections appropriately minimal.
+Optimize package selection before considering risky system changes:
+1. Inspect the complete installed package manifest and package-group expansion.
+2. Identify duplicate applications, optional large applications, unused services, redundant language packs, and unnecessary assets.
+3. Replace broad package groups with a carefully reviewed minimal desktop profile only when all required desktop functionality remains available.
+4. Keep kernel, bootloader, firmware, graphics/network/storage drivers, Wi-Fi support, security updates, SELinux, firewall, accessibility, installer, and recovery capability.
+5. Rebuild and compare measured size after each controlled change.
 
-If a secure, usable, testable image cannot fit below the target, report the actual size and explain the difference. Do not label an oversized image compliant.
+Do not remove essential components, disable security, or weaken boot validation merely to pass the size check. If a usable and secure ISO cannot fit, report the actual size and trade-offs rather than claiming compliance.
