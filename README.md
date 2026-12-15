@@ -1,45 +1,53 @@
 # Redro OS
 
-Redro OS is a beginner-friendly Linux desktop project designed to make the transition from Windows straightforward. The project customizes established Linux distributions and mature desktop applications with a consistent Redro identity and familiar workflows.
+Redro OS is a beginner-friendly Linux desktop project designed to make the transition from Windows straightforward. It customizes established Linux distributions and mature desktop applications with a consistent Redro identity and familiar workflows.
 
 ## Official editions
 
 | Edition | Base distribution | Desktop environment | Focus |
 |---|---|---|---|
-| Redro OS Core | Fedora Linux | KDE Plasma | Full-featured everyday desktop |
+| Redro OS Core | Fedora Linux 45 | KDE Plasma | Full-featured everyday desktop |
 | Redro OS Core Light | Debian GNU/Linux | XFCE | Lower-overhead desktop |
 
-Both editions are native Linux systems. Redro does not modify or redistribute Windows. Windows applications are not guaranteed to run; compatibility tools such as Wine may be considered for specific applications where appropriate.
+Both editions are native Linux systems. Redro does not modify or redistribute Windows. Windows application compatibility is not guaranteed.
 
-## Product principles
+## Project direction
 
-- Familiar desktop workflows: application menu, taskbar, file manager, settings, notifications, software installation, screenshots, window management, and clear update controls.
-- Use mature, maintained upstream applications. Build a new application only when an essential Redro requirement cannot be met by existing software.
-- Use each base distribution's official repositories and supported update mechanisms.
+- Keep both editions independent and based on their upstream package ecosystems.
+- Use mature upstream applications wherever possible.
+- Keep routine desktop tasks accessible through graphical interfaces.
+- Apply the Redro visual identity: charcoal/black surfaces, Redro-red accents, approved logo and wallpapers.
+- Build an Arabic-friendly experience, with RTL support where appropriate and clear English fallback.
 - Preserve upstream licenses, copyright notices, trademarks, and attribution.
-- Make routine tasks accessible through graphical interfaces.
-- Share Redro branding across editions: approved logo, reviewed wallpapers, icons, colors, and terminology.
-- Never claim compatibility, performance, or release readiness without test evidence.
+- Never claim compatibility, performance, build success, or release readiness without test evidence.
 
-## Visual identity and wallpaper policy
+## Current engineering focus
 
-Use approved Redro artwork and non-geographical technology, abstract, geometric, and logo-based images only. Exclude all cities, landmarks, skylines, maps, governorates, and geographical references. Review every image before packaging it.
+**Priority 1: produce a verified Redro OS Core ISO.** The Fedora 45 + KDE build has generated an ISO in CI, but the latest recorded image was 4,285,315,072 bytes (4.285 GB), above the strict 2,000,000,000-byte release ceiling. The latest build also exited with code 5 during post-build validation. It is not a release and has not passed VM boot or installation testing.
+
+The active Core build work is on the `work/core-iso-build` branch. Relevant open work includes:
+- [PR #5 — Core ISO output-path correction and Lorax diagnostics](https://github.com/mhamedshasho/Redro-os-/pull/5)
+- [PR #2 — strict ISO size ceiling below 2 GB](https://github.com/mhamedshasho/Redro-os-/pull/2)
+- [PR #3 — AI-agent and contributor documentation](https://github.com/mhamedshasho/Redro-os-/pull/3)
+- [Issue #4 — Core ISO build investigation](https://github.com/mhamedshasho/Redro-os-/issues/4)
+
+Read [AGENTS.md](AGENTS.md) and [MANUS_HANDOFF.txt](MANUS_HANDOFF.txt) before making changes. They identify the correct branches, known failures, current priorities, and owner authorization.
 
 ## ISO size requirement
 
-The requested release target is **strictly less than 1.70 GB (1,700,000,000 bytes)** for each ISO. Treat this as a measured acceptance target, not a guarantee. Do not remove essential firmware, drivers, security updates, or boot support merely to meet the target. Record exact byte size and SHA-256 checksum for each release candidate. If the target cannot be met responsibly, report the measured result and trade-offs rather than hiding them.
+The current release requirement is **strictly below 2,000,000,000 bytes** (decimal 2 GB). An ISO of exactly 2,000,000,000 bytes fails. Do not remove essential firmware, drivers, security updates, accessibility, network support, or boot support merely to meet the ceiling. Record exact byte size and SHA-256 for every candidate. If the limit cannot be met responsibly, report the measured result and trade-offs.
 
 ## Updates
 
-- Core follows Fedora's official stable repositories for system, kernel, security, and application updates.
-- Core Light follows Debian's configured stable repositories for system, kernel, security, and application updates.
-- No separate Redro package repository for base-system packages.
+- Core follows Fedora's official repositories and supported update mechanisms.
+- Core Light follows Debian's official repositories and supported update mechanisms.
+- Do not replace either distribution's package manager or mix their repositories.
 - Clearly communicate when updates require a reboot.
 
-## Repository status
+## Safety and release policy
 
-The Fedora Core directory now contains a documented local ISO build entry point and build report generation. The build script requires a separately reviewed Kickstart profile and a dedicated Fedora x86_64 build host. The Kickstart profile, complete installer configuration, verified ISO, and VM test evidence are not yet present. No successful ISO build or hardware test is claimed.
+Do not install an experimental ISO on a computer containing important data. Test boot and installation in disposable virtual machines first. Verify the installer target disk, permanent-user creation, password and privilege policy, reboot, and updates. Live-session autologin or passwordless sudo must never silently become the installed system's security policy.
 
-## License and attribution
+## Licensing and attribution
 
-Licensing and attribution requirements for every included application and asset must be reviewed before distribution. Redro branding must not imply that upstream software was authored by Redro.
+Review licensing and attribution for every included application and asset before distribution. Redro branding must not imply that upstream software was authored by Redro.
