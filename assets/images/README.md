@@ -1,22 +1,30 @@
 # Redro OS Image Assets
 
-This folder is the central destination for the project owner's image uploads.
+This folder contains the project owner's supplied visual assets.
 
-## Asset handling
+## Current inventory
 
-- The project owner may transfer all intended Redro OS images into this folder.
-- Review and inventory every uploaded image; do not silently discard files.
-- Use all supplied images that meet the project's visual, technical, and licensing requirements across the editions where appropriate.
-- Preserve original files and filenames. Do not overwrite or recompress originals.
-- Create optimized derivatives only when needed for packaging, keeping the originals.
-- Do not invent replacement artwork or fetch unrelated wallpapers.
-- Apply the project's wallpaper policy: exclude cities, landmarks, skylines, maps, governorates, and all other geographical references.
-- Keep logos, wallpapers, icons, and other artwork organized in subfolders when the collection grows.
+- `logo for start.png`
+- `wallpaper 1.png`
+- `wallpaper 2.png`
+- `wallpaper 3.png`
 
-Suggested future subfolders:
-- `wallpapers/`
-- `logos/`
-- `icons/`
-- `screenshots/`
+The original files and filenames must be preserved. Do not overwrite, recompress, or silently discard supplied artwork.
 
-The folder currently contains this README only. Image assets will appear here after the project owner uploads them.
+## Review requirements
+
+Before including any asset in an ISO:
+
+- Inspect it visually for prohibited geographical content.
+- Confirm the source and redistribution rights.
+- Confirm the intended role (logo, boot artwork, or desktop wallpaper).
+- Preserve the original quality; create a separate derivative only when packaging requires it.
+- Record the selected files in the release manifest.
+
+Apply `docs/WALLPAPER_POLICY.md`. Do not fetch unrelated replacement wallpapers or invent new artwork.
+
+## Organization
+
+Keep the supplied originals in this folder. If the collection grows, derivatives may be organized in subfolders such as `wallpapers/`, `logos/`, and `icons/`; never move or rename originals without the project owner's approval.
+
+Asset presence alone does not mean that an image has passed visual, licensing, or packaging review.
