@@ -28,9 +28,9 @@ Build #35: https://github.com/mhamedshasho/Redro-os-/actions/runs/49636631999
 - The scripted ISO filesystem, kernel, initramfs, required EFI loader, and BIOS/UEFI catalog checks passed. The only recorded validator failure was the ISO size.
 - No size-compliant candidate exists yet. VM boot, installer, and hardware tests remain unperformed.
 
-## Next package-profile trial
+## Run #36 package-profile trial
 
-The next controlled build excludes Qt WebEngine, Qt PDF, Qt WebView, KAccounts providers, and signon-ui as one optional embedded-web/PDF and web-login dependency closure. Run #35 reports 303.74 MiB of installed RPM payload across those packages, not a predicted ISO saving. Firefox, Discover, PackageKit, and DNF5 updates remain selected. The trial removes Qt-embedded web content, Qt PDF APIs, and KDE web-based account sign-in. The hosted Fedora build must confirm dependency resolution and measure the final ISO size.
+Run #36, ID `49652014357`, is in progress on commit `cff27aa7e9d08f002ce91a8e33e6ac1298134562`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49652014357. The controlled build excludes Qt WebEngine, Qt PDF, Qt WebView, KAccounts providers, and signon-ui as one optional embedded-web/PDF and web-login dependency closure. Run #35 reports 303.74 MiB of installed RPM payload across those packages, not a predicted ISO saving. Firefox, Discover, PackageKit, and DNF5 updates remain selected. The trial removes Qt-embedded web content, Qt PDF APIs, and KDE web-based account sign-in. The hosted Fedora build must confirm dependency resolution and measure the final ISO size.
 
 ## Installer and storage safety
 
