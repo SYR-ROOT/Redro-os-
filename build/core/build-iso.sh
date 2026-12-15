@@ -10,10 +10,11 @@ MAX_BYTES="1700000000"
 mkdir -p "$BUILD_DIR"
 rm -rf "$RESULT_DIR"
 dnf -y upgrade --refresh
-dnf -y install lorax-lmc-novirt pykickstart qemu-img xorriso isomd5sum squashfs-tools syslinux git-core
+dnf -y install lorax-lmc-novirt pykickstart qemu-img xorriso isomd5sum squashfs-tools syslinux git-core policycoreutils selinux-policy-targeted
 
 command -v livemedia-creator >/dev/null
 command -v ksvalidator >/dev/null
+command -v load_policy >/dev/null
 ksvalidator "$KS"
 
 livemedia-creator \
@@ -26,7 +27,7 @@ livemedia-creator \
   --volid "REDRO_OS_CORE" \
   --tmp "$BUILD_DIR"
 
-mapfile -t ISOS < <(find "$RESULT_DIR" -maxdepth 1 -type f -iname '*.iso' -printf '%p\n' | sort)
+mapfile -t ISOS < <(find "$RESULT_DIR" -maxdepth 1 -type f -iname '*.iso' -printf '%p\\n' | sort)
 if [[ "${#ISOS[@]}" -eq 0 ]]; then
   echo "ERROR: Build completed without producing an ISO." >&2
   exit 20
@@ -40,7 +41,7 @@ fi
   for iso in "${ISOS[@]}"; do
     bytes="$(stat -c '%s' "$iso")"
     sha="$(sha256sum "$iso" | awk '{print $1}')"
-    printf 'ISO: %s\nBytes: %s\nDecimal GB: %.3f\nSHA-256: %s\n' \
+    printf 'ISO: %s\\nBytes: %s\\nDecimal GB: %.3f\\nSHA-256: %s\\n' \
       "$(basename "$iso")" "$bytes" "$(awk -v n="$bytes" 'BEGIN {print n/1000000000}')" "$sha"
     if (( bytes < MAX_BYTES )); then
       echo "Size target: PASS (< 1,700,000,000 bytes)"
@@ -59,4 +60,4 @@ for iso in "${ISOS[@]}"; do
   xorriso -indev "$iso" -find / -name BOOTX64.EFI -print > "$RESULT_DIR/iso-uefi-files.txt" 2>&1 || true
 done
 
-find "$RESULT_DIR" -maxdepth 1 -type f -printf '%f %s bytes\n' | sort
+find "$RESULT_DIR" -maxdepth 1 -type f -printf '%f %s bytes\\n' | sort
