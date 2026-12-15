@@ -29,6 +29,7 @@ echo "BUILD_TOOL_VERSIONS_END"
 
 timeout --signal=TERM --kill-after=300 14400 livemedia-creator \
   --make-iso \
+  --iso-only \
   --no-virt \
   --ks "$KS" \
   --resultdir "$RESULT_DIR" \
@@ -40,15 +41,15 @@ timeout --signal=TERM --kill-after=300 14400 livemedia-creator \
 
 mapfile -t ISOS < <(find "$RESULT_DIR" -maxdepth 1 -type f -iname '*.iso' -printf '%p\n' | sort)
 if [[ "${#ISOS[@]}" -eq 0 ]]; then
-  echo "ERROR: livemedia-creator returned success but no ISO exists in $RESULT_DIR." >&2
+  echo "ERROR: livemedia-creator returned success but no top-level ISO exists in $RESULT_DIR." >&2
   echo "RESULT_DIRECTORY_CONTENTS_BEGIN"
-  find "$RESULT_DIR" -maxdepth 3 -type f -printf '%p %s bytes\n' 2>&1 | sort || true
+  find "$RESULT_DIR" -maxdepth 4 -type f -printf '%p %s bytes\n' 2>&1 | sort || true
   echo "RESULT_DIRECTORY_CONTENTS_END"
   echo "LIVEMEDIA_CREATOR_LOG_TAIL_BEGIN"
   tail -n 300 "$LMC_LOG" 2>&1 || true
   echo "LIVEMEDIA_CREATOR_LOG_TAIL_END"
   echo "ANACONDA_LOG_FILES_BEGIN"
-  find /results/anaconda -maxdepth 2 -type f -printf '%p %s bytes\n' 2>&1 | sort || true
+  find /results -maxdepth 4 -type f \\( -name "program.log" -o -name "packaging.log" -o -name "storage.log" -o -name "anaconda.log" \\) -printf '%p %s bytes\n' 2>&1 | sort || true
   echo "ANACONDA_LOG_FILES_END"
   exit 20
 fi
