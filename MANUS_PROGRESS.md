@@ -1,47 +1,42 @@
 # Redro OS progress handoff
 
-Last updated: 2026-12-16 02:48 +03:00
+Last updated: 2026-12-16 02:56 +03:00
 
 ## Mission and branch layout
 
-The immediate goal is a verified Redro OS Core ISO based on Fedora 45 and KDE Plasma with a file size strictly below 2,000,000,000 bytes. Core Light is a separate Debian XFCE edition and comes after Core reaches its ISO milestone.
+Redro OS Core is Fedora 45 with KDE Plasma. Its size milestone is an ISO strictly below 2,000,000,000 bytes with exact size, checksum, package inventory, and structural validation recorded. Core Light is a separate Debian XFCE edition and follows Core testing.
 
-The active Core engineering branch is `work/core-iso-build`. Do not build from `main`; this file is the durable progress handoff. The latest Core commit is `78a3ef5bccc5d16583761c483e69e6b1678cde22` (`build(core): test Falkon browser footprint`).
+The active Core engineering branch is `work/core-iso-build`. Do not build from `main`; this file is the durable handoff. The latest Core commit is `78a3ef5bccc5d16583761c483e69e6b1678cde22` (`build(core): test Falkon browser footprint`).
 
-## Latest completed build: Run #42
+## Core size milestone: Run #43 passed
 
-Run #42 used commit `a6ebd2449fb4f02aabc3820099cfa6a75d1b3da0` and completed package installation, ISO composition, target RPM inventory capture, SquashFS inspection, and ISO structure checks. It failed only the strict size gate; no release ISO was published.
+Run #43 completed on commit `78a3ef5bccc5d16583761c483e69e6b1678cde22`. The Fedora package transaction, ISO composition, exact target RPM inventory, SquashFS report, and automated ISO validation all completed successfully.
 
-- Actions run: [49673155160](https://github.com/mhamedshasho/Redro-os-/actions/runs/49673155160)
-- Diagnostics artifact: [redro-os-core-diagnostics-42](https://github.com/mhamedshasho/Redro-os-/actions/runs/49673155160/artifacts/16941579907)
-- ISO size: `2,037,264,384` bytes. This is `37,264,384` bytes over the limit; the image must shrink by at least `37,264,385` bytes to pass.
-- SHA-256: `dac63a644881ca62ec879b5771ec02035ae987260753c696e22f4fc153b8dc5b`.
-- Target inventory: 1,079 RPMs and 3,958,346,974 RPM-reported installed bytes. The exact-name protected-package audit passed.
-- SquashFS: 1,748,976,409 bytes, XZ compression, 1,048,576-byte blocks. The preserved ISO listing and boot report include kernel/initrd, EFI bootloader files, and BIOS/UEFI El Torito entries.
-- The Firefox language-pack exclusion did not reduce the image enough. Run #42's ISO is 458,752 bytes smaller than Run #41, but Run #41 has no target inventory, so do not attribute that difference to one package.
+- Actions run: [49676586738](https://github.com/mhamedshasho/Redro-os-/actions/runs/49676586738)
+- Verified ISO artifact: [redro-os-core-iso-43](https://github.com/mhamedshasho/Redro-os-/actions/runs/49676586738/artifacts/16943034187)
+- Diagnostics artifact: [redro-os-core-diagnostics-43](https://github.com/mhamedshasho/Redro-os-/actions/runs/49676586738/artifacts/16942464934)
+- ISO size: `1,941,565,440` bytes (1.941565440 decimal GB), which is `58,434,560` bytes below the strict maximum.
+- SHA-256: `d385b5a7ec94773fc2b8bf165b97725870f62c36d7150b2d2dfac10d3b3d54a2`.
+- The validator passed for the ISO filesystem, size, kernel/initramfs, BIOS/UEFI boot entries, and UEFI loader. The ISO contains `vmlinuz`, `initrd.img`, `EFI/BOOT/BOOTX64.EFI`, and `EFI/BOOT/grubx64.efi`.
+- Target inventory: 1,077 RPMs and 3,658,125,247 RPM-reported installed bytes. Exact-name required-package checks passed. SquashFS is 1,653,279,080 bytes, XZ, with 1,048,576-byte blocks.
+- The Falkon trial removed Firefox while retaining browser access. Falkon occupies 14,848,235 installed bytes; the Run #42 Firefox package occupied 314,968,273 bytes. Run #43's ISO is 95,698,944 bytes smaller than Run #42.
 
-Local evidence is under `/home/ubuntu/redro-evidence/run42-artifacts/`; the exact summary is `/home/ubuntu/redro-evidence/run42-results-summary.txt`. These local paths may not persist in a later environment. The GitHub run and artifact links above are the durable evidence.
-
-## Current work: Run #43
-
-Run #43 replaces preinstalled Firefox with Fedora's official Falkon browser. The target already contains `qt6-qtwebengine` for Discover, and Fedora's [Falkon package metadata](https://packages.fedoraproject.org/pkgs/falkon/falkon/fedora-45.html) lists that as a dependency. Firefox remains available from Fedora's official repositories and Discover. Arabic system locale, keyboard layout/switch, fonts, accessibility, graphics, firmware, security, installer, network/audio, and boot support remain in the profile.
-
-- Source commit: `78a3ef5bccc5d16583761c483e69e6b1678cde22`.
-- Actions run: [49676586738](https://github.com/mhamedshasho/Redro-os-/actions/runs/49676586738).
-- Status at this update: `in_progress`.
-- Local Bash syntax, ShellCheck, Fedora 45 `ksvalidator`, all Core shell regression tests, workflow YAML parsing, and `git diff --check` passed before push.
-
-Do not assume the Falkon dependency closure or ISO size until the hosted run completes. Once it finishes, record its conclusion, first causal error if it fails, exact ISO byte size and SHA-256 if composed, target inventory, superblock, structural reports, and artifact links in this file. Save the Actions log and diagnostics locally if available.
+The build's structural checks are not a VM boot test. The build report explicitly marks BIOS/UEFI boot, installation, and VM validation as not performed. No ISO is release-ready yet.
 
 ## Next actions
 
-1. Inspect Run #43 `49676586738` and download its logs and diagnostics. If package resolution fails, fix the first causal error and rebuild.
-2. If the ISO is still at or above 2,000,000,000 bytes, use the actual target RPM inventory to select another controlled reduction. Keep the required KDE desktop, browser, Discover/Qt dependency chain, Arabic system input/fonts, accessibility, firmware/drivers, kernel/boot, networking/audio, security, and installer support.
-3. If an ISO passes the strict size gate, record the build commit, exact size, SHA-256, package manifest, SquashFS report, and ISO validation. Keep the verified ISO artifact and its links.
-4. Complete VM boot and installer/security tests only in a disposable VM. The current Manus sandbox is ARM64, has no `/dev/kvm`, and has no QEMU installed, so it cannot directly provide a practical accelerated x86_64 VM test. Find an authorized x86_64 VM/runner that can use a disposable disk. Do not claim boot, installation, or security validation without evidence.
-5. After Core has a size-compliant verified candidate, resume Core Light on `core-light/debian-xfce`. The last inspected state, `483479a25310dde888b23c4fb76c1c04eb170481`, contained documentation only and no Debian XFCE build pipeline. Keep Fedora and Debian build definitions separate.
-6. Update this file whenever a build, test, code change, or milestone completes. At each update, replace the “Current work” status with the latest exact facts and leave the next concrete actions for the next agent.
+1. Boot the Run #43 ISO in disposable UEFI and legacy BIOS VMs where supported. Verify the live KDE session and its display, keyboard, audio, network, Falkon, Dolphin, Konsole, settings, and Discover workflows.
+2. Run Anaconda only against a newly created disposable virtual disk. Inspect the selected disk and storage summary before installation. Confirm live autologin, empty password, and passwordless sudo do not leak into the installed system. Test permanent-user password/sudo, SELinux, firewall, reboot, and updates.
+3. The current Manus sandbox is ARM64, has no `/dev/kvm`, and has no QEMU installed. Use an authorized x86_64 runner/VM for the boot and installer tests. Keep all storage disposable; never touch a real disk.
+4. Record VM/installer findings and update this file immediately when each test completes. The full local Run #43 evidence summary is `/home/ubuntu/redro-evidence/run43-results-summary.txt`; local paths may not persist, so rely on the GitHub run/artifacts above for durable build evidence.
+5. After Core's VM and installer gates, continue Core Light on `core-light/debian-xfce`. The last inspected state, `483479a25310dde888b23c4fb76c1c04eb170481`, held documentation only and had no Debian XFCE build pipeline. Keep Debian and Fedora build definitions separate.
 
-## Open release gates
+## Earlier size trial and history
 
-No ISO has passed the strict size ceiling. No VM boot, Anaconda install, permanent-user/sudo/autologin security, hardware, or update test has been completed. The active Core branch's README and `MANUS_HANDOFF.txt` also contain the build history; the canonical repository instructions and release gates are on `main` in `AGENTS.md`, `MANUS_EXECUTION_PLAN.txt`, `OWNER_AUTHORIZATION.txt`, and `RELEASE_GATES.txt`.
+Run #42 (`49673155160`) produced a structurally inspected but oversized ISO: 2,037,264,384 bytes, SHA-256 `dac63a644881ca62ec879b5771ec02035ae987260753c696e22f4fc153b8dc5b`. Omitting Firefox's language pack did not close the size gap. Replacing Firefox with Falkon in Run #43 reduced the image enough to pass while preserving a preinstalled browser.
+
+Run #42 diagnostics: [artifact 16941579907](https://github.com/mhamedshasho/Redro-os-/actions/runs/49673155160/artifacts/16941579907). Run #43 logs and reports are saved locally under `/home/ubuntu/redro-evidence/run43-artifacts/` and `/home/ubuntu/redro-evidence/run43-job.log` in this sandbox.
+
+## Update rule
+
+Whenever a build, code change, test, or milestone finishes, update this file with the exact result and the next concrete action. State clearly whether evidence comes from a real build, static test, ISO inspection, or VM run. Do not mark boot, installation, security, hardware, or release gates as passed without direct evidence.
