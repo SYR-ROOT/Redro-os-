@@ -36,3 +36,30 @@ The current engineering kickstart creates a preconfigured live user for controll
 ## ISO size
 
 The script records exact bytes and SHA-256. The 1.70 GB target is measured, not guaranteed. An oversized ISO is retained for engineering review rather than removing essential firmware, drivers, security updates, or desktop functionality.
+
+## Included system components
+
+The current Core profile contains:
+
+- Fedora Linux 45 with KDE Plasma
+- SDDM display manager and automatic sign-in to the temporary Redro live desktop
+- Firefox, Dolphin, Konsole, Kate, Ark, and Spectacle
+- KDE Discover for graphical application and system updates
+- Anaconda graphical and text installers
+- NetworkManager with Wi-Fi support
+- Firewalld, SELinux enforcing policy, and the Fedora kernel
+- Redro logo and supplied desktop artwork
+
+This is a focused Core desktop profile. It does not currently promise an office suite, proprietary media codecs, or third-party application stores.
+
+## Live session and installed user
+
+The `redro` account is a convenience account for the live environment. It signs in automatically and has administrative access for live-session testing. It has no preset password. Do not treat the live session as a secured multi-user installation. The installed system must be tested to confirm that Anaconda creates the intended permanent user and that the temporary live account and its live-session privilege policy are not carried into the installed system.
+
+## Updates without intentionally removing personal files
+
+After installation, use **KDE Discover → Updates → Update All** or run `sudo dnf upgrade --refresh` from a terminal. These are normal package-update operations; they do not repartition or format disks and are not intended to delete files in the user's home directory. Review any package-removal prompt before accepting it.
+
+Before major version upgrades, reinstallations, partition changes, or disk repairs, make a separate backup of personal files. Never choose an installer option that erases or reformats a partition containing data you need. A live-session file saved only inside the live environment is temporary and may disappear after shutdown; copy it to an external drive or another persistent location.
+
+The build kickstart contains partitioning instructions for constructing the image. The real installer storage screen must still be checked in a virtual machine before release to confirm that disk selection and formatting are explicit and do not happen automatically.
