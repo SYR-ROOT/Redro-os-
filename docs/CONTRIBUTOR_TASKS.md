@@ -1,14 +1,17 @@
 # Contributor Task Board
 
-This is a practical starting point for developers, Linux testers, designers, translators, and documentation contributors. Check the linked issue and pull request status before starting; this list is a guide, not a live issue tracker.
+This is a practical starting point for developers, Linux testers, designers, translators, and documentation contributors. Check linked issue and pull-request status before starting; this list is a guide, not a live issue tracker.
 
 ## P0 — Unblock the Core ISO
 
 ### Diagnose the missing ISO output
+
+**Tracking issue:** [#4 — Investigate Core ISO build output](https://github.com/mhamedshasho/Redro-os-/issues/4)
+
 **Who can help:** Fedora, Lorax, Anaconda, xorriso, and shell scripting developers.
 
 - Reproduce the failure on the exact source commit when practical.
-- Trace the complete `livemedia-creator` and Lorax output around `Building boot.iso`.
+- Trace complete `livemedia-creator` and Lorax output around `Building boot.iso`.
 - Capture the real subprocess exit status and stderr, not only the wrapper script's final status.
 - Preserve the temporary workspace and relevant generated files when a build fails.
 - Identify why no ISO is written to `/results/iso-output`.
@@ -17,6 +20,7 @@ This is a practical starting point for developers, Linux testers, designers, tra
 Known evidence: Build #30 entered `Building boot.iso`, then the build script exited with code 20 because its post-build check found no `.iso` in the result directory. That identifies the immediate condition, not the underlying Lorax failure.
 
 ### Improve build diagnostics
+
 **Who can help:** CI and shell developers.
 
 - Make failure logs identify the exact stage and command.
