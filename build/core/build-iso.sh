@@ -12,6 +12,8 @@ TEST_SCRIPT="${REDRO_TEST_SCRIPT:-/workspace/build/core/tests/test-validate-iso.
 INVENTORY_TEST_SCRIPT="${REDRO_INVENTORY_TEST_SCRIPT:-/workspace/build/core/tests/test-capture-target-rpm-inventory.sh}"
 PROFILE_TEST_SCRIPT="${REDRO_PROFILE_TEST_SCRIPT:-/workspace/build/core/tests/test-package-profile.sh}"
 INVENTORY_CAPTURE="${REDRO_INVENTORY_CAPTURE:-/workspace/build/core/capture-target-rpm-inventory.sh}"
+TARGET_REQUIREMENTS_CHECK="${REDRO_TARGET_REQUIREMENTS_CHECK:-/workspace/build/core/validate-target-package-requirements.sh}"
+TARGET_REQUIREMENTS_TEST_SCRIPT="${REDRO_TARGET_REQUIREMENTS_TEST_SCRIPT:-/workspace/build/core/tests/test-target-package-requirements.sh}"
 RELEASEVER="45"
 MAX_BYTES="${REDRO_MAX_ISO_BYTES:-2000000000}"
 
@@ -68,6 +70,8 @@ printf 'BUILD_DIR=%s\nRESULT_DIR=%s\n' "$BUILD_DIR" "$RESULT_DIR"
 [[ -x "$INVENTORY_TEST_SCRIPT" ]] || fail 2 "Target RPM inventory regression test is missing or not executable: $INVENTORY_TEST_SCRIPT"
 [[ -x "$PROFILE_TEST_SCRIPT" ]] || fail 2 "Core package profile regression test is missing or not executable: $PROFILE_TEST_SCRIPT"
 [[ -x "$INVENTORY_CAPTURE" ]] || fail 2 "Target RPM inventory helper is missing or not executable: $INVENTORY_CAPTURE"
+[[ -x "$TARGET_REQUIREMENTS_CHECK" ]] || fail 2 "Target package requirements checker is missing or not executable: $TARGET_REQUIREMENTS_CHECK"
+[[ -x "$TARGET_REQUIREMENTS_TEST_SCRIPT" ]] || fail 2 "Target package requirements regression test is missing or not executable: $TARGET_REQUIREMENTS_TEST_SCRIPT"
 
 command -v dnf >/dev/null 2>&1 || fail 2 "dnf is required in the Fedora build container."
 timeout --signal=TERM --kill-after=60 5400 dnf -y upgrade --refresh \
@@ -89,6 +93,9 @@ ksvalidator "$KS"
 printf '%s\n' 'CORE_PACKAGE_PROFILE_REGRESSION_TEST_BEGIN'
 bash "$PROFILE_TEST_SCRIPT" "$KS"
 printf '%s\n' 'CORE_PACKAGE_PROFILE_REGRESSION_TEST_PASS'
+printf '%s\n' 'TARGET_PACKAGE_REQUIREMENTS_REGRESSION_TEST_BEGIN'
+bash "$TARGET_REQUIREMENTS_TEST_SCRIPT" "$TARGET_REQUIREMENTS_CHECK"
+printf '%s\n' 'TARGET_PACKAGE_REQUIREMENTS_REGRESSION_TEST_PASS'
 
 printf '%s\n' 'BUILD_TOOL_VERSIONS_BEGIN'
 rpm -q lorax-lmc-novirt lorax pykickstart xorriso isomd5sum squashfs-tools 2>&1 || true
@@ -151,6 +158,16 @@ if [[ ! -s "$RESULTS_ROOT/target-package-manifest.txt" || ! -s "$RESULTS_ROOT/ta
   printf 'ERROR: Target RPM inventory files are missing or empty after capture.\n' >&2
 fi
 
+PACKAGE_REQUIREMENTS_STATUS=0
+if (( INVENTORY_STATUS == 0 )); then
+  if "$TARGET_REQUIREMENTS_CHECK" "$RESULTS_ROOT/target-package-manifest.txt"; then
+    PACKAGE_REQUIREMENTS_STATUS=0
+  else
+    PACKAGE_REQUIREMENTS_STATUS=$?
+    printf 'TARGET_PACKAGE_REQUIREMENTS_EXIT_CODE=%s\n' "$PACKAGE_REQUIREMENTS_STATUS"
+  fi
+fi
+
 if REDRO_MAX_ISO_BYTES="$MAX_BYTES" "$VALIDATOR" "$ISO" "$RESULT_DIR"; then
   VALIDATION_STATUS=0
 else
@@ -160,6 +177,9 @@ fi
 
 if (( INVENTORY_STATUS != 0 )); then
   fail 22 "Target RPM inventory could not be captured from the completed ISO (status $INVENTORY_STATUS); ISO validation diagnostics were still generated."
+fi
+if (( PACKAGE_REQUIREMENTS_STATUS != 0 )); then
+  fail 24 "Target RPM inventory is missing one or more protected Core packages; ISO validation diagnostics were still generated."
 fi
 
 PACKAGE_BYTES="$(awk -F '\t' 'NF >= 1 { total += $1; count++ } END { printf "%.0f", total }' "$RESULTS_ROOT/target-package-sizes.tsv")"

@@ -20,21 +20,24 @@ The build script writes the ISO and build report under `/results/iso-output`. It
 
 ## Current build status
 
-Build #35: https://github.com/mhamedshasho/Redro-os-/actions/runs/49636631999
+Run #37, ID `49656040520`, used commit `4b726a33585d9008622690e8640ec3de809742d8`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49656040520
 
-- Exact size: 2,239,905,792 bytes (2.239910 decimal GB); strict ceiling: below 2,000,000,000 bytes.
-- SHA-256: `9fb7ea42d0263bda32ce8d83ec2ef9c1937cba80cb8a8bfbce58715f744d15ed`.
-- The target inventory helper captured 1,378 RPMs from the ISO’s read-only SquashFS root. Their RPM-reported installed-size sum is 4,629,153,882 bytes.
-- The scripted ISO filesystem, kernel, initramfs, required EFI loader, and BIOS/UEFI catalog checks passed. The only recorded validator failure was the ISO size.
-- No size-compliant candidate exists yet. VM boot, installer, and hardware tests remain unperformed.
+- Exact size: 2,242,019,328 bytes; strict ceiling: below 2,000,000,000 bytes.
+- SHA-256: `c490225ba745a1721a6060d5c117a8aa6770e8b7e4ab2ed7d2451e1c54db6ec0`.
+- The target SquashFS inventory contains 1,378 RPMs with 4,629,153,882 RPM-reported installed bytes. Both package manifest files are byte-identical to Run #35.
+- The ISO file list contains the kernel, initramfs, `EFI/BOOT/BOOTX64.EFI`, and `EFI/BOOT/grubx64.efi`. The El Torito catalog contains BIOS and UEFI entries. The only explicit validator failure is the size gate.
+- Run #37 is 2,113,536 bytes larger than Run #35. Its SquashFS grew by the same amount, so the English/Arabic translation filter produced no net ISO reduction. The image remains 242,019,328 bytes above the rejected threshold.
+- Diagnostics artifact: https://github.com/mhamedshasho/Redro-os-/actions/runs/49656040520/artifacts/16936300011. No ISO was published. VM boot, installer, and hardware tests remain unperformed.
 
 ## Run #36 Qt package-resolution failure
 
 Run #36, ID `49652014357`, failed during Fedora software selection on commit `cff27aa7e9d08f002ce91a8e33e6ac1298134562`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49652014357. Fedora requires `libQt6WebView.so.6` for `plasma-discover`; the trial excluded `qt6-qtwebview`, so Discover and its notifier could not resolve. The build stopped before ISO creation or target RPM inventory. No size, checksum, or package delta exists for Run #36.
 
-## Planned next build: English/Arabic translation filtering
+## Next controlled trial: exclude weak dependencies
 
-The failed five-package Qt exclusion is removed. The next build will add `%packages --inst-langs=en_US:en:ar`. This filters language-tagged translation files while keeping selected applications and package groups. It retains English and Arabic translation payloads, Discover, and the Qt dependency closure. The hosted run will measure the ISO-size change; no result is available yet.
+The next profile adds `%packages --exclude-weakdeps` alongside the English/Arabic translation filter. It explicitly retains Discover and AppStream data, Firefox and Arabic langpacks, Orca and speech support, firmware and drivers, network/audio, installer, security, and recovery tools. The live keyboard configuration selects `us` and `ara`, toggled with Alt+Shift.
+
+A post-build audit now checks the target RPM manifest for the protected applications and capabilities. Local Bash syntax, ShellCheck, Fedora 45 Kickstart validation, package-profile and target-inventory regression tests, ISO-validator regressions, workflow YAML parsing, and `git diff --check` pass. The hosted build will determine the size change and whether all required packages resolve. No result is available yet.
 
 ## Installer and storage safety
 The Kickstart contains `zerombr`, `clearpart --all --initlabel`, and explicit partition directives for the livemedia-creator build target. These directives are not proof that the generated user-facing Anaconda flow is safe. Test the actual installer only against a newly created disposable VM disk. Inspect the target-disk selection and storage summary. Never test on a real disk or any disk containing important data.

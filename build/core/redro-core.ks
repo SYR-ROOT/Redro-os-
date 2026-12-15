@@ -1,5 +1,5 @@
 lang en_US.UTF-8
-keyboard --vckeymap=us --xlayouts='us'
+keyboard --vckeymap=us --xlayouts='us,ara' --switch='grp:alt_shift_toggle'
 timezone Etc/UTC --utc
 network --bootproto=dhcp --device=link --activate
 url --url=https://dl.fedoraproject.org/pub/fedora/linux/releases/45/Everything/x86_64/os/
@@ -15,12 +15,15 @@ part /boot --size=1024 --fstype=ext4
 part / --size=16384 --fstype=ext4 --grow
 bootloader --timeout=5
 
-%packages --excludedocs --inst-langs=en_US:en:ar
+%packages --excludedocs --inst-langs=en_US:en:ar --exclude-weakdeps
 # Fedora system/security baseline, graphical drivers, accessibility and hardware firmware.
 @core
 @base-graphical
 @desktop-accessibility
 @hardware-support
+orca
+speech-dispatcher
+espeak-ng
 
 # Plasma shell, settings, session services, and standard Redro desktop applications.
 plasma-desktop
@@ -46,6 +49,7 @@ kate
 ark
 spectacle
 firefox
+firefox-langpacks
 
 # Graphical application and update path through Fedora package management.
 plasma-discover
@@ -53,6 +57,7 @@ plasma-discover-notifier
 PackageKit
 PackageKit-Qt6
 dnf5daemon-server
+appstream-data
 
 # Network, audio, removable storage, installer and boot support.
 NetworkManager-wifi

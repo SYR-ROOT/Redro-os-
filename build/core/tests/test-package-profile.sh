@@ -5,8 +5,13 @@ TEST_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 KS="${1:-$TEST_DIR/../redro-core.ks}"
 [[ -r "$KS" ]] || { echo "Core Kickstart is missing or unreadable: $KS" >&2; exit 2; }
 
-if ! grep -Fxq '%packages --excludedocs --inst-langs=en_US:en:ar' "$KS"; then
-  echo 'Core profile must filter RPM translation payloads to en_US, en, and ar.' >&2
+if ! grep -Fxq '%packages --excludedocs --inst-langs=en_US:en:ar --exclude-weakdeps' "$KS"; then
+  echo 'Core profile must filter translation payloads and exclude weak dependencies.' >&2
+  exit 1
+fi
+
+if ! grep -Fxq "keyboard --vckeymap=us --xlayouts='us,ara' --switch='grp:alt_shift_toggle'" "$KS"; then
+  echo 'Core profile must expose US and Arabic keyboard layouts with a documented switch.' >&2
   exit 1
 fi
 
@@ -25,11 +30,16 @@ done
 for required in \
   @desktop-accessibility \
   @hardware-support \
+  orca \
+  speech-dispatcher \
+  espeak-ng \
   plasma-discover \
   plasma-discover-notifier \
   PackageKit \
   PackageKit-Qt6 \
   dnf5daemon-server \
+  appstream-data \
+  firefox-langpacks \
   anaconda \
   anaconda-tui \
   kernel \
@@ -54,4 +64,4 @@ done
 grep -Fxq 'firewall --enabled' "$KS" || { echo 'Firewall must remain enabled.' >&2; exit 1; }
 grep -Fxq 'selinux --enforcing' "$KS" || { echo 'SELinux must remain enforcing.' >&2; exit 1; }
 
-printf '%s\n' 'Core package profile regression tests: PASS (English/Arabic translations, Discover/Qt closure, security, accessibility, installer, drivers, firmware and boot support)'
+printf '%s\n' 'Core package profile regression tests: PASS (English/Arabic layout and translations, Discover/catalog, security, accessibility, installer, drivers, firmware and boot support)'

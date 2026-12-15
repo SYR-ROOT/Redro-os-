@@ -9,6 +9,7 @@ on:
       - ".github/workflows/build-core-iso.yml"
       - "build/core/build-iso.sh"
       - "build/core/capture-target-rpm-inventory.sh"
+      - "build/core/validate-target-package-requirements.sh"
       - "build/core/redro-core.ks"
       - "build/core/validate-iso.sh"
       - "build/core/tests/**"

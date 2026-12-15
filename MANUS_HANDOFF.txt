@@ -80,11 +80,16 @@ Follow-up candidates if the next trial remains oversized: `firefox-langpacks` is
 
 Sources include Fedora 45 release/update RPM metadata (`https://dl.fedoraproject.org/pub/fedora/linux/releases/45/Everything/x86_64/os/repodata/repomd.xml`, `https://dl.fedoraproject.org/pub/fedora/linux/updates/45/Everything/x86_64/repodata/repomd.xml`), Qt package records (`https://packages.fedoraproject.org/pkgs/qt6-qtwebengine/qt6-qtwebengine/fedora-45-updates.html`, `https://packages.fedoraproject.org/pkgs/qt6-qtwebview/qt6-qtwebview/fedora-45-updates.html`), and the official Kickstart reference (`https://pykickstart.readthedocs.io/en/latest/kickstart-docs.html`). Run #36 resolver logs are in `/home/ubuntu/redro-evidence/run36-job.log` lines 1995–2014. VM and installer validation remain open because this sandbox has no `/dev/kvm`.
 
-## Planned next trial — English/Arabic translation payload
+## Run #37 result — 2026-12-16
 
-The Kickstart removes the five negative selectors used in Run #36 and adds `%packages --inst-langs=en_US:en:ar`. This setting filters language-tagged files from selected RPMs through RPM macros; it does not remove packages or groups. No other package family is excluded in this trial. The hosted Fedora 45 build must report package resolution, the target RPM inventory, exact ISO size and SHA-256, and structural checks. No ISO-size delta is available before that run.
+Run #37, ID `49656040520`, used commit `4b726a33585d9008622690e8640ec3de809742d8`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49656040520. Its diagnostics artifact is `16936300011`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49656040520/artifacts/16936300011. The ISO was not published because post-build validation failed the strict size gate.
 
+The ISO measures 2,242,019,328 bytes and has SHA-256 `c490225ba745a1721a6060d5c117a8aa6770e8b7e4ab2ed7d2451e1c54db6ec0`. It is 242,019,328 bytes above the 2,000,000,000-byte ceiling; at least 242,019,329 bytes must be removed to reach a passing size. The explicit validator failure is size. Separate ISO reports show kernel, initramfs, required EFI loaders, and BIOS/UEFI El Torito entries.
 
-## Local checks for the planned trial
+The target SquashFS inventory contains 1,378 RPMs and 4,629,153,882 RPM-reported installed bytes. Run #37's target package manifest and size table are byte-identical to Run #35. The ISO grew 2,113,536 bytes relative to Run #35, all in the SquashFS payload; the English/Arabic translation-filter trial produced no net image reduction. The package-profile and inventory regression tests passed in hosted CI. A VM boot or installer test has not been performed.
 
-Local validation for the English/Arabic payload filter passed: Bash syntax, ShellCheck with external-source resolution, Fedora 45 `ksvalidator`, the new package-profile regression, ISO validator regressions, target RPM inventory regressions, workflow YAML parsing, and `git diff --check`. These checks validate syntax and safeguards only; the hosted package transaction and ISO-size measurement remain pending.
+## Next controlled trial — weak-dependency filtering
+
+The next build adds `%packages --exclude-weakdeps` while retaining the English/Arabic language filter. It explicitly keeps Arabic keyboard switching (`us,ara`), Firefox Arabic langpacks, Discover and AppStream data, Orca and speech support, firmware/drivers, network/audio, Anaconda, security, and recovery tools. A new post-build target-package audit checks these requirements against the RPM database extracted from the ISO. No hosted size result is available for this trial yet.
+
+Local checks for the trial passed: Bash syntax, ShellCheck with external-source resolution, Fedora 45 `ksvalidator`, package-profile and target-package requirement regressions, ISO-validator regressions, target RPM inventory regressions, workflow YAML parsing, and `git diff --check`. The new build should be triggered by the package profile, tests, or checker changes; the workflow path filter excludes README-only changes.
