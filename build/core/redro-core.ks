@@ -16,6 +16,7 @@ part / --size=16384 --fstype=ext4 --grow
 bootloader --timeout=5
 
 %packages
+grub2-pc-modules
 @kde-desktop-environment
 sddm
 anaconda
