@@ -1,0 +1,44 @@
+REDRO OS CORE — BUILD FAILURE HISTORY
+Last verified: 2026-12-15
+
+BUILD #29
+Run: https://github.com/mhamedshasho/Redro-os-/actions/runs/49495516774
+Run ID: 49495516774
+Result: failed.
+Observed error: xorriso could not determine attributes of the expected source path /var/tmp/redro-core-build/lmc-work-*/EFI/BOOT because that path did not exist.
+Do not confuse this with the later Build #30 output-path issue.
+
+BUILD #30
+Run: https://github.com/mhamedshasho/Redro-os-/actions/runs/49527365103
+Run ID: 49527365103
+Commit: b65be7621aaf6b9f4c7615cdb50b91a950a3c727
+Job ID: 152482313096
+Result: failed with wrapper exit code 20.
+Evidence: Lorax reached the SUMMARY stage and reported Disk image erased. The Redro wrapper then searched only the top level of /results/iso-output for *.iso and found none. Upstream Lorax's default output was nested under images/boot.iso. The immediate problem was the wrapper's expected output location, not proven failure of Anaconda or Lorax image generation.
+PR #5 added --iso-only and detailed logs to correct this.
+
+BUILD #31
+Run: https://github.com/mhamedshasho/Redro-os-/actions/runs/49550321924
+Run ID: 49550321924
+Job ID: 152562518307
+Build commit: ea70f63cce90abe2a07034662c8a01044995eaf0
+Result: failed; diagnostics artifact uploaded.
+Artifact: https://github.com/mhamedshasho/Redro-os-/actions/runs/49550321924/artifacts/16887420581
+Key evidence from the job log:
+- Fedora 45 image installation completed.
+- Lorax created the boot ISO and returned to the result summary.
+- The --iso-only output path worked: boot.iso existed at the top level of the result directory.
+- Generated size: 4,285,315,072 bytes (4.285 GB decimal).
+- SHA-256: 59e19124ca12340c3a3f8c84ead1d78d9d0d69af3933a99980ccfa9e09fa2367.
+- The old build script reported its 1.70 GB target was not met.
+- The process then exited with code 5 after the report was written. The exact failing validation command must be established from the full diagnostic artifact. Inspect livemedia-creator.log, redro-core-build.log, xorriso output files, and command exit statuses.
+
+Interpretation:
+1. The earlier missing/top-level ISO issue was overcome in this run.
+2. The generated ISO is far above the current strict 2 GB ceiling.
+3. The post-build validation failure remains to be isolated.
+4. The ISO was not published by the success-only ISO artifact step.
+5. No VM boot, installation, or hardware test has been completed.
+
+Important branch detail:
+The Build #31 run was triggered by temporary commit ea70f63... on fix/core-lmc-diagnostics. The workflow trigger change was reverted afterward. Current PR #5 head at handoff is 35ee30cf6f4f933b1fc619fc781951d0b7f343ee. The --iso-only script change remains in PR #5.
