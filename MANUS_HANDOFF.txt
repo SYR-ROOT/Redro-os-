@@ -1,16 +1,27 @@
 CORE ENGINEERING BRANCH HANDOFF
-This is work/core-iso-build. Default branch is main; canonical handoff documents are linked in AGENTS.md.
+This is work/core-iso-build. Default branch is main; canonical handoff documents are linked in AGENTS.md. Read the main-branch documents before implementation.
 
 Core = Fedora Linux 45 + KDE Plasma. Core Light = Debian + XFCE, separate package ecosystem.
-Current base commit: b65be7621aaf6b9f4c7615cdb50b91a950a3c727.
+Latest branch head at handoff: cd7988033a9cd5a0213cd492b028ad53d07ed0f7. This includes docs/handoff changes; build scripts are still the pre-PR #5 base implementation.
 
 Open work:
 PR #5 https://github.com/mhamedshasho/Redro-os-/pull/5 — adds --iso-only and Lorax diagnostics; latest head 35ee30cf6f4f933b1fc619fc781951d0b7f343ee; still old 1.70 GB threshold and UEFI check is non-mandatory.
 PR #2 https://github.com/mhamedshasho/Redro-os-/pull/2 — strict <2,000,000,000-byte ceiling and mandatory UEFI checks; latest head 519b1100334ff2b2a0077dc3dc3649841227d928; older output-path implementation.
 PR #3 https://github.com/mhamedshasho/Redro-os-/pull/3 — documentation only.
 
-Build #31 https://github.com/mhamedshasho/Redro-os-/actions/runs/49550321924 ran with --iso-only and generated boot.iso (4,285,315,072 bytes; 4.285 GB; SHA-256 59e19124ca12340c3a3f8c84ead1d78d9d0d69af3933a99980ccfa9e09fa2367). It exited code 5 after writing the build report. Diagnostics artifact: https://github.com/mhamedshasho/Redro-os-/actions/runs/49550321924/artifacts/16887420581. The exact failing post-build command is not yet isolated. ISO was not published as a successful artifact and has not been VM-tested.
+Build #31 https://github.com/mhamedshasho/Redro-os-/actions/runs/49550321924:
+- --iso-only worked and generated top-level boot.iso.
+- Size 4,285,315,072 bytes (4.285 GB); SHA-256 59e19124ca12340c3a3f8c84ead1d78d9d0d69af3933a99980ccfa9e09fa2367.
+- Exit code 5 came from invalid xorriso syntax: xorriso 1.5.8.pl02 rejects -print as an action to -find. Exact diagnostic: "-find[ix]: unknown option '-print'".
+- Replace with a supported xorriso inspection command; do not remove kernel/initrd/UEFI checks.
+- program.log reports 2,272 installed packages; SquashFS was 3,804.90 MB, 45.98% of an 8,472,856.79 KB uncompressed filesystem.
+- Diagnostics artifact: https://github.com/mhamedshasho/Redro-os-/actions/runs/49550321924/artifacts/16887420581.
+- No successful ISO artifact or VM test exists.
 
-Do next: inspect Build #31 artifact; combine PR #5 and #2 correctly; inspect RPM manifest and DNF group expansion; reduce package selection safely below 2 GB; rerun CI; validate UEFI/BIOS and Anaconda only in disposable VMs. The live user currently has empty password, SDDM autologin, and passwordless sudo; verify these do not reach the installed system. Kickstart includes clearpart --all, so installer storage safety must be proven only with a disposable virtual disk.
+Build #32 https://github.com/mhamedshasho/Redro-os-/actions/runs/49618065261 was triggered by updating build/core/README.md because workflow paths include all build/core/**. It runs on this branch's old script, not PR #5's --iso-only code. It was still in progress at handoff. Inspect its result, but do not treat it as validation of PR #5. Narrow workflow paths to avoid docs-only builds.
+
+Next: inspect Build #32 result; integrate PR #5 output/diagnostics and PR #2 strict 2 GB/UEFI checks; inspect the full RPM manifest and DNF group expansion; reduce package selection safely below 2 GB; rerun CI; boot and install only in disposable VMs.
+
+The live Kickstart user currently has empty password, SDDM autologin, and passwordless sudo. Verify these do not reach the installed system. Kickstart includes clearpart --all; installer storage safety must be proven only with a disposable virtual disk.
 
 Owner authorizes Manus to modify all project code/config/docs/assets and build/test autonomously, create commits/branches/PRs, and merge validated work. About 2,000 credits are available and should be used productively to finish. Full authorization and safety boundaries are in OWNER_AUTHORIZATION.txt on main.
