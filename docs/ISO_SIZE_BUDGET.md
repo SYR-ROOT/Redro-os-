@@ -2,7 +2,7 @@
 
 ## Requirement
 
-Each edition has a requested maximum of **1,699,999,999 bytes**. Measure the final ISO file itself; do not estimate from package download size.
+Each edition must be **strictly below 2,000,000,000 bytes** (decimal 2 GB). An ISO at or above that value fails. The earlier 1.7 GB threshold is obsolete. Measure the final ISO file itself; do not estimate from package download size.
 
 ## Measurement
 
