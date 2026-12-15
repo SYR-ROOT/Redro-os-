@@ -36,3 +36,8 @@ The new Core implementation combines `--iso-only`, the strict `< 2,000,000,000` 
 Local checks passed: `bash -n`, ShellCheck, Fedora 45 `ksvalidator`, GitHub Actions YAML parsing, `git diff --check`, and the synthetic ISO suite covering supported xorriso listing, BIOS/UEFI boot entries, missing boot catalog, missing GRUB loader, and rejection at the exact configured byte limit. These are script/fixture checks only. No new hosted build or VM boot/install test has yet completed; this sandbox has no `/dev/kvm`.
 
 Next action: commit and push the pipeline changes to this authorized engineering branch, inspect the resulting Actions run and package manifest, then iterate from the first causal failure until a structurally validated ISO is strictly below 2,000,000,000 bytes. Keep VM/installer/security gates open until evidence from a disposable VM exists.
+
+
+## CI execution update — 2026-12-15
+
+Pipeline commit `a6395f80eccea5b0ef957a0c90349c78214282f7` was committed and pushed to `work/core-iso-build`. GitHub Actions run #33, ID `49630659103`, is in progress: https://github.com/mhamedshasho/Redro-os-/actions/runs/49630659103. This build has not yet produced a verified ISO; the run will be inspected for its first causal error, target package manifest, exact ISO size, and checksum.
