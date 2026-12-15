@@ -74,7 +74,7 @@ jobs:
             ${{ runner.temp }}/redro-results/build-context.txt
             ${{ runner.temp }}/redro-results/redro-core-build.log
             ${{ runner.temp }}/redro-results/livemedia-creator.log
-            ${{ runner.temp }}/redro-results/anaconda/**
+            ${{ runner.temp }}/redro-results/*.log
             ${{ runner.temp }}/redro-results/iso-output/iso-*.txt
           if-no-files-found: warn
           retention-days: 14
