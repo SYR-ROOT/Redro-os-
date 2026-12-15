@@ -1,0 +1,16 @@
+CORE ENGINEERING BRANCH HANDOFF
+This is work/core-iso-build. Default branch is main; canonical handoff documents are linked in AGENTS.md.
+
+Core = Fedora Linux 45 + KDE Plasma. Core Light = Debian + XFCE, separate package ecosystem.
+Current base commit: b65be7621aaf6b9f4c7615cdb50b91a950a3c727.
+
+Open work:
+PR #5 https://github.com/mhamedshasho/Redro-os-/pull/5 — adds --iso-only and Lorax diagnostics; latest head 35ee30cf6f4f933b1fc619fc781951d0b7f343ee; still old 1.70 GB threshold and UEFI check is non-mandatory.
+PR #2 https://github.com/mhamedshasho/Redro-os-/pull/2 — strict <2,000,000,000-byte ceiling and mandatory UEFI checks; latest head 519b1100334ff2b2a0077dc3dc3649841227d928; older output-path implementation.
+PR #3 https://github.com/mhamedshasho/Redro-os-/pull/3 — documentation only.
+
+Build #31 https://github.com/mhamedshasho/Redro-os-/actions/runs/49550321924 ran with --iso-only and generated boot.iso (4,285,315,072 bytes; 4.285 GB; SHA-256 59e19124ca12340c3a3f8c84ead1d78d9d0d69af3933a99980ccfa9e09fa2367). It exited code 5 after writing the build report. Diagnostics artifact: https://github.com/mhamedshasho/Redro-os-/actions/runs/49550321924/artifacts/16887420581. The exact failing post-build command is not yet isolated. ISO was not published as a successful artifact and has not been VM-tested.
+
+Do next: inspect Build #31 artifact; combine PR #5 and #2 correctly; inspect RPM manifest and DNF group expansion; reduce package selection safely below 2 GB; rerun CI; validate UEFI/BIOS and Anaconda only in disposable VMs. The live user currently has empty password, SDDM autologin, and passwordless sudo; verify these do not reach the installed system. Kickstart includes clearpart --all, so installer storage safety must be proven only with a disposable virtual disk.
+
+Owner authorizes Manus to modify all project code/config/docs/assets and build/test autonomously, create commits/branches/PRs, and merge validated work. About 2,000 credits are available and should be used productively to finish. Full authorization and safety boundaries are in OWNER_AUTHORIZATION.txt on main.
