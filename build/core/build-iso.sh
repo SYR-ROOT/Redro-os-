@@ -49,7 +49,7 @@ if [[ "${#ISOS[@]}" -eq 0 ]]; then
   tail -n 300 "$LMC_LOG" 2>&1 || true
   echo "LIVEMEDIA_CREATOR_LOG_TAIL_END"
   echo "ANACONDA_LOG_FILES_BEGIN"
-  find /results -maxdepth 4 -type f \\( -name "program.log" -o -name "packaging.log" -o -name "storage.log" -o -name "anaconda.log" \\) -printf '%p %s bytes\n' 2>&1 | sort || true
+  find /results -maxdepth 4 -type f -name '*.log' -printf '%p %s bytes\n' 2>&1 | sort || true
   echo "ANACONDA_LOG_FILES_END"
   exit 20
 fi
