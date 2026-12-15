@@ -17,6 +17,9 @@ bootloader --timeout=5
 
 %packages
 grub2-pc-modules
+grub2-efi-x64
+grub2-efi-x64-cdboot
+shim-x64
 @kde-desktop-environment
 sddm
 anaconda
