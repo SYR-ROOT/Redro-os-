@@ -8,6 +8,7 @@ on:
     paths:
       - ".github/workflows/build-core-iso.yml"
       - "build/core/build-iso.sh"
+      - "build/core/capture-target-rpm-inventory.sh"
       - "build/core/redro-core.ks"
       - "build/core/validate-iso.sh"
       - "build/core/tests/**"
@@ -73,6 +74,7 @@ jobs:
             ${{ runner.temp }}/redro-results/target-package-manifest.txt
             ${{ runner.temp }}/redro-results/target-package-sizes.tsv
             ${{ runner.temp }}/redro-results/target-package-size-summary.txt
+            ${{ runner.temp }}/redro-results/target-package-inventory-report.txt
             ${{ runner.temp }}/redro-results/build-host-package-manifest.txt
             ${{ runner.temp }}/redro-results/build-context.txt
           if-no-files-found: error
@@ -92,6 +94,7 @@ jobs:
             ${{ runner.temp }}/redro-results/target-package-manifest.txt
             ${{ runner.temp }}/redro-results/target-package-sizes.tsv
             ${{ runner.temp }}/redro-results/target-package-size-summary.txt
+            ${{ runner.temp }}/redro-results/target-package-inventory-report.txt
             ${{ runner.temp }}/redro-results/iso-output/BUILD-REPORT.txt
             ${{ runner.temp }}/redro-results/iso-output/ISO-VALIDATION.txt
             ${{ runner.temp }}/redro-results/iso-output/iso-*.txt

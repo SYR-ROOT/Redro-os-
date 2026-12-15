@@ -31,7 +31,7 @@ Owner authorizes Manus to modify all project code/config/docs/assets and build/t
 
 Working branch: `work/core-iso-build`, based on `16b16125d64ab120c7e1d01ca0b9d2b879176423`. Build #32 completed with failure: Lorax wrote the ISO under `images/boot.iso`, while the old wrapper searched only the result-directory top level; diagnostics are retained in `/home/ubuntu/redro-evidence/build32-artifacts/redro-os-core-diagnostics-32/`.
 
-The new Core implementation combines `--iso-only`, the strict `< 2,000,000,000` byte ceiling, better Lorax/Anaconda diagnostics, a reduced explicit Fedora 45 KDE package selection, and capture of the target RPM manifest and installed package sizes. The validator uses supported xorriso `-exec lsdl` inspection and requires kernel, initramfs, `EFI/BOOT/BOOTX64.EFI`, `EFI/BOOT/grubx64.efi`, and an El Torito catalog with BIOS and UEFI boot entries. The workflow now avoids documentation-only build triggers and retains build evidence.
+The Core implementation combines `--iso-only`, the strict `< 2,000,000,000` byte ceiling, Lorax/Anaconda diagnostics, and an explicit Fedora 45 KDE package selection. The validator uses supported xorriso `-exec lsdl` inspection and requires kernel, initramfs, `EFI/BOOT/BOOTX64.EFI`, `EFI/BOOT/grubx64.efi`, and an El Torito catalog with BIOS and UEFI boot entries. The completed ISO is used to capture the target RPM inventory from its read-only SquashFS root; no build-host package list substitutes for the target manifest.
 
 Local checks passed: `bash -n`, ShellCheck, Fedora 45 `ksvalidator`, GitHub Actions YAML parsing, `git diff --check`, and the synthetic ISO suite covering supported xorriso listing, BIOS/UEFI boot entries, missing boot catalog, missing GRUB loader, and rejection at the exact configured byte limit. These are script/fixture checks only. No new hosted build or VM boot/install test has yet completed; this sandbox has no `/dev/kvm`.
 
@@ -50,6 +50,14 @@ Run #33 (ID `49630659103`, source commit `a6395f80eccea5b0ef957a0c90349c78214282
 Correction prepared locally: canonicalize and remove the result path but leave it absent until `livemedia-creator` creates it. Shell syntax, ShellCheck, Fedora 45 Kickstart validation, workflow YAML parsing, and all validator regression tests pass after the fix. No target package transaction, ISO, or size measurement occurred in Build #33. Next: commit/push this correction with the handoff, then inspect the next build for package-resolution or later-stage errors.
 
 
-## Build #34 started — 2026-12-15
+## Build #34 result — 2026-12-15
 
-The Lorax result-directory fix and Run #33 evidence were committed as `d519f77bff4852134e87e46832fc77326bf9248c` and pushed. Core ISO build run #34, ID `49631336446`, is now in progress: https://github.com/mhamedshasho/Redro-os-/actions/runs/49631336446. It will test the Fedora package transaction and full ISO composition; no result is available yet.
+Run #34, ID `49631336446`, used source commit `d519f77bff4852134e87e46832fc77326bf9248c`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49631336446. The Fedora package transaction and Lorax ISO composition completed, but the wrapper exited 22 because the Kickstart `%post --nochroot` RPM inventory was not visible in the outer `/results` mount. Diagnostics are retained under `/home/ubuntu/redro-evidence/build34-artifacts/run34/`.
+
+Lorax reported 1,093,638 sectors. Multiplying by 2,048 bytes gives a sector-derived estimate of 2,239,770,624 bytes (2.239771 decimal GB), above the 2,000,000,000-byte ceiling. The wrapper stopped before recording a final file stat, SHA-256, or validator report. The ISO is not a verified artifact.
+
+## Run #35 preparation — 2026-12-15
+
+The Kickstart manifest-writing commands are removed. A new helper extracts `/LiveOS/squashfs.img` from the completed ISO, mounts the direct SquashFS root read-only, and queries the target RPM database for package names and installed sizes. The wrapper captures this inventory before running strict ISO validation. It still runs the validator when inventory capture fails, so size, checksum, and structure diagnostics can be retained. It writes the package-size summary before returning an oversized-ISO failure.
+
+Local checks passed for Bash syntax, ShellCheck with external-source resolution, Fedora 45 `ksvalidator`, the existing synthetic ISO validator suite, the new xorriso/RPM-inventory helper regression suite, GitHub Actions YAML parsing, and `git diff --check`. The actual privileged SquashFS mount and RPM database query remain to be verified in hosted CI. No ISO candidate has passed the size ceiling; VM, installer, and security gates remain open.

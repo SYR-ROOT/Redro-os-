@@ -167,13 +167,4 @@ wallpaperplugin=org.kde.image
 Image=file:///usr/share/backgrounds/redro/wallpaper-1.png
 EOF
 chown -R 1000:1000 "$INSTALL_ROOT/home/redro"
-
-# Capture evidence from the installed target RPM database, not the build container.
-install -d -m 0755 /results
-rpm --root "$INSTALL_ROOT" -qa --qf '%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}\n' \
-  | LC_ALL=C sort > /results/target-package-manifest.txt
-rpm --root "$INSTALL_ROOT" -qa --qf '%{SIZE}\t%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}\n' \
-  | LC_ALL=C sort -nr > /results/target-package-sizes.tsv
-awk -F '\t' 'NF >= 1 { count++; total += $1 } END { printf "package_count=%d\ninstalled_package_bytes=%.0f\n", count, total }' \
-  /results/target-package-sizes.tsv > /results/target-package-size-summary.txt
 %end

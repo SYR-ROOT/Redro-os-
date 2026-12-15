@@ -4,7 +4,7 @@ Redro OS Core is an experimental Fedora Linux 45 desktop profile using KDE Plasm
 
 ## Build contents
 
-The current Kickstart profile includes KDE Plasma, SDDM, Anaconda, Firefox, Dolphin, Konsole, Kate, Ark, Spectacle, KDE Discover, NetworkManager/Wi-Fi, Firewalld, SELinux, kernel and bootloader packages, and Redro artwork. The profile currently uses the broad `@kde-desktop-environment` package group; inspect its expansion and installed RPM manifest before optimizing image size.
+The Kickstart profile selects KDE Plasma, SDDM, Anaconda, Firefox, Dolphin, Konsole, Kate, Ark, Spectacle, Discover, NetworkManager/Wi-Fi, Firewalld, SELinux, kernel and bootloader packages, recovery tools, English and Arabic locale/font coverage, and Redro artwork. It avoids the broad `@kde-desktop-environment` group. The build extracts `/LiveOS/squashfs.img` from the completed ISO, mounts the direct SquashFS root read-only, and records the target RPM manifest and installed sizes.
 
 ## Live session security
 
@@ -16,20 +16,17 @@ Before release, prove in a disposable VM that Anaconda creates a separate perman
 
 The workflow is `.github/workflows/build-core-iso.yml`. It builds Fedora 45 in a privileged Podman container on a GitHub-hosted Ubuntu runner. The workflow can be run manually or by pushes to its configured branches and paths. Review the current workflow before triggering builds.
 
-The build script writes the ISO and build report under `/results/iso-output`; diagnostics are under `/results`.
+The build script writes the ISO and build report under `/results/iso-output`. It stores validation reports, the target RPM inventory, tool versions, and Lorax logs under `/results`. The RPM inventory helper runs before size validation so an oversized candidate still yields package-size evidence.
 
-## Current verified status
+## Current build status
 
-Build #31: https://github.com/mhamedshasho/Redro-os-/actions/runs/49550321924
+Build #34: https://github.com/mhamedshasho/Redro-os-/actions/runs/49631336446
 
-- Lorax generated a top-level `boot.iso` using the `--iso-only` output path.
-- Exact size: 4,285,315,072 bytes (4.285 GB decimal).
-- SHA-256: `59e19124ca12340c3a3f8c84ead1d78d9d0d69af3933a99980ccfa9e09fa2367`.
-- The old 1.70 GB target was not met.
-- The job exited with code 5 after writing the build report. Inspect diagnostics artifact 16887420581 and isolate the exact failing validation command.
-- No successful ISO artifact, VM boot test, installer test, or hardware test exists.
-
-The current release ceiling is **strictly below 2,000,000,000 bytes** (decimal 2 GB), implemented in PR #2 but not yet integrated with the output-path fix in PR #5. The PR #5 script still uses an old 1.70 GB threshold. Reconcile both implementations: preserve `--iso-only`, detailed Lorax logs, build-context metadata, strict 2 GB failure behavior, and mandatory UEFI file validation.
+- Fedora package installation and Lorax ISO composition completed.
+- The wrapper exited 22 because the Kickstart `%post --nochroot` RPM inventory was not visible in the outer `/results` mount.
+- Lorax reported 1,093,638 sectors. Multiplying by 2,048 bytes gives a 2,239,770,624-byte sector-derived estimate. The wrapper stopped before recording an exact file stat, checksum, or validation report.
+- The current implementation replaces Kickstart output with post-build read-only RPM database capture and runs ISO validation before returning an inventory or size failure.
+- No ISO candidate has passed the strict `< 2,000,000,000` byte ceiling. VM boot, installer, and hardware tests remain unperformed.
 
 ## Installer and storage safety
 

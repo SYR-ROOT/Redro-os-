@@ -9,6 +9,8 @@ LMC_LOG="$RESULTS_ROOT/livemedia-creator.log"
 KS="${REDRO_KS:-/workspace/build/core/redro-core.ks}"
 VALIDATOR="${REDRO_VALIDATOR:-/workspace/build/core/validate-iso.sh}"
 TEST_SCRIPT="${REDRO_TEST_SCRIPT:-/workspace/build/core/tests/test-validate-iso.sh}"
+INVENTORY_TEST_SCRIPT="${REDRO_INVENTORY_TEST_SCRIPT:-/workspace/build/core/tests/test-capture-target-rpm-inventory.sh}"
+INVENTORY_CAPTURE="${REDRO_INVENTORY_CAPTURE:-/workspace/build/core/capture-target-rpm-inventory.sh}"
 RELEASEVER="45"
 MAX_BYTES="${REDRO_MAX_ISO_BYTES:-2000000000}"
 
@@ -42,6 +44,7 @@ rm -f "$LOG_FILE" "$LMC_LOG" \
   "$RESULTS_ROOT/target-package-manifest.txt" \
   "$RESULTS_ROOT/target-package-sizes.tsv" \
   "$RESULTS_ROOT/target-package-size-summary.txt" \
+  "$RESULTS_ROOT/target-package-inventory-report.txt" \
   "$RESULTS_ROOT/build-host-package-manifest.txt"
 rm -rf -- "$RESULT_DIR"
 exec > >(tee -a "$LOG_FILE") 2>&1
@@ -61,6 +64,8 @@ printf 'BUILD_DIR=%s\nRESULT_DIR=%s\n' "$BUILD_DIR" "$RESULT_DIR"
 [[ -r "$KS" ]] || fail 2 "Kickstart file is not readable: $KS"
 [[ -x "$VALIDATOR" ]] || fail 2 "ISO validator is missing or not executable: $VALIDATOR"
 [[ -x "$TEST_SCRIPT" ]] || fail 2 "ISO validation regression test is missing or not executable: $TEST_SCRIPT"
+[[ -x "$INVENTORY_TEST_SCRIPT" ]] || fail 2 "Target RPM inventory regression test is missing or not executable: $INVENTORY_TEST_SCRIPT"
+[[ -x "$INVENTORY_CAPTURE" ]] || fail 2 "Target RPM inventory helper is missing or not executable: $INVENTORY_CAPTURE"
 
 command -v dnf >/dev/null 2>&1 || fail 2 "dnf is required in the Fedora build container."
 timeout --signal=TERM --kill-after=60 5400 dnf -y upgrade --refresh \
@@ -88,6 +93,12 @@ rpm -qa --qf '%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}\n' | LC_ALL=C sort \
 printf '%s\n' 'ISO_VALIDATOR_REGRESSION_TEST_BEGIN'
 bash "$TEST_SCRIPT"
 printf '%s\n' 'ISO_VALIDATOR_REGRESSION_TEST_PASS'
+printf '%s\n' 'TARGET_RPM_INVENTORY_REGRESSION_TEST_BEGIN'
+bash "$INVENTORY_TEST_SCRIPT"
+printf '%s\n' 'TARGET_RPM_INVENTORY_REGRESSION_TEST_PASS'
+
+[[ ! -e "$RESULT_DIR" && ! -L "$RESULT_DIR" ]] || \
+  fail 2 "livemedia-creator requires a nonexistent result directory: $RESULT_DIR"
 
 LMC_ARGS=(
   --make-iso
@@ -121,18 +132,37 @@ if [[ "${#ISOS[@]}" -ne 1 ]]; then
   exit 20
 fi
 
-[[ -s "$RESULTS_ROOT/target-package-manifest.txt" ]] || fail 22 "Target package manifest was not captured by Kickstart."
-[[ -s "$RESULTS_ROOT/target-package-sizes.tsv" ]] || fail 22 "Target package size inventory was not captured by Kickstart."
-
 ISO="${ISOS[0]}"
-if ! REDRO_MAX_ISO_BYTES="$MAX_BYTES" "$VALIDATOR" "$ISO" "$RESULT_DIR"; then
-  fail 21 "ISO validation failed; diagnostics are retained under $RESULTS_ROOT."
+INVENTORY_STATUS=0
+if "$INVENTORY_CAPTURE" "$ISO" "$RESULTS_ROOT"; then
+  INVENTORY_STATUS=0
+else
+  INVENTORY_STATUS=$?
+  printf 'TARGET_RPM_INVENTORY_EXIT_CODE=%s\n' "$INVENTORY_STATUS"
+fi
+if [[ ! -s "$RESULTS_ROOT/target-package-manifest.txt" || ! -s "$RESULTS_ROOT/target-package-sizes.tsv" ]]; then
+  if (( INVENTORY_STATUS == 0 )); then INVENTORY_STATUS=23; fi
+  printf 'ERROR: Target RPM inventory files are missing or empty after capture.\n' >&2
+fi
+
+if REDRO_MAX_ISO_BYTES="$MAX_BYTES" "$VALIDATOR" "$ISO" "$RESULT_DIR"; then
+  VALIDATION_STATUS=0
+else
+  VALIDATION_STATUS=$?
+  printf 'ISO_VALIDATION_EXIT_CODE=%s\n' "$VALIDATION_STATUS"
+fi
+
+if (( INVENTORY_STATUS != 0 )); then
+  fail 22 "Target RPM inventory could not be captured from the completed ISO (status $INVENTORY_STATUS); ISO validation diagnostics were still generated."
 fi
 
 PACKAGE_BYTES="$(awk -F '\t' 'NF >= 1 { total += $1; count++ } END { printf "%.0f", total }' "$RESULTS_ROOT/target-package-sizes.tsv")"
 PACKAGE_TOTAL="$(awk -F '\t' 'NF >= 1 { count++ } END { print count+0 }' "$RESULTS_ROOT/target-package-sizes.tsv")"
 printf 'package_count=%s\ninstalled_package_bytes=%s\n' "$PACKAGE_TOTAL" "$PACKAGE_BYTES" \
   > "$RESULTS_ROOT/target-package-size-summary.txt"
+if (( VALIDATION_STATUS != 0 )); then
+  fail 21 "ISO validation failed; size/hash/structure and package-size diagnostics are retained under $RESULTS_ROOT."
+fi
 
 BUILD_COMMIT="unknown"
 if [[ -r "$RESULTS_ROOT/build-context.txt" ]]; then
