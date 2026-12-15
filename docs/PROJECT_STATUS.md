@@ -3,7 +3,7 @@
 **Snapshot date:** 2026-12-15  
 **Engineering baseline reviewed:** `work/core-iso-build` at `b65be7621aaf6b9f4c7615cdb50b91a950a3c727`
 
-This document separates implemented repository content from plans and unverified behavior. Re-check GitHub branches, pull requests, and Actions before relying on run status.
+This document separates implemented work from plans and unverified behavior. Re-check GitHub branches, pull requests, and Actions before relying on run status.
 
 ## Current implementation
 
@@ -32,14 +32,16 @@ Debian + XFCE is a planned edition, not a verified build in the reviewed baselin
 
 ## Build and pull-request snapshot
 
-The latest known Core build at the time of writing was [GitHub Actions run #30](https://github.com/mhamedshasho/Redro-os-/actions/runs/49527365103):
+[GitHub Actions run #30](https://github.com/mhamedshasho/Redro-os-/actions/runs/49527365103):
 
 - Source commit: `b65be7621aaf6b9f4c7615cdb50b91a950a3c727`.
-- Last observed API state: `in_progress`, with the Fedora live-image build step active and no artifacts available.
-- The API update timestamp had not advanced after the job began. This was suspicious but did not prove the job had stopped.
-- The job log endpoint returned `404 BlobNotFound` during inspection.
+- Final status: `completed`; conclusion: `failure`.
+- The Fedora live-image build step failed. ISO publication was skipped; no ISO artifact was produced.
+- The diagnostics artifact `redro-os-core-diagnostics-30` was produced (artifact ID `16875365661`).
+- The downloaded log shows package installation and disk-image installation completed, then the pipeline entered initramfs rebuilding and `Building boot.iso`. The captured log ends shortly after `running x86.tmpl` and `Disk image erased`, with a final `SUMMARY` line but no explicit exception or exit code.
+- The available log therefore does not establish the exact failure cause. Do not assume it is the earlier missing `EFI/BOOT` directory issue without new evidence.
 
-Open draft pull requests at snapshot time:
+Open draft pull requests at the time of this snapshot:
 
 - [PR #1 — Build diagnostics and timeout](https://github.com/mhamedshasho/Redro-os-/pull/1)
 - [PR #2 — ISO size limit and UEFI verification](https://github.com/mhamedshasho/Redro-os-/pull/2)
@@ -48,15 +50,16 @@ Neither was merged at snapshot time. Inspect their current state and diffs befor
 
 ## Release blockers
 
-1. Produce an ISO from a known commit and preserve its build logs.
-2. Verify ISO structure, boot files, exact byte size, and SHA-256.
-3. Boot in a disposable VM using UEFI; test legacy BIOS if supported.
-4. Verify KDE, display, networking, audio, and included applications.
-5. Run Anaconda against a disposable virtual disk and inspect its storage decisions.
-6. Verify permanent-user creation, password policy, sudo privileges, and that live-session autologin/passwordless sudo do not leak into the installed system.
-7. Boot the installed system, reboot again, and apply normal Fedora updates.
-8. Record VM configuration, results, limitations, and known issues.
-9. Review included software and artwork licensing before distribution.
+1. Produce an ISO from a known commit and preserve complete build logs.
+2. Determine why run #30 failed during live ISO generation and add actionable failure diagnostics.
+3. Verify ISO structure, boot files, exact byte size, and SHA-256.
+4. Boot in a disposable VM using UEFI; test legacy BIOS if supported.
+5. Verify KDE, display, networking, audio, and included applications.
+6. Run Anaconda against a disposable virtual disk and inspect its storage decisions.
+7. Verify permanent-user creation, password policy, sudo privileges, and that live-session autologin/passwordless sudo do not leak into the installed system.
+8. Boot the installed system, reboot again, and apply normal Fedora updates.
+9. Record VM configuration, results, limitations, and known issues.
+10. Review included software and artwork licensing before distribution.
 
 ## Roadmap
 
