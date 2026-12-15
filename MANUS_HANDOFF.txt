@@ -41,3 +41,10 @@ Next action: commit and push the pipeline changes to this authorized engineering
 ## CI execution update — 2026-12-15
 
 Pipeline commit `a6395f80eccea5b0ef957a0c90349c78214282f7` was committed and pushed to `work/core-iso-build`. GitHub Actions run #33, ID `49630659103`, is in progress: https://github.com/mhamedshasho/Redro-os-/actions/runs/49630659103. This build has not yet produced a verified ISO; the run will be inspected for its first causal error, target package manifest, exact ISO size, and checksum.
+
+
+## Build #33 result and corrective action — 2026-12-15
+
+Run #33 (ID `49630659103`, source commit `a6395f80eccea5b0ef957a0c90349c78214282f7`) failed before package composition or ISO creation. Its diagnostics artifact is [redro-os-core-diagnostics-33](https://github.com/mhamedshasho/Redro-os-/actions/runs/49630659103/artifacts/16923530390) and is also retained locally under `/home/ubuntu/redro-evidence/build33-artifacts/run33/`. Fedora 45 Kickstart validation and the xorriso 1.5.8 regression suite passed. The first causal error from livemedia-creator was: `The results_dir (/results/iso-output) should not exist, please delete or move its contents`. The wrapper had recreated the cleared output directory immediately before invoking Lorax.
+
+Correction prepared locally: canonicalize and remove the result path but leave it absent until `livemedia-creator` creates it. Shell syntax, ShellCheck, Fedora 45 Kickstart validation, workflow YAML parsing, and all validator regression tests pass after the fix. No target package transaction, ISO, or size measurement occurred in Build #33. Next: commit/push this correction with the handoff, then inspect the next build for package-resolution or later-stage errors.

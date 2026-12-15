@@ -31,9 +31,11 @@ finish() {
 
 [[ "$MAX_BYTES" =~ ^[0-9]+$ ]] || fail 2 "REDRO_MAX_ISO_BYTES must be a positive integer."
 (( MAX_BYTES > 0 )) || fail 2 "REDRO_MAX_ISO_BYTES must be greater than zero."
-mkdir -p "$BUILD_DIR" "$RESULT_DIR" "$RESULTS_ROOT"
-RESULT_DIR="$(cd "$RESULT_DIR" && pwd)"
+RESULT_PARENT="$(dirname -- "$RESULT_DIR")"
+RESULT_BASENAME="$(basename -- "$RESULT_DIR")"
+mkdir -p "$BUILD_DIR" "$RESULTS_ROOT" "$RESULT_PARENT"
 RESULTS_ROOT="$(cd "$RESULTS_ROOT" && pwd)"
+RESULT_DIR="$(cd "$RESULT_PARENT" && pwd)/$RESULT_BASENAME"
 LOG_FILE="$RESULTS_ROOT/redro-core-build.log"
 LMC_LOG="$RESULTS_ROOT/livemedia-creator.log"
 rm -f "$LOG_FILE" "$LMC_LOG" \
@@ -41,8 +43,7 @@ rm -f "$LOG_FILE" "$LMC_LOG" \
   "$RESULTS_ROOT/target-package-sizes.tsv" \
   "$RESULTS_ROOT/target-package-size-summary.txt" \
   "$RESULTS_ROOT/build-host-package-manifest.txt"
-rm -rf "$RESULT_DIR"
-mkdir -p "$RESULT_DIR"
+rm -rf -- "$RESULT_DIR"
 exec > >(tee -a "$LOG_FILE") 2>&1
 trap finish EXIT
 
