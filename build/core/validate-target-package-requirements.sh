@@ -10,7 +10,7 @@ REQUIRED_PACKAGES=(
   kate
   ark
   spectacle
-  firefox
+  falkon
   plasma-discover
   plasma-discover-notifier
   qt6-qtwebview

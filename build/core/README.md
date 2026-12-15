@@ -4,7 +4,7 @@ Redro OS Core is an experimental Fedora Linux 45 desktop profile using KDE Plasm
 
 ## Build contents
 
-The Kickstart profile selects KDE Plasma, SDDM, Anaconda, Firefox, Dolphin, Konsole, Kate, Ark, Spectacle, Discover, NetworkManager/Wi-Fi, Firewalld, SELinux, kernel and bootloader packages, recovery tools, English and Arabic locale/font coverage, and Redro artwork. It avoids the broad `@kde-desktop-environment` group. The build extracts `/LiveOS/squashfs.img` from the completed ISO, mounts the direct SquashFS root read-only, and records the target RPM manifest, exact package names, and installed sizes.
+The Kickstart profile selects KDE Plasma, SDDM, Anaconda, Falkon, Dolphin, Konsole, Kate, Ark, Spectacle, Discover, NetworkManager/Wi-Fi, Firewalld, SELinux, kernel and bootloader packages, recovery tools, English and Arabic locale/font coverage, and Redro artwork. Falkon uses QtWebEngine, which is already present for Discover. Firefox is not preinstalled to reduce the live image, but remains installable from Fedora's official repositories. The profile avoids the broad `@kde-desktop-environment` group. The build extracts `/LiveOS/squashfs.img` from the completed ISO, mounts the direct SquashFS root read-only, and records the target RPM manifest, exact package names, and installed sizes.
 
 ## Live session security
 
@@ -20,25 +20,23 @@ The build script writes the ISO and build report under `/results/iso-output`. It
 
 ## Current build status
 
-Run #41, ID `49669919156`, used commit `bba385731c3b87973041b0c200a924ff5a802dfa`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49669919156
+Run #42, ID `49673155160`, used commit `a6ebd2449fb4f02aabc3820099cfa6a75d1b3da0`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49673155160
 
-- Fedora package selection, installation, and ISO composition completed. The post-build inventory capture failed and the ISO exceeded the strict size ceiling; no ISO release artifact was published.
-- ISO: 2,037,723,136 bytes, SHA-256 `89bf1d95c21852d07988d2147d4833b814ad404a45ddda8e4c65a664f4671196`; it is 37,723,136 bytes over the 2,000,000,000-byte ceiling. At least 37,723,137 bytes must be removed to pass.
-- The inventory check falsely rejected `unsquashfs` output because it expected `Block size 1048576 bytes`. Run #41's build log confirms the actual runtime was created with XZ, `-b 1M`, a 1 MiB dictionary, and `-no-recovery`; it reports data block size 1048576. The report itself was not preserved because copying occurred after the check.
-- Diagnostics artifact `16941491475`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49669919156/artifacts/16941491475. The target RPM manifest was not captured; Run #38 remains the latest exact-name inventory, with the later-found firmware omission caveat.
-- The last composed image remains Run #38: 2,024,767,488 bytes, SHA-256 `1601f245344dd7cbf13237e008e4ed91ccf299223f367fba298e861349140069`. It missed the strict ceiling by 24,767,488 bytes.
-- Run #38's target inventory contained 1,079 RPMs and 3,971,670,728 installed bytes. A later exact-name audit found `linux-firmware` missing; `linux-firmware-whence` had falsely satisfied the earlier prefix-based check.
-- Run #38 artifact `16937741219`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49660890842/artifacts/16937741219. Neither run produced a release ISO. VM boot, installer, and hardware tests remain unperformed.
+- Fedora package selection, ISO composition, exact target RPM inventory, and SquashFS superblock capture completed. The only reported validator failure was the strict ISO size gate; no release ISO was published.
+- ISO: 2,037,264,384 bytes, SHA-256 `dac63a644881ca62ec879b5771ec02035ae987260753c696e22f4fc153b8dc5b`; it is 37,264,384 bytes over the 2,000,000,000-byte ceiling. At least 37,264,385 bytes must be removed to pass.
+- The target runtime contains 1,079 RPMs totaling 3,958,346,974 RPM-reported installed bytes. The SquashFS payload is 1,748,976,409 bytes, XZ-compressed with 1,048,576-byte blocks. The exact-name protected-package audit passed. ISO reports show BIOS and UEFI El Torito entries, kernel/initramfs, and required EFI loaders.
+- Run #42's profile omitted `firefox-langpacks`, but the ISO remained oversized; its total size was only 458,752 bytes lower than Run #41. The next controlled trial replaces Firefox with Falkon rather than removing browser access. Fedora's official Falkon metadata lists `qt6-qtwebengine` as a dependency, already present for Discover.
+- Diagnostics artifact `16941579907`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49673155160/artifacts/16941579907. Full logs and extracted reports are retained at `/home/ubuntu/redro-evidence/run42-job.log` and `/home/ubuntu/redro-evidence/run42-artifacts/`. No ISO has passed the size gate; VM boot, installer, and hardware tests remain unperformed.
 
 ## Run #36 Qt package-resolution failure
 
 Run #36, ID `49652014357`, failed during Fedora software selection on commit `cff27aa7e9d08f002ce91a8e33e6ac1298134562`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49652014357. Fedora requires `libQt6WebView.so.6` for `plasma-discover`; the trial excluded `qt6-qtwebview`, so Discover and its notifier could not resolve. The build stopped before ISO creation or target RPM inventory. No size, checksum, or package delta exists for Run #36.
 
-## Next controlled trial: correct inventory capture and reduce image size
+## Run #43 controlled browser-size trial
 
-Run #42 will preserve the superblock report before checks and accept the standard `unsquashfs` `Block size 1048576` line with or without a trailing unit. The package trial omits `firefox-langpacks`, a single Fedora bundle measuring 50,702,698 installed bytes in Run #38 and containing all Firefox translations including Arabic; Firefox itself remains installed. Fedora's Firefox RPM does not declare this bundle as a hard dependency. The tradeoff is that Firefox's Arabic interface is not preinstalled, but users can add the official package after installation; Arabic system locale, keyboard, and fonts remain. Measure the actual ISO delta; at least 37,723,137 bytes must be removed.
+Run #43 removes Firefox and its locale bundle from the live profile and installs Fedora's official Falkon browser instead. Falkon declares `qt6-qtwebengine` as a dependency, which is already installed for Discover; the build must still measure the actual incremental package closure and ISO size. Firefox remains available through the official Fedora repositories and graphical Discover. No Arabic system locale, keyboard, font, accessibility, graphics, firmware, security, installer, network/audio, or boot packages are removed. Fedora's package page: https://packages.fedoraproject.org/pkgs/falkon/falkon/fedora-45.html.
 
-Run #41's local checks passed. Run #42's Bash syntax, ShellCheck, Fedora `ksvalidator`, package-profile and exact-name audits, inventory fixtures (including format mismatch and `unsquashfs` command failure), ISO validator, workflow YAML, and `git diff --check` also pass locally. The hosted Run #42 has not yet run. No ISO candidate has passed the size gate, and VM/installer validation remains open.
+Run #42's Bash syntax, ShellCheck, Fedora `ksvalidator`, package-profile and exact-name audits, inventory fixtures (including `unsquashfs` format mismatch and inspection failure), ISO validator, workflow YAML, and `git diff --check` passed locally. The Run #42 target manifest and superblock report were captured in hosted CI. No ISO candidate has passed the size gate; VM/installer validation remains open.
 
 ## Installer and storage safety
 The Kickstart contains `zerombr`, `clearpart --all --initlabel`, and explicit partition directives for the livemedia-creator build target. These directives are not proof that the generated user-facing Anaconda flow is safe. Test the actual installer only against a newly created disposable VM disk. Inspect the target-disk selection and storage summary. Never test on a real disk or any disk containing important data.
