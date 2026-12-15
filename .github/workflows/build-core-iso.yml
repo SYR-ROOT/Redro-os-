@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: redro-core-iso
+  group: redro-core-iso-recovery
   cancel-in-progress: true
 
 jobs:
