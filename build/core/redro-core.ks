@@ -2,12 +2,12 @@ lang en_US.UTF-8
 keyboard --vckeymap=us --xlayouts='us'
 timezone Etc/UTC --utc
 network --bootproto=dhcp --device=link --activate
-url --url=https://download.fedoraproject.org/pub/fedora/linux/releases/45/Everything/x86_64/os/
+url --url=https://dl.fedoraproject.org/pub/fedora/linux/releases/45/Everything/x86_64/os/
 repo --name=fedora-updates --mirrorlist=https://mirrors.fedoraproject.org/metalink?repo=updates-released-f45&arch=x86_64
 rootpw --lock
 firewall --enabled
 selinux --enforcing
-services --enabled=NetworkManager,sddm
+services --enabled=NetworkManager
 zerombr
 clearpart --all --initlabel
 part /boot/efi --size=600 --fstype=efi
@@ -44,7 +44,8 @@ vim-minimal
 %post
 set -eux
 systemctl enable NetworkManager
-systemctl enable sddm
+install -d -m 0755 /etc/systemd/system/graphical.target.wants
+ln -sfn /usr/lib/systemd/system/sddm.service /etc/systemd/system/graphical.target.wants/sddm.service
 useradd --create-home --groups wheel redro
 echo 'redro:12345678910mhamed' | chpasswd
 install -d -m 0755 /etc/sddm.conf.d
