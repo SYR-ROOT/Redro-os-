@@ -25,3 +25,14 @@ Next: inspect Build #32 result; integrate PR #5 output/diagnostics and PR #2 str
 The live Kickstart user currently has empty password, SDDM autologin, and passwordless sudo. Verify these do not reach the installed system. Kickstart includes clearpart --all; installer storage safety must be proven only with a disposable virtual disk.
 
 Owner authorizes Manus to modify all project code/config/docs/assets and build/test autonomously, create commits/branches/PRs, and merge validated work. About 2,000 credits are available and should be used productively to finish. Full authorization and safety boundaries are in OWNER_AUTHORIZATION.txt on main.
+
+
+## Current execution update — 2026-12-15
+
+Working branch: `work/core-iso-build`, based on `16b16125d64ab120c7e1d01ca0b9d2b879176423`. Build #32 completed with failure: Lorax wrote the ISO under `images/boot.iso`, while the old wrapper searched only the result-directory top level; diagnostics are retained in `/home/ubuntu/redro-evidence/build32-artifacts/redro-os-core-diagnostics-32/`.
+
+The new Core implementation combines `--iso-only`, the strict `< 2,000,000,000` byte ceiling, better Lorax/Anaconda diagnostics, a reduced explicit Fedora 45 KDE package selection, and capture of the target RPM manifest and installed package sizes. The validator uses supported xorriso `-exec lsdl` inspection and requires kernel, initramfs, `EFI/BOOT/BOOTX64.EFI`, `EFI/BOOT/grubx64.efi`, and an El Torito catalog with BIOS and UEFI boot entries. The workflow now avoids documentation-only build triggers and retains build evidence.
+
+Local checks passed: `bash -n`, ShellCheck, Fedora 45 `ksvalidator`, GitHub Actions YAML parsing, `git diff --check`, and the synthetic ISO suite covering supported xorriso listing, BIOS/UEFI boot entries, missing boot catalog, missing GRUB loader, and rejection at the exact configured byte limit. These are script/fixture checks only. No new hosted build or VM boot/install test has yet completed; this sandbox has no `/dev/kvm`.
+
+Next action: commit and push the pipeline changes to this authorized engineering branch, inspect the resulting Actions run and package manifest, then iterate from the first causal failure until a structurally validated ISO is strictly below 2,000,000,000 bytes. Keep VM/installer/security gates open until evidence from a disposable VM exists.

@@ -15,34 +15,92 @@ part /boot --size=1024 --fstype=ext4
 part / --size=16384 --fstype=ext4 --grow
 bootloader --timeout=5
 
-%packages
-grub2-pc-modules
-grub2-efi-x64
-grub2-efi-x64-cdboot
-shim-x64
-@kde-desktop-environment
+%packages --excludedocs
+# Fedora system/security baseline, graphical drivers, accessibility and hardware firmware.
+@core
+@base-graphical
+@desktop-accessibility
+@hardware-support
+
+# Plasma shell, settings, session services, and standard Redro desktop applications.
+plasma-desktop
+plasma-workspace
+plasma-workspace-x11
+kwin
+plasma-systemsettings
+plasma-nm
+plasma-pa
+powerdevil
+kscreen
+kinfocenter
+kde-gtk-config
+plasma-breeze
+breeze-icon-theme
+xdg-desktop-portal-kde
 sddm
-anaconda
-anaconda-tui
-firefox
+
+# File management, terminal, text editing, archives, screenshots, and web access.
 dolphin
 konsole
 kate
 ark
 spectacle
+firefox
+
+# Graphical application and update path through Fedora package management.
 plasma-discover
+plasma-discover-notifier
+PackageKit
+PackageKit-Qt6
+dnf5daemon-server
+
+# Network, audio, removable storage, installer and boot support.
 NetworkManager-wifi
-firewalld
+NetworkManager-bluetooth
+wpa_supplicant
+bluez
+pipewire-pulseaudio
+pipewire-alsa
+wireplumber
+alsa-utils
+udisks2
+anaconda
+anaconda-tui
 dracut-live
 kernel
+grub2-pc-modules
+grub2-efi-x64
+grub2-efi-x64-cdboot
+shim-x64
+
+# Keep filesystem recovery/removable-media tools and explicit security essentials.
+btrfs-progs
+dosfstools
+exfatprogs
+ntfs-3g
+parted
+lvm2
+cryptsetup
+firewalld
 policycoreutils
-selinux-policy
 selinux-policy-targeted
 sudo
 nano
-git
 vim-minimal
--@kde-apps
+
+# English and Arabic locale and font coverage without the all-languages payload.
+glibc-langpack-en
+glibc-langpack-ar
+default-fonts-core-sans
+default-fonts-core-mono
+google-noto-sans-vf-fonts
+google-noto-sans-arabic-vf-fonts
+google-noto-naskh-arabic-vf-fonts
+google-noto-emoji-fonts
+
+# These large weak/default desktop payloads are deliberately not included.
+-glibc-all-langpacks
+-plasma-workspace-wallpapers
 %end
 
 %post
@@ -109,4 +167,13 @@ wallpaperplugin=org.kde.image
 Image=file:///usr/share/backgrounds/redro/wallpaper-1.png
 EOF
 chown -R 1000:1000 "$INSTALL_ROOT/home/redro"
+
+# Capture evidence from the installed target RPM database, not the build container.
+install -d -m 0755 /results
+rpm --root "$INSTALL_ROOT" -qa --qf '%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}\n' \
+  | LC_ALL=C sort > /results/target-package-manifest.txt
+rpm --root "$INSTALL_ROOT" -qa --qf '%{SIZE}\t%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}\n' \
+  | LC_ALL=C sort -nr > /results/target-package-sizes.tsv
+awk -F '\t' 'NF >= 1 { count++; total += $1 } END { printf "package_count=%d\ninstalled_package_bytes=%.0f\n", count, total }' \
+  /results/target-package-sizes.tsv > /results/target-package-size-summary.txt
 %end
