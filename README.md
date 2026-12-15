@@ -23,7 +23,7 @@ Both editions are native Linux systems. Redro does not modify or redistribute Wi
 
 ## Visual identity and wallpaper policy
 
-Use approved Redro artwork and non-geographical technology, abstract, geometric, and logo-based images only. Exclude all cities, landmarks, skylines, maps, governorates, and geographical references. In particular, do not use Aleppo, Damascus, or other city-related imagery. Review every image before packaging it.
+Use approved Redro artwork and non-geographical technology, abstract, geometric, and logo-based images only. Exclude all cities, landmarks, skylines, maps, governorates, and geographical references. Review every image before packaging it.
 
 ## ISO size requirement
 
@@ -38,7 +38,7 @@ The requested release target is **strictly less than 1.70 GB (1,700,000,000 byte
 
 ## Repository status
 
-This repository is the official clean starting point for Redro OS. At initialization it contains project requirements and architecture documentation only. It does not yet contain complete live-image build profiles, installer configuration, or verified ISO artifacts. No successful build or hardware test is claimed.
+The Fedora Core directory now contains a documented local ISO build entry point and build report generation. The build script requires a separately reviewed Kickstart profile and a dedicated Fedora x86_64 build host. The Kickstart profile, complete installer configuration, verified ISO, and VM test evidence are not yet present. No successful ISO build or hardware test is claimed.
 
 ## License and attribution
 
