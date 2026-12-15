@@ -16,7 +16,7 @@ permissions:
 
 concurrency:
   group: redro-core-iso
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build-core-iso:
