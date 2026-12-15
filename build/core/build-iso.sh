@@ -10,6 +10,7 @@ KS="${REDRO_KS:-/workspace/build/core/redro-core.ks}"
 VALIDATOR="${REDRO_VALIDATOR:-/workspace/build/core/validate-iso.sh}"
 TEST_SCRIPT="${REDRO_TEST_SCRIPT:-/workspace/build/core/tests/test-validate-iso.sh}"
 INVENTORY_TEST_SCRIPT="${REDRO_INVENTORY_TEST_SCRIPT:-/workspace/build/core/tests/test-capture-target-rpm-inventory.sh}"
+PROFILE_TEST_SCRIPT="${REDRO_PROFILE_TEST_SCRIPT:-/workspace/build/core/tests/test-package-profile.sh}"
 INVENTORY_CAPTURE="${REDRO_INVENTORY_CAPTURE:-/workspace/build/core/capture-target-rpm-inventory.sh}"
 RELEASEVER="45"
 MAX_BYTES="${REDRO_MAX_ISO_BYTES:-2000000000}"
@@ -65,6 +66,7 @@ printf 'BUILD_DIR=%s\nRESULT_DIR=%s\n' "$BUILD_DIR" "$RESULT_DIR"
 [[ -x "$VALIDATOR" ]] || fail 2 "ISO validator is missing or not executable: $VALIDATOR"
 [[ -x "$TEST_SCRIPT" ]] || fail 2 "ISO validation regression test is missing or not executable: $TEST_SCRIPT"
 [[ -x "$INVENTORY_TEST_SCRIPT" ]] || fail 2 "Target RPM inventory regression test is missing or not executable: $INVENTORY_TEST_SCRIPT"
+[[ -x "$PROFILE_TEST_SCRIPT" ]] || fail 2 "Core package profile regression test is missing or not executable: $PROFILE_TEST_SCRIPT"
 [[ -x "$INVENTORY_CAPTURE" ]] || fail 2 "Target RPM inventory helper is missing or not executable: $INVENTORY_CAPTURE"
 
 command -v dnf >/dev/null 2>&1 || fail 2 "dnf is required in the Fedora build container."
@@ -83,6 +85,10 @@ command -v load_policy >/dev/null 2>&1 || fail 2 "load_policy is unavailable."
 command -v xorriso >/dev/null 2>&1 || fail 2 "xorriso is unavailable."
 test -s /usr/lib/grub/i386-pc/moddep.lst || fail 2 "BIOS GRUB modules are missing."
 ksvalidator "$KS"
+
+printf '%s\n' 'CORE_PACKAGE_PROFILE_REGRESSION_TEST_BEGIN'
+bash "$PROFILE_TEST_SCRIPT" "$KS"
+printf '%s\n' 'CORE_PACKAGE_PROFILE_REGRESSION_TEST_PASS'
 
 printf '%s\n' 'BUILD_TOOL_VERSIONS_BEGIN'
 rpm -q lorax-lmc-novirt lorax pykickstart xorriso isomd5sum squashfs-tools 2>&1 || true

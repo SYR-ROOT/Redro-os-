@@ -28,12 +28,15 @@ Build #35: https://github.com/mhamedshasho/Redro-os-/actions/runs/49636631999
 - The scripted ISO filesystem, kernel, initramfs, required EFI loader, and BIOS/UEFI catalog checks passed. The only recorded validator failure was the ISO size.
 - No size-compliant candidate exists yet. VM boot, installer, and hardware tests remain unperformed.
 
-## Run #36 package-profile trial
+## Run #36 Qt package-resolution failure
 
-Run #36, ID `49652014357`, is in progress on commit `cff27aa7e9d08f002ce91a8e33e6ac1298134562`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49652014357. The controlled build excludes Qt WebEngine, Qt PDF, Qt WebView, KAccounts providers, and signon-ui as one optional embedded-web/PDF and web-login dependency closure. Run #35 reports 303.74 MiB of installed RPM payload across those packages, not a predicted ISO saving. Firefox, Discover, PackageKit, and DNF5 updates remain selected. The trial removes Qt-embedded web content, Qt PDF APIs, and KDE web-based account sign-in. The hosted Fedora build must confirm dependency resolution and measure the final ISO size.
+Run #36, ID `49652014357`, failed during Fedora software selection on commit `cff27aa7e9d08f002ce91a8e33e6ac1298134562`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49652014357. Fedora requires `libQt6WebView.so.6` for `plasma-discover`; the trial excluded `qt6-qtwebview`, so Discover and its notifier could not resolve. The build stopped before ISO creation or target RPM inventory. No size, checksum, or package delta exists for Run #36.
+
+## Planned next build: English/Arabic translation filtering
+
+The failed five-package Qt exclusion is removed. The next build will add `%packages --inst-langs=en_US:en:ar`. This filters language-tagged translation files while keeping selected applications and package groups. It retains English and Arabic translation payloads, Discover, and the Qt dependency closure. The hosted run will measure the ISO-size change; no result is available yet.
 
 ## Installer and storage safety
-
 The Kickstart contains `zerombr`, `clearpart --all --initlabel`, and explicit partition directives for the livemedia-creator build target. These directives are not proof that the generated user-facing Anaconda flow is safe. Test the actual installer only against a newly created disposable VM disk. Inspect the target-disk selection and storage summary. Never test on a real disk or any disk containing important data.
 
 ## Validation requirements

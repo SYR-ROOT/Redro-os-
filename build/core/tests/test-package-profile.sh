@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+TEST_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+KS="${1:-$TEST_DIR/../redro-core.ks}"
+[[ -r "$KS" ]] || { echo "Core Kickstart is missing or unreadable: $KS" >&2; exit 2; }
+
+if ! grep -Fxq '%packages --excludedocs --inst-langs=en_US:en:ar' "$KS"; then
+  echo 'Core profile must filter RPM translation payloads to en_US, en, and ar.' >&2
+  exit 1
+fi
+
+for forbidden in \
+  -qt6-qtwebengine \
+  -qt6-qtpdf \
+  -qt6-qtwebview \
+  -kaccounts-providers \
+  -signon-ui; do
+  if grep -Fxq -- "$forbidden" "$KS"; then
+    echo "Core profile excludes package required by the retained Discover/Qt experience: $forbidden" >&2
+    exit 1
+  fi
+done
+
+for required in \
+  @desktop-accessibility \
+  @hardware-support \
+  plasma-discover \
+  plasma-discover-notifier \
+  PackageKit \
+  PackageKit-Qt6 \
+  dnf5daemon-server \
+  anaconda \
+  anaconda-tui \
+  kernel \
+  grub2-pc-modules \
+  grub2-efi-x64 \
+  grub2-efi-x64-cdboot \
+  shim-x64 \
+  NetworkManager-wifi \
+  pipewire-pulseaudio \
+  firewalld \
+  selinux-policy-targeted \
+  glibc-langpack-en \
+  glibc-langpack-ar \
+  google-noto-sans-arabic-vf-fonts \
+  google-noto-naskh-arabic-vf-fonts; do
+  if ! grep -Fxq -- "$required" "$KS"; then
+    echo "Core profile is missing a required package/group: $required" >&2
+    exit 1
+  fi
+done
+
+grep -Fxq 'firewall --enabled' "$KS" || { echo 'Firewall must remain enabled.' >&2; exit 1; }
+grep -Fxq 'selinux --enforcing' "$KS" || { echo 'SELinux must remain enforcing.' >&2; exit 1; }
+
+printf '%s\n' 'Core package profile regression tests: PASS (English/Arabic translations, Discover/Qt closure, security, accessibility, installer, drivers, firmware and boot support)'

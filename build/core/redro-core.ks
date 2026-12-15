@@ -15,7 +15,7 @@ part /boot --size=1024 --fstype=ext4
 part / --size=16384 --fstype=ext4 --grow
 bootloader --timeout=5
 
-%packages --excludedocs
+%packages --excludedocs --inst-langs=en_US:en:ar
 # Fedora system/security baseline, graphical drivers, accessibility and hardware firmware.
 @core
 @base-graphical
@@ -46,13 +46,6 @@ kate
 ark
 spectacle
 firefox
-
-# Drop optional embedded Qt web/PDF and online-account web-login features; Firefox stays the browser.
--qt6-qtwebengine
--qt6-qtpdf
--qt6-qtwebview
--kaccounts-providers
--signon-ui
 
 # Graphical application and update path through Fedora package management.
 plasma-discover
