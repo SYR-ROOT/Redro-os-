@@ -21,7 +21,7 @@ command -v ksvalidator >/dev/null
 command -v load_policy >/dev/null
 ksvalidator "$KS"
 
-livemedia-creator \
+timeout --signal=TERM --kill-after=300 14400 livemedia-creator \
   --make-iso \
   --no-virt \
   --ks "$KS" \
