@@ -11,7 +11,6 @@ REQUIRED_PACKAGES=(
   ark
   spectacle
   firefox
-  firefox-langpacks
   plasma-discover
   plasma-discover-notifier
   qt6-qtwebview

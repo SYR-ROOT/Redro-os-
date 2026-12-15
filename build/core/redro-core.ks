@@ -50,7 +50,6 @@ kate
 ark
 spectacle
 firefox
-firefox-langpacks
 
 # Graphical application and update path through Fedora package management.
 plasma-discover
@@ -109,8 +108,11 @@ google-noto-emoji-fonts
 
 # Keep Noto Sans for KDE settings and Qt PDF for Discover's QtWebEngine dependency.
 # These large weak/default desktop payloads are deliberately not included.
+# Keep Firefox itself but omit its all-locales language-pack bundle from the live ISO.
+# Arabic system locale, keyboard, and fonts remain; install Firefox translations from Fedora when desired.
 -glibc-all-langpacks
 -plasma-workspace-wallpapers
+-firefox-langpacks
 %end
 
 %post

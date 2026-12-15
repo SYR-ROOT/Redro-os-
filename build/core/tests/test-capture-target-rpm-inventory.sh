@@ -41,7 +41,11 @@ cat > "$FAKE_BIN/unsquashfs" <<'EOF'
 #!/usr/bin/env bash
 set -Eeuo pipefail
 [[ "${1:-}" == '-s' && -s "${2:-}" ]] || { echo "unexpected unsquashfs arguments: $*" >&2; exit 2; }
-printf '%s\n' 'Found a valid SQUASHFS 4:0 superblock' 'Compression xz' 'Block size 1048576 bytes'
+printf '%s\n' 'Found a valid SQUASHFS 4:0 superblock' "Compression ${FAKE_SQUASHFS_COMPRESSION:-xz}" "Block size ${FAKE_SQUASHFS_BLOCK_SIZE:-1048576}"
+if [[ "${FAKE_UNSQUASHFS_EXIT:-0}" != 0 ]]; then
+  printf '%s\n' 'synthetic unsquashfs failure' >&2
+  exit "$FAKE_UNSQUASHFS_EXIT"
+fi
 EOF
 cat > "$FAKE_BIN/rpm" <<'EOF'
 #!/usr/bin/env bash
@@ -83,6 +87,23 @@ grep -q '^target_rpm_count=2$' "$TMP/results/target-package-inventory-report.txt
 grep -q '^target_rpm_name_count=2$' "$TMP/results/target-package-inventory-report.txt"
 grep -q '^inventory_source=ISO:/LiveOS/squashfs.img' "$TMP/results/target-package-inventory-report.txt"
 grep -Fxq 'Compression xz' "$TMP/results/target-squashfs-superblock.txt"
-grep -Fxq 'Block size 1048576 bytes' "$TMP/results/target-squashfs-superblock.txt"
+grep -Fxq 'Block size 1048576' "$TMP/results/target-squashfs-superblock.txt"
 
-printf '%s\n' 'Target RPM inventory regression tests: PASS (ISO extraction, SquashFS settings, direct-root layout, exact package names, manifest, deterministic size order, inventory report)'
+if PATH="$FAKE_BIN:$PATH" TMPDIR="$TMP" FAKE_SQUASHFS_BLOCK_SIZE=131072 \
+  bash "$CAPTURE_SCRIPT" "$ISO" "$TMP/results-invalid" > "$TMP/capture-invalid-output.txt" 2>&1; then
+  echo 'Inventory capture should reject a non-1-MiB SquashFS block size.' >&2
+  exit 1
+fi
+grep -Fq 'The target runtime does not use the configured 1 MiB SquashFS block size.' "$TMP/capture-invalid-output.txt"
+grep -Fxq 'Block size 131072' "$TMP/results-invalid/target-squashfs-superblock.txt"
+[[ ! -e "$TMP/results-invalid/target-package-manifest.txt" ]]
+
+if PATH="$FAKE_BIN:$PATH" TMPDIR="$TMP" FAKE_UNSQUASHFS_EXIT=7 \
+  bash "$CAPTURE_SCRIPT" "$ISO" "$TMP/results-unsquashfs-failed" > "$TMP/capture-unsquashfs-failed-output.txt" 2>&1; then
+  echo 'Inventory capture should reject a failed unsquashfs inspection.' >&2
+  exit 1
+fi
+grep -Fq 'unsquashfs could not inspect the target runtime.' "$TMP/capture-unsquashfs-failed-output.txt"
+grep -Fq 'synthetic unsquashfs failure' "$TMP/results-unsquashfs-failed/target-squashfs-superblock.txt"
+
+printf '%s\n' 'Target RPM inventory regression tests: PASS (ISO extraction, unsquashfs output format, report retention on inspection/settings failure, direct-root layout, exact package names, manifest, deterministic size order, inventory report)'

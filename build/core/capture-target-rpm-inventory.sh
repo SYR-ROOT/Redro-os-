@@ -36,13 +36,17 @@ printf 'RPM_INVENTORY_SOURCE=ISO:/LiveOS/squashfs.img\n'
 printf 'Extracting the target runtime from %s\n' "$ISO"
 xorriso -osirrox on -indev "$ISO" -extract /LiveOS/squashfs.img "$SQUASHFS_IMAGE"
 [[ -s "$SQUASHFS_IMAGE" ]] || fail 'The ISO does not contain a non-empty /LiveOS/squashfs.img.'
-unsquashfs -s "$SQUASHFS_IMAGE" > "$TMP_DIR/squashfs-superblock.txt"
-grep -Fq 'Compression xz' "$TMP_DIR/squashfs-superblock.txt" || \
-  fail 'The target runtime is not XZ-compressed as configured.'
-grep -Fq 'Block size 1048576 bytes' "$TMP_DIR/squashfs-superblock.txt" || \
-  fail 'The target runtime does not use the configured 1 MiB SquashFS block size.'
+if ! LC_ALL=C unsquashfs -s "$SQUASHFS_IMAGE" > "$TMP_DIR/squashfs-superblock.txt" 2>&1; then
+  cp -- "$TMP_DIR/squashfs-superblock.txt" "$RESULTS_DIR/target-squashfs-superblock.txt"
+  cat "$RESULTS_DIR/target-squashfs-superblock.txt"
+  fail 'unsquashfs could not inspect the target runtime.'
+fi
 cp -- "$TMP_DIR/squashfs-superblock.txt" "$RESULTS_DIR/target-squashfs-superblock.txt"
 cat "$RESULTS_DIR/target-squashfs-superblock.txt"
+grep -Eiq '^Compression[[:space:]]+xz([[:space:]]|$)' "$TMP_DIR/squashfs-superblock.txt" || \
+  fail 'The target runtime is not XZ-compressed as configured.'
+grep -Eiq '^Block size[[:space:]]+1048576([[:space:]]|$)' "$TMP_DIR/squashfs-superblock.txt" || \
+  fail 'The target runtime does not use the configured 1 MiB SquashFS block size.'
 
 printf 'Mounting the Fedora live runtime read-only as SquashFS.\n'
 mount -t squashfs -o loop,ro "$SQUASHFS_IMAGE" "$ROOT_MOUNT"

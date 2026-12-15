@@ -32,6 +32,13 @@ if grep -Fxq -- '-qt6-qtpdf' "$KS"; then
   exit 1
 fi
 
+grep -Fxq 'firefox' "$KS" || { echo 'Core profile must retain the Firefox browser.' >&2; exit 1; }
+grep -Fxq -- '-firefox-langpacks' "$KS" || { echo 'Core profile must explicitly exclude the all-locales Firefox language-pack bundle.' >&2; exit 1; }
+if grep -Fxq 'firefox-langpacks' "$KS"; then
+  echo 'Core profile must not explicitly install the all-locales Firefox language-pack bundle.' >&2
+  exit 1
+fi
+
 for required in \
   @desktop-accessibility \
   @hardware-support \
@@ -46,7 +53,6 @@ for required in \
   PackageKit-Qt6 \
   dnf5daemon-server \
   appstream-data \
-  firefox-langpacks \
   anaconda \
   anaconda-tui \
   kernel \
@@ -74,4 +80,4 @@ done
 grep -Fxq 'firewall --enabled' "$KS" || { echo 'Firewall must remain enabled.' >&2; exit 1; }
 grep -Fxq 'selinux --enforcing' "$KS" || { echo 'SELinux must remain enforcing.' >&2; exit 1; }
 
-printf '%s\n' 'Core package profile regression tests: PASS (English/Arabic layout and translations, Discover/catalog, security, accessibility, installer, drivers, firmware and boot support)'
+printf '%s\n' 'Core package profile regression tests: PASS (English/Arabic system layout and locale, Firefox retained with optional language packs omitted, Discover/catalog, security, accessibility, installer, drivers, firmware and boot support)'

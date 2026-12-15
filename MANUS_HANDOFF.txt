@@ -119,9 +119,27 @@ Run #40 ID `49666947023`, commit `d6a5c207ea93774d1311b0b4a8db161adc89925f`: htt
 
 ## Next controlled trial after Run #40
 
-Run #41 restores and audits `qt6-qtpdf`, preserves `linux-firmware` and the entire Discover dependency chain, and changes only live filesystem compression: Lorax XZ with `-b 1M -Xdict-size 1M -no-recovery`. Passing custom compression arguments disables Lorax's default x86 BCJ filter. Fedora's SquashFS optimization proposal reports 142 MiB saved on its test media for this 1 MiB block configuration; Redro must measure its own image and test compatibility. Capture and gate the actual superblock as XZ with 1,048,576-byte blocks in `target-squashfs-superblock.txt`. No size-compliant ISO exists yet. VM boot, installer, permanent-user security, and hardware validation remain open.
+Run #41 restored and audited `qt6-qtpdf`, retained `linux-firmware` and the full Discover dependency chain, and passed Lorax XZ arguments `-b 1M -Xdict-size 1M -no-recovery`. Lorax's program log confirms those options reached the runtime SquashFS and reports XZ with 1,048,576-byte data blocks. The inventory checker falsely rejected the expected superblock because it required the literal suffix `bytes`; it also copied the report too late, so no superblock report or target RPM inventory was retained. Run #41's ISO exceeded the strict size gate. The Fedora proposal's reported 142 MiB saving was on different test media and is not Redro size evidence.
 
 
 ## Run #41 local validation — 2026-12-16
 
-Run #41 edits pass `bash -n`, ShellCheck, Fedora 45 `ksvalidator`, package-profile regression tests, exact target-package requirement tests, target RPM inventory/SquashFS-superblock fixture tests, ISO validator regression tests, GitHub Actions YAML parsing, Lorax compression argument shape/splitting, and `git diff --check`. This is local script/fixture validation only. The hosted build has not yet run; no ISO size, checksum, package manifest, boot, or installer result is available for Run #41.
+The Run #41 commit passed `bash -n`, ShellCheck, Fedora 45 `ksvalidator`, package-profile regression tests, exact target-package requirement tests, target RPM inventory/SquashFS-superblock fixture tests, ISO validator regression tests, GitHub Actions YAML parsing, Lorax compression argument shape/splitting, and `git diff --check`. Hosted build results follow.
+
+## Run #41 hosted result — 2026-12-16
+
+Run #41, ID `49669919156`, used commit `bba385731c3b87973041b0c200a924ff5a802dfa`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49669919156. Diagnostics artifact `16941491475`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49669919156/artifacts/16941491475. The package transaction and Lorax ISO composition completed. The run then failed target inventory capture because the helper expected `Block size 1048576 bytes`, while the standard `unsquashfs` output format omits the word `bytes`. Copy the superblock report before gating so failures retain the evidence.
+
+Run #41 composed ISO size: 2,037,723,136 bytes (2.037723136 decimal GB). SHA-256: `89bf1d95c21852d07988d2147d4833b814ad404a45ddda8e4c65a664f4671196`. The strict check rejected it; it is 37,723,136 bytes too large, and needs at least 37,723,137 bytes removed to pass. Program log records `mksquashfs ... -comp xz -b 1M -Xdict-size 1M -no-recovery` and reports XZ, data block size 1048576. The target RPM inventory was not captured; do not infer target package sizes from the build-host manifest. Full evidence: `/home/ubuntu/redro-evidence/run41-results-summary.txt`, `/home/ubuntu/redro-evidence/run41-job.log`, and `/home/ubuntu/redro-evidence/run41-artifacts/`.
+
+## Run #42 next action
+
+Fix and locally test `unsquashfs` output matching/report preservation. Then review the latest available target package-size evidence and select one controlled, non-essential package change expected to remove at least 37,723,137 ISO bytes. Preserve the protected desktop, Qt/Discover chain, `linux-firmware`, Arabic input/fonts, accessibility, installer, security, network/audio, drivers, and boot components. Rebuild and capture exact target package names/sizes plus the superblock. No ISO has passed the size gate. No VM boot, installer, permanent-user security, or hardware test has been performed.
+
+
+Run #42 candidate selection update: omit Fedora `firefox-langpacks` but retain the Firefox browser. Run #38's target inventory records 50,702,698 installed bytes for the bundle. Fedora metadata confirms the single bundle contains Arabic alongside all other locales, while Firefox does not hard-require it. Arabic system locale, input, and fonts remain; the Firefox interface is initially English until the user installs the official Fedora package. This tradeoff is reversible and the actual ISO byte delta must be measured.
+
+
+## Run #42 local validation — pre-build
+
+The updated code passes Bash syntax, ShellCheck, Fedora 45 `ksvalidator`, package-profile and exact target-name tests, inventory fixtures for both `unsquashfs` output formatting and inspection failures, ISO validator regression tests, GitHub Actions YAML parsing, and `git diff --check`. The next push will trigger hosted package resolution, ISO composition, exact size/checksum validation, target RPM inventory, and superblock verification.

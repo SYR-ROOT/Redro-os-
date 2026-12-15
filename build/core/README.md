@@ -20,11 +20,12 @@ The build script writes the ISO and build report under `/results/iso-output`. It
 
 ## Current build status
 
-Run #40, ID `49666947023`, used commit `d6a5c207ea93774d1311b0b4a8db161adc89925f`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49666947023
+Run #41, ID `49669919156`, used commit `bba385731c3b87973041b0c200a924ff5a802dfa`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49669919156
 
-- The build failed during Anaconda software selection, before package installation, ISO composition, target RPM inventory capture, or size validation.
-- The trial excluded `qt6-qtpdf`. Fedora 45's `qt6-qtwebengine` requires the exact-version Qt PDF package; without it, `qt6-qtwebview` and Discover cannot resolve. Run #41 explicitly retains and audits Qt PDF.
-- Diagnostics artifact `16940995419`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49666947023/artifacts/16940995419. Run #40 produced no ISO, checksum, or target package manifest.
+- Fedora package selection, installation, and ISO composition completed. The post-build inventory capture failed and the ISO exceeded the strict size ceiling; no ISO release artifact was published.
+- ISO: 2,037,723,136 bytes, SHA-256 `89bf1d95c21852d07988d2147d4833b814ad404a45ddda8e4c65a664f4671196`; it is 37,723,136 bytes over the 2,000,000,000-byte ceiling. At least 37,723,137 bytes must be removed to pass.
+- The inventory check falsely rejected `unsquashfs` output because it expected `Block size 1048576 bytes`. Run #41's build log confirms the actual runtime was created with XZ, `-b 1M`, a 1 MiB dictionary, and `-no-recovery`; it reports data block size 1048576. The report itself was not preserved because copying occurred after the check.
+- Diagnostics artifact `16941491475`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49669919156/artifacts/16941491475. The target RPM manifest was not captured; Run #38 remains the latest exact-name inventory, with the later-found firmware omission caveat.
 - The last composed image remains Run #38: 2,024,767,488 bytes, SHA-256 `1601f245344dd7cbf13237e008e4ed91ccf299223f367fba298e861349140069`. It missed the strict ceiling by 24,767,488 bytes.
 - Run #38's target inventory contained 1,079 RPMs and 3,971,670,728 installed bytes. A later exact-name audit found `linux-firmware` missing; `linux-firmware-whence` had falsely satisfied the earlier prefix-based check.
 - Run #38 artifact `16937741219`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49660890842/artifacts/16937741219. Neither run produced a release ISO. VM boot, installer, and hardware tests remain unperformed.
@@ -33,11 +34,11 @@ Run #40, ID `49666947023`, used commit `d6a5c207ea93774d1311b0b4a8db161adc89925f
 
 Run #36, ID `49652014357`, failed during Fedora software selection on commit `cff27aa7e9d08f002ce91a8e33e6ac1298134562`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49652014357. Fedora requires `libQt6WebView.so.6` for `plasma-discover`; the trial excluded `qt6-qtwebview`, so Discover and its notifier could not resolve. The build stopped before ISO creation or target RPM inventory. No size, checksum, or package delta exists for Run #36.
 
-## Next controlled trial: preserve dependencies and tune SquashFS compression
+## Next controlled trial: correct inventory capture and reduce image size
 
-Run #41 restores `qt6-qtpdf` as a protected dependency while preserving `google-noto-sans-fonts`, `linux-firmware`, `qt6-qtwebview`, `qt6-qtwebengine`, and Discover. The build passes Lorax's supported XZ arguments `-b 1M -Xdict-size 1M -no-recovery`; because custom compression args are passed, Lorax's default x86 BCJ filter is not added. Fedora's [SquashFS optimization proposal](https://fedoraproject.org/wiki/Changes/OptimizeSquashFS) reports a 142 MiB reduction on its test media for the 1 MiB block configuration, but the actual Redro ISO must be measured and boot-tested.
+Run #42 will preserve the superblock report before checks and accept the standard `unsquashfs` `Block size 1048576` line with or without a trailing unit. The package trial omits `firefox-langpacks`, a single Fedora bundle measuring 50,702,698 installed bytes in Run #38 and containing all Firefox translations including Arabic; Firefox itself remains installed. Fedora's Firefox RPM does not declare this bundle as a hard dependency. The tradeoff is that Firefox's Arabic interface is not preinstalled, but users can add the official package after installation; Arabic system locale, keyboard, and fonts remain. Measure the actual ISO delta; at least 37,723,137 bytes must be removed.
 
-The inventory captures a separate exact RPM package-name list and now records `unsquashfs -s` output. The build checks that the actual runtime uses XZ and 1,048,576-byte SquashFS blocks. Local Run #41 checks pass: Bash syntax, ShellCheck, Fedora `ksvalidator`, package-profile and exact-name audits, inventory/SquashFS and ISO regression suites, workflow YAML parsing, compression-argument parsing, and `git diff --check`. The hosted run must confirm package resolution, exact protected-package presence, exact ISO size, checksum, and compression settings. No ISO candidate has passed the size gate, and VM/installer validation remains open.
+Run #41's local checks passed. Run #42's Bash syntax, ShellCheck, Fedora `ksvalidator`, package-profile and exact-name audits, inventory fixtures (including format mismatch and `unsquashfs` command failure), ISO validator, workflow YAML, and `git diff --check` also pass locally. The hosted Run #42 has not yet run. No ISO candidate has passed the size gate, and VM/installer validation remains open.
 
 ## Installer and storage safety
 The Kickstart contains `zerombr`, `clearpart --all --initlabel`, and explicit partition directives for the livemedia-creator build target. These directives are not proof that the generated user-facing Anaconda flow is safe. Test the actual installer only against a newly created disposable VM disk. Inspect the target-disk selection and storage summary. Never test on a real disk or any disk containing important data.
