@@ -34,6 +34,7 @@ fi
 
 {
   echo "Redro OS Core build report"
+  echo "Redro OS version: 2026.1"
   echo "Build UTC: $(date -u +%FT%TZ)"
   echo "Fedora release: $RELEASEVER"
   echo
