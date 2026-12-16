@@ -276,7 +276,6 @@ done
 printf '\n'
 EOF
 chmod 0755 /usr/local/share/redro/terminal-logo.sh
-chmod 0644 /usr/local/share/redro/terminal-logo.sh
 for user_rc in /etc/skel/.bashrc /home/redro/.bashrc; do
   touch "$user_rc"
   if ! grep -q 'terminal-logo.sh' "$user_rc"; then
