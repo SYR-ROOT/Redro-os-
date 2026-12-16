@@ -1,6 +1,6 @@
 # Redro OS progress handoff
 
-Last updated: 2026-12-16 06:15 +03:00
+Last updated: 2026-12-16 06:16 +03:00
 
 ## Mission and branch layout
 
@@ -72,4 +72,4 @@ Run #46's saved BIOS frame showed the GRUB menu, not a desktop. Its OCR read `St
 
 Correction pushed to `work/core-iso-build` as `7d357b741731` (`fix(test): consume boot checkpoints and detect BIOS GRUB`): consume due checkpoints once, recognize OCR `08` as `OS`, accept the Start-plus-Troubleshooting BIOS menu if OCR misses the longer row, and narrow ISO-build workflow paths to exclude QEMU-only tests. Twelve Python tests, all four Core shell suites, Kickstart validation, YAML/embedded Bash checks, Python compilation, and `git diff --check` passed. A redundant image build started due to the workflow-file path change and was canceled; Run #46's verified ISO remains the test target.
 
-The main-branch QEMU workflow is updated locally to convert nonempty VGA PPM screenshots to PNG, remove empty frames, rewrite screenshot paths in `result.json`, and upload supported PNG/log/report evidence. Local YAML parsing, all embedded Bash syntax checks, and a fixture conversion test passed. These workflow changes and this status update are pending push. Next: publish them, dispatch a fresh BIOS/UEFI test on Run #46, then inspect the run and evidence. Core size/integrity passed, but BIOS/UEFI desktop boot, application usability, disposable-disk installation, installed-system security, hardware, and release gates remain open.
+The main-branch QEMU workflow now converts nonempty VGA PPM screenshots to PNG, removes empty frames, rewrites screenshot paths in `result.json`, and uploads supported PNG/log/report evidence. This workflow and the diagnosis were pushed to `main` as `f1192b0`; YAML parsing, all embedded Bash syntax checks, and a fixture conversion/path-rewrite test passed. Next: dispatch a fresh BIOS/UEFI test on Run #46, then inspect the run and evidence. Core size/integrity passed, but BIOS/UEFI desktop boot, application usability, disposable-disk installation, installed-system security, hardware, and release gates remain open.
