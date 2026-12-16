@@ -212,6 +212,31 @@ install -m 0644 /etc/skel/.config-kde-redro-defaults /etc/skel/.config/kdeglobal
 rm -f /etc/skel/.config-kde-redro-defaults
 install -d -m 0755 /home/redro/.config
 install -m 0644 /etc/skel/.config/kdeglobals /home/redro/.config/kdeglobals
+install -d -m 0755 /usr/local/share/redro
+cat > /usr/local/share/redro/terminal-logo.sh <<'EOF'
+printf '\\033[31m'
+printf '  ██████╗ ███████╗██████╗ ██████╗  ██████╗\n'
+printf '  ██╔══██╗██╔════╝██╔══██╗██╔══██╗██╔═══██╗\n'
+printf '  ██████╔╝█████╗  ██║  ██║██████╔╝██║   ██║\n'
+printf '  ██╔══██╗██╔══╝  ██║  ██║██╔══██╗██║   ██║\n'
+printf '  ██║  ██║███████╗██████╔╝██║  ██║╚██████╔╝\n'
+printf '  ╚═╝  ╚═╝╚══════╝╚═════╝ ╚═╝  ╚═╝ ╚═════╝\n'
+printf '\\033[0m'
+printf '  \\033[1;37mRedro OS\\033[0m  \\033[90m|\\033[0m  \\033[31mCore\\033[0m  \\033[90m|\\033[0m  Fedora Linux 45\n'
+printf '  \\033[90mA minimal desktop, built for your everyday work.\\033[0m\n\n'
+EOF
+chmod 0644 /usr/local/share/redro/terminal-logo.sh
+for user_rc in /etc/skel/.bashrc /home/redro/.bashrc; do
+  touch "$user_rc"
+  if ! grep -q 'terminal-logo.sh' "$user_rc"; then
+    cat >> "$user_rc" <<'EOF'
+
+if [[ $- == *i* ]] && [[ -r /usr/local/share/redro/terminal-logo.sh ]]; then
+  source /usr/local/share/redro/terminal-logo.sh
+fi
+EOF
+  fi
+done
 cat > /etc/redro-release <<'EOF'
 Redro OS Core
 Based on Fedora Linux 45
