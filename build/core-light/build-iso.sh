@@ -4,11 +4,12 @@ set -Eeuo pipefail
 SOURCE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 PROFILE_DIR="$SOURCE_DIR/build/core-light"
 WORK_DIR="$SOURCE_DIR/.build/core-light"
-RESULT_DIR="${1:-$SOURCE_DIR/output/core-light}"
+RESULT_ROOT="${1:-$SOURCE_DIR/output/core-light}"
+RESULT_DIR="$RESULT_ROOT/output"
 MAX_ISO_BYTES=1700000000
 
 mkdir -p "$RESULT_DIR" "$WORK_DIR"
-exec > >(tee "${RESULT_DIR}/../build.log") 2>&1
+exec > >(tee "$RESULT_ROOT/build.log") 2>&1
 cd "$WORK_DIR"
 rm -rf config
 cp -a "$PROFILE_DIR/config" .
