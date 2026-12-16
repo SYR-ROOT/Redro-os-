@@ -114,17 +114,22 @@ def has_redro_desktop_marker(text: str) -> bool:
     return has_redro_brand and "simple" in normalized and "powerful" in normalized
 
 
-def is_redro_grub_menu(text: str) -> bool:
-    normalized = normalize_ocr_text(text)
-    return (
-        re.search(r"\bgrub version\b", normalized) is not None
-        and "start redro os" in normalized
-        and ("test this media" in normalized or "troubleshooting" in normalized)
-    )
+def is_redro_boot_menu(text: str) -> bool:
+    # BIOS and UEFI use different menu renderers; require distinct menu rows,
+    # not a GRUB banner, so a single "Booting Test this media..." line cannot
+    # be mistaken for an interactive menu.
+    lines = [
+        re.sub(r"^[^a-z0-9]+", "", normalize_ocr_text(line).strip())
+        for line in text.splitlines()
+        if line.strip()
+    ]
+    has_start_option = any(re.match(r"^start redro os core\b", line) for line in lines)
+    has_test_option = any(re.match(r"^test this media\b", line) for line in lines)
+    return has_start_option and has_test_option
 
 
 def select_default_live_entry(qmp: QMPClient) -> None:
-    """Select the first Redro live boot entry from the detected GRUB menu."""
+    """Select the first Redro live boot entry from the detected menu."""
     qmp.execute("human-monitor-command", {"command-line": "sendkey home"})
     time.sleep(0.2)
     qmp.execute("human-monitor-command", {"command-line": "sendkey ret"})
@@ -171,8 +176,8 @@ def main() -> int:
     error: str | None = None
     last_text = ""
     current_stage = "validating ISO"
-    grub_menu_detected = False
-    grub_enter_sent = False
+    boot_menu_detected = False
+    boot_enter_sent = False
 
     try:
         actual_hash = sha256_file(iso)
@@ -255,13 +260,16 @@ def main() -> int:
                     )
                     last_text = ocr.stdout
                     ocr_path.write_text(last_text, encoding="utf-8")
-                    if is_redro_grub_menu(last_text) and not grub_enter_sent:
-                        current_stage = "selecting first Redro GRUB entry"
+                    if is_redro_boot_menu(last_text) and not boot_enter_sent:
+                        current_stage = "selecting first Redro boot entry"
+                        menu_path = output_dir / f"{args.firmware}-boot-menu.ppm"
+                        screen_path.replace(menu_path)
+                        report["boot_menu_screenshot"] = str(menu_path)
                         select_default_live_entry(qmp)
-                        grub_enter_sent = True
-                        grub_menu_detected = True
+                        boot_enter_sent = True
+                        boot_menu_detected = True
                         current_stage = "booting first Redro live entry"
-                        print("Detected Redro GRUB menu; sent Home then Enter to start the first live entry.", flush=True)
+                        print("Detected Redro boot menu; sent Home then Enter to start the first live entry.", flush=True)
                     if has_redro_desktop_marker(last_text):
                         desktop_path = output_dir / f"{args.firmware}-desktop.ppm"
                         screen_path.replace(desktop_path)
@@ -273,13 +281,13 @@ def main() -> int:
                             "ocr_text": last_text,
                             "elapsed_seconds": round(time.monotonic() - started, 1),
                             "qemu_exit_code_at_capture": process.poll(),
-                            "grub_menu_detected": grub_menu_detected,
-                            "grub_selection_home_enter_sent": grub_enter_sent,
+                            "boot_menu_detected": boot_menu_detected,
+                            "boot_selection_home_enter_sent": boot_enter_sent,
                         })
                         print(f"PASS: Redro desktop wallpaper detected in {args.firmware.upper()} mode.", flush=True)
                         break
                 elapsed = time.monotonic() - started
-                sample_interval = 3 if elapsed < 90 and not grub_enter_sent else 10
+                sample_interval = 3 if elapsed < 90 and not boot_enter_sent else 10
                 time.sleep(min(sample_interval, max(1, deadline - time.monotonic())))
             else:
                 raise RuntimeError(
@@ -308,8 +316,8 @@ def main() -> int:
         report["qemu_exit_code"] = process.returncode if process is not None else None
         report["elapsed_seconds"] = round(time.monotonic() - started, 1)
         report["last_stage"] = current_stage
-        report["grub_menu_detected"] = grub_menu_detected
-        report["grub_selection_home_enter_sent"] = grub_enter_sent
+        report["boot_menu_detected"] = boot_menu_detected
+        report["boot_selection_home_enter_sent"] = boot_enter_sent
         report["last_ocr_text"] = last_text
         if screen_path.is_file():
             report["last_screenshot"] = str(screen_path)

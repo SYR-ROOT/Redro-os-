@@ -43,16 +43,22 @@ class DesktopMarkerTests(unittest.TestCase):
             QEMU_TEST.has_redro_desktop_marker("Redro OS simple fast")
         )
 
-    def test_uefi_grub_menu_is_detected_for_enter_key(self) -> None:
+    def test_uefi_menu_is_detected_for_enter_key(self) -> None:
         grub = """GRUB version 2.12
         Start Redro 0S Core 45
         Test this media & start Redro OS Core 45
         Troubleshooting -->"""
-        self.assertTrue(QEMU_TEST.is_redro_grub_menu(grub))
+        self.assertTrue(QEMU_TEST.is_redro_boot_menu(grub))
 
-    def test_bios_booting_line_is_not_a_grub_menu(self) -> None:
+    def test_bios_menu_is_detected_without_grub_banner(self) -> None:
+        menu = """ > Start Redro OS Core 45
+        * Test this media & start Redro OS Core 45
+        Troubleshooting -->"""
+        self.assertTrue(QEMU_TEST.is_redro_boot_menu(menu))
+
+    def test_bios_booting_line_is_not_a_menu(self) -> None:
         self.assertFalse(
-            QEMU_TEST.is_redro_grub_menu(
+            QEMU_TEST.is_redro_boot_menu(
                 "Booting 'Test this media & start Redro OS Core 45'"
             )
         )
