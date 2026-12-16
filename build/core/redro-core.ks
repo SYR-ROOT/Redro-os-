@@ -69,7 +69,7 @@ Based on Fedora Linux 45
 Desktop: KDE Plasma
 Build channel: Experimental
 EOF
-printf '2026.1\\n' > /etc/redro-version
+printf '2026.1\n' > /etc/redro-version
 install -d -m 0755 /etc/dnf
 cat > /etc/dnf/automatic.conf <<'EOF'
 [commands]
@@ -110,5 +110,7 @@ wallpaperplugin=org.kde.image
 [Containments][1][Wallpaper][org.kde.image][General]
 Image=file:///usr/share/backgrounds/redro/wallpaper-1.png
 EOF
-chown -R 1000:1000 "$INSTALL_ROOT/home/redro"
+REDRO_UID="$(chroot "$INSTALL_ROOT" id -u redro)"
+REDRO_GID="$(chroot "$INSTALL_ROOT" id -g redro)"
+chown -R "$REDRO_UID:$REDRO_GID" "$INSTALL_ROOT/home/redro"
 %end
