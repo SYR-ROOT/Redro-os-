@@ -212,12 +212,19 @@ class ConsoleDiagnosticInputTests(unittest.TestCase):
             "sudo -n systemctl is-active sddm",
             "sudo -n systemctl is-enabled sddm",
             "sudo -n systemctl status sddm --no-pager",
-            "sudo -n journalctl -b -u sddm --no-pager -n 12",
+            "sudo -n journalctl -b -u sddm --no-pager -n 40",
             "ls /usr/share/wayland-sessions",
             "ls /usr/share/xsessions",
             "cat /etc/sddm.conf.d/redro-autologin.conf",
             "rpm -q plasma-desktop plasma-workspace plasma-workspace-x11 kwin sddm",
-            "sudo -n journalctl -b -p err --no-pager -n 12",
+            "ps -ef",
+            "loginctl list-sessions",
+            "rpm -q sddm-wayland-plasma xorg-x11-server-Xorg xorg-x11-server-Xwayland plasma-workspace-x11 kwin-wayland",
+            "rpm -ql sddm-wayland-plasma",
+            "ls /usr/lib/sddm/sddm.conf.d",
+            "ls /usr/share/sddm/wayland-sessions",
+            "systemctl list-units --failed",
+            "sudo -n journalctl -b -p err --no-pager -n 40",
         ]
         with patch.object(QEMU_TEST.time, "sleep"):
             for command in commands:
