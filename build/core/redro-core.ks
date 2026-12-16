@@ -214,17 +214,68 @@ install -d -m 0755 /home/redro/.config
 install -m 0644 /etc/skel/.config/kdeglobals /home/redro/.config/kdeglobals
 install -d -m 0755 /usr/local/share/redro
 cat > /usr/local/share/redro/terminal-logo.sh <<'EOF'
-printf '\033[31m'
-printf '  ██████╗ ███████╗██████╗ ██████╗  ██████╗\n'
-printf '  ██╔══██╗██╔════╝██╔══██╗██╔══██╗██╔═══██╗\n'
-printf '  ██████╔╝█████╗  ██║  ██║██████╔╝██║   ██║\n'
-printf '  ██╔══██╗██╔══╝  ██║  ██║██╔══██╗██║   ██║\n'
-printf '  ██║  ██║███████╗██████╔╝██║  ██║╚██████╔╝\n'
-printf '  ╚═╝  ╚═╝╚══════╝╚═════╝ ╚═╝  ╚═╝ ╚═════╝\n'
-printf '\033[0m'
-printf '  \033[1;37mRedro OS\033[0m  \033[90m|\033[0m  \033[31mCore\033[0m  \033[90m|\033[0m  Fedora Linux 45\n'
-printf '  \033[90mA minimal desktop, built for your everyday work.\033[0m\n\n'
+#!/usr/bin/env bash
+[[ $- == *i* ]] || return 0
+
+redro_logo=$(cat <<'LOGO'
+  ██████╗ ███████╗██████╗ ██████╗  ██████╗
+  ██╔══██╗██╔════╝██╔══██╗██╔══██╗██╔═══██╗
+  ██████╔╝█████╗  ██║  ██║██████╔╝██║   ██║
+  ██╔══██╗██╔══╝  ██║  ██║██╔══██╗██║   ██║
+  ██║  ██║███████╗██████╔╝██║  ██║╚██████╔╝
+  ╚═╝  ╚═╝╚══════╝╚═════╝ ╚═╝  ╚═╝ ╚═════╝
+LOGO
+)
+
+redro_os="Redro OS Core"
+redro_kernel=$(uname -r)
+redro_host=$(hostname)
+redro_shell=${SHELL##*/}
+redro_de=${XDG_CURRENT_DESKTOP:-KDE Plasma}
+redro_wm=${XDG_SESSION_TYPE:-unknown}
+redro_uptime=$(uptime -p 2>/dev/null | sed 's/^up //')
+redro_cpu=$(awk -F: '/model name/ {sub(/^[ \t]+/,"",$2); print $2; exit}' /proc/cpuinfo)
+redro_gpu=$(lspci 2>/dev/null | awk -F': ' '/VGA compatible controller|3D controller|Display controller/ {print $2; exit}')
+redro_memory=$(free -h 2>/dev/null | awk '/^Mem:/ {print $3 " / " $2}')
+redro_resolution=$( (xrandr 2>/dev/null | awk '/\*/ {print $1; exit}') || true )
+redro_packages=$(rpm -qa 2>/dev/null | wc -l | tr -d ' ')
+redro_user=${USER:-user}
+
+redro_info=(
+  "\033[1;37m${redro_user}@${redro_host}\033[0m"
+  "\033[31m──────────────────────────────\033[0m"
+  "OS       ${redro_os}"
+  "Distro   Fedora Linux 45"
+  "Kernel   ${redro_kernel}"
+  "Uptime   ${redro_uptime:-unknown}"
+  "Packages ${redro_packages}"
+  "Shell    ${redro_shell}"
+  "DE       ${redro_de}"
+  "Session  ${redro_wm}"
+  "CPU      ${redro_cpu:-unknown}"
+  "GPU      ${redro_gpu:-unknown}"
+  "Memory   ${redro_memory:-unknown}"
+  "Display  ${redro_resolution:-unknown}"
+)
+
+mapfile -t redro_logo_lines <<< "$redro_logo"
+redro_count=${#redro_logo_lines[@]}
+(( ${#redro_info[@]} > redro_count )) && redro_count=${#redro_info[@]}
+
+printf '\n'
+for ((i=0; i<redro_count; i++)); do
+  logo_line=${redro_logo_lines[i]:-}
+  info_line=${redro_info[i]:-}
+  if (( i < 6 )); then
+    printf '\033[31m%-44s\033[0m' "$logo_line"
+  else
+    printf '%-44s' "$logo_line"
+  fi
+  printf '  %b\n' "$info_line"
+done
+printf '\n'
 EOF
+chmod 0755 /usr/local/share/redro/terminal-logo.sh
 chmod 0644 /usr/local/share/redro/terminal-logo.sh
 for user_rc in /etc/skel/.bashrc /home/redro/.bashrc; do
   touch "$user_rc"
