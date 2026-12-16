@@ -210,6 +210,8 @@ EOF
 install -d -m 0755 /etc/skel/.config
 install -m 0644 /etc/skel/.config-kde-redro-defaults /etc/skel/.config/kdeglobals
 rm -f /etc/skel/.config-kde-redro-defaults
+install -d -m 0755 /home/redro/.config
+install -m 0644 /etc/skel/.config/kdeglobals /home/redro/.config/kdeglobals
 cat > /etc/redro-release <<'EOF'
 Redro OS Core
 Based on Fedora Linux 45
