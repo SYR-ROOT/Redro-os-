@@ -6,27 +6,27 @@ on:
       source_run_id:
         description: GitHub Actions run ID for the Core ISO build
         required: true
-        default: "49676586738"
+        default: "49712116867"
         type: string
       source_commit:
         description: Exact Core source commit used by that build
         required: true
-        default: "78a3ef5bccc5d16583761c483e69e6b1678cde22"
+        default: "b044de708f7c917a65937ebdc8c44a8d21ac7dc2"
         type: string
       source_artifact_name:
         description: Verified ISO artifact name from that build
         required: true
-        default: redro-os-core-iso-43
+        default: redro-os-core-iso-48
         type: string
       expected_iso_size:
         description: Exact ISO size in bytes
         required: true
-        default: "1941565440"
+        default: "1943545856"
         type: string
       expected_iso_sha256:
         description: Exact ISO SHA-256
         required: true
-        default: d385b5a7ec94773fc2b8bf165b97725870f62c36d7150b2d2dfac10d3b3d54a2
+        default: fe05687a7cb72b46e7f00505bb8eab5569bc1d23d16aa48c51db52d1960df9ac
         type: string
 
 permissions:
@@ -34,21 +34,21 @@ permissions:
   contents: read
 
 concurrency:
-  group: redro-core-qemu-run43
+  group: redro-core-qemu
   cancel-in-progress: false
 
 jobs:
   qemu-live-boot:
-    name: Boot verified Run #43 ISO (BIOS and UEFI)
+    name: Boot checksum-verified Core ISO (BIOS and UEFI)
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
-      SOURCE_RUN_ID: ${{ inputs.source_run_id || '49676586738' }}
-      SOURCE_COMMIT: ${{ inputs.source_commit || '78a3ef5bccc5d16583761c483e69e6b1678cde22' }}
+      SOURCE_RUN_ID: ${{ inputs.source_run_id || '49712116867' }}
+      SOURCE_COMMIT: ${{ inputs.source_commit || 'b044de708f7c917a65937ebdc8c44a8d21ac7dc2' }}
       SOURCE_BRANCH: "work/core-iso-build"
-      SOURCE_ARTIFACT_NAME: ${{ inputs.source_artifact_name || 'redro-os-core-iso-43' }}
-      EXPECTED_ISO_SIZE: ${{ inputs.expected_iso_size || '1941565440' }}
-      EXPECTED_ISO_SHA256: ${{ inputs.expected_iso_sha256 || 'd385b5a7ec94773fc2b8bf165b97725870f62c36d7150b2d2dfac10d3b3d54a2' }}
+      SOURCE_ARTIFACT_NAME: ${{ inputs.source_artifact_name || 'redro-os-core-iso-48' }}
+      EXPECTED_ISO_SIZE: ${{ inputs.expected_iso_size || '1943545856' }}
+      EXPECTED_ISO_SHA256: ${{ inputs.expected_iso_sha256 || 'fe05687a7cb72b46e7f00505bb8eab5569bc1d23d16aa48c51db52d1960df9ac' }}
     steps:
       - name: Checkout Core test script
         uses: actions/checkout@v4
