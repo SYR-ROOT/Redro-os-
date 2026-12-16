@@ -53,6 +53,7 @@ jobs:
           test -s "$ISO_PATH"
           sha256sum "$ISO_PATH" | tee "$RUNNER_TEMP/SHA256SUMS"
           {
+            echo "SOURCE_RUN_ID=$SOURCE_RUN_ID"
             echo "SOURCE_COMMIT=$SOURCE_COMMIT"
             echo "SOURCE_RUN_NUMBER=$SOURCE_RUN_NUMBER"
             echo "RELEASE_TAG=$RELEASE_TAG"
@@ -167,7 +168,7 @@ jobs:
           **Status: Experimental prerelease. Not a stable release.**
 
           - Source commit: ${SOURCE_COMMIT}
-          - Build run: https://github.com/${GITHUB_REPOSITORY}/actions/runs/${{ github.event.workflow_run.id }}
+          - Build run: https://github.com/${GITHUB_REPOSITORY}/actions/runs/${SOURCE_RUN_ID}
           - ISO SHA-256: ${ISO_SHA256}
           - Torrent SHA-256: ${TORRENT_SHA256}
 
