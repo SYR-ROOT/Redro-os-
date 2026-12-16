@@ -1,6 +1,6 @@
 # Redro OS progress handoff
 
-Last updated: 2026-12-16 03:11 +03:00
+Last updated: 2026-12-16 03:12 +03:00
 
 ## Mission and branch layout
 
@@ -37,7 +37,7 @@ This gate tests live graphical startup only. It does not validate audio, network
 2. If live desktop boot passes, run separate usability checks for KDE applications, display/input, audio, and networking.
 3. Test Anaconda only with a newly created disposable qcow2 disk. Inspect the target and storage summary; never expose a real or host disk. Verify permanent-user password/sudo, SELinux, firewall, reboot, and updates.
 4. Record every VM result here as soon as it completes. Keep boot, install, security, hardware, and release gates open until direct evidence exists.
-5. After Core testing, continue Core Light on `core-light/debian-xfce`. The last inspected state, `483479a25310dde888b23c4fb76c1c04eb170481`, held documentation only and had no Debian XFCE build pipeline. Keep Debian and Fedora build definitions separate.
+5. After Core testing, continue Core Light on `core-light/debian-xfce`. I fetched the branch at `483479a25310dde888b23c4fb76c1c04eb170481`; it contains README/docs only and no Debian build scripts, installer profile, CI workflow, or ISO. Its README sets a stricter ISO target of `<1,700,000,000` bytes. Preserve that target unless project requirements are reconciled, and keep Debian/Fedora build definitions separate.
 6. The current Manus sandbox is ARM64 without `/dev/kvm` or QEMU. The new test uses an authorized x86_64 hosted runner.
 
 ## Earlier size trial
