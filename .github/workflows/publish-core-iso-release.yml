@@ -6,6 +6,12 @@ on:
       - Build Redro OS Core ISO
     types: [completed]
     branches: [work/core-iso-build]
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: Successful Core ISO build run ID
+        required: true
+        type: string
 
 permissions:
   actions: read
@@ -24,13 +30,13 @@ jobs:
       - name: Verify source build and download artifact
         env:
           GH_TOKEN: ${{ github.token }}
-          SOURCE_RUN_ID: ${{ github.event.workflow_run.id }}
-          SOURCE_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          SOURCE_RUN_ID: ${{ github.event.workflow_run.id || inputs.source_run_id }}
         run: |
           set -Eeuo pipefail
           test -n "$SOURCE_RUN_ID"
-          test "$SOURCE_BRANCH" = "work/core-iso-build"
           run_json="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${SOURCE_RUN_ID}")"
+          SOURCE_BRANCH="$(jq -r '.head_branch' <<<"$run_json")"
+          test "$SOURCE_BRANCH" = "work/core-iso-build"
           test "$(jq -r '.status' <<<"$run_json")" = "completed"
           test "$(jq -r '.conclusion' <<<"$run_json")" = "success"
           SOURCE_COMMIT="$(jq -r '.head_sha' <<<"$run_json")"
