@@ -29,4 +29,5 @@ wget
 ca-certificates
 neofetch
 live-installer
+unattended-upgrades
 xdg-utils
