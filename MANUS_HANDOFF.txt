@@ -238,3 +238,15 @@ Updated the default-branch release workflow to:
 Commits: `af047e7735239a719216bf98c2d82007a69d12a6` (metadata generation and validation), `9624bdcee84724df376445f4b60efddbac2592d2` (published endpoint checks).
 
 The next successful Core build on `work/core-iso-build` should trigger the release workflow using this default-branch pipeline. Existing release `redro-core-iso-49` is unchanged; its torrent was generated before this fix. The new torrent behavior is not yet runtime-verified until a future release job completes and a client successfully downloads via the web seed or peers.
+
+
+## Torrent release correction — verified root cause and follow-up — 2026-12-16
+
+The published `redro-core-iso-57` release was inspected directly. It contains the old `boot.iso.torrent` (9,686 bytes) and an erroneous extra `ISO_PATH.torrent` (9,914 bytes). The failed release workflow #7 logs prove why: the runner received literal `TORRENT_PATH=${ISO_PATH}.torrent` and a literal-placeholder web-seed URL. The generated metadata itself passed its internal bencode checks, but the publish step used the wrong path and the post-publish HEAD check returned HTTP 404. Therefore the previous torrent repair was not live in the published release.
+
+Follow-up commits on main:
+- `ef41ef982cf958693c830b923f7f4a286df5e76e`: delete the malformed asset before upload; clobber the correctly named `boot.iso.torrent`; download the uploaded torrent and independently verify its ISO filename, exact length, piece count, and exact web-seed URL; assert the release contains `boot.iso.torrent` and no `ISO_PATH.torrent`.
+- `71bcb227982180cfdfd572943c9712844e502551`: add a manual `workflow_dispatch` input for a successful Core build run ID.
+- `f05ac649ea375c6734c8dda40a223bdd976fdf69`: preserve the source run ID in release notes for both automatic and manual publishing.
+
+Build #57 run `49773868722`, attempt 3, was still reported in progress at the last check. The existing release #57 remains wrong until the corrected release workflow runs against a completed successful source build. Do not direct users to its torrent as fixed. Manual recovery is now available from Actions → Publish Redro Core ISO prerelease → Run workflow, using the successful Core build run ID.
