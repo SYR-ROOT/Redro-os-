@@ -16,7 +16,6 @@ part / --size=16384 --fstype=ext4 --grow
 bootloader --timeout=5
 
 %packages --excludedocs --inst-langs=en_US:en:ar --exclude-weakdeps
-# Fedora system/security baseline, graphical drivers, accessibility and hardware firmware.
 @core
 @base-graphical
 @desktop-accessibility
@@ -25,8 +24,6 @@ linux-firmware
 orca
 speech-dispatcher
 espeak-ng
-
-# Plasma shell, settings, session services, and standard Redro desktop applications.
 plasma-desktop
 plasma-workspace
 plasma-workspace-x11
@@ -40,28 +37,22 @@ kinfocenter
 kde-gtk-config
 plasma-breeze
 breeze-icon-theme
+breeze-gtk
 xdg-desktop-portal-kde
 sddm
-
-# File management, terminal, text editing, archives, screenshots, and web access.
 dolphin
 konsole
 kate
 ark
 spectacle
 falkon
-
-# Graphical application and update path through Fedora package management.
 plasma-discover
 plasma-discover-notifier
-# QtWebEngine requires the matching Qt PDF package in Fedora 45.
 qt6-qtpdf
 PackageKit
 PackageKit-Qt6
 dnf5daemon-server
 appstream-data
-
-# Network, audio, removable storage, installer and boot support.
 NetworkManager-wifi
 NetworkManager-bluetooth
 wpa_supplicant
@@ -74,15 +65,12 @@ udisks2
 anaconda
 anaconda-tui
 dracut-live
-# The GRUB test-media entry starts checkisomd5 from the live initramfs.
 isomd5sum
 kernel
 grub2-pc-modules
 grub2-efi-x64
 grub2-efi-x64-cdboot
 shim-x64
-
-# Keep filesystem recovery/removable-media tools and explicit security essentials.
 btrfs-progs
 dosfstools
 exfatprogs
@@ -96,8 +84,6 @@ selinux-policy-targeted
 sudo
 nano
 vim-minimal
-
-# English and Arabic locale coverage with variable fonts and dedicated Arabic families.
 glibc-langpack-en
 glibc-langpack-ar
 default-fonts-core-sans
@@ -107,10 +93,6 @@ google-noto-sans-vf-fonts
 google-noto-sans-arabic-vf-fonts
 google-noto-naskh-arabic-vf-fonts
 google-noto-emoji-fonts
-
-# Keep Noto Sans for KDE settings and Qt PDF for Discover's QtWebEngine dependency.
-# These large weak/default desktop payloads are deliberately not included.
-# Falkon reuses QtWebEngine already installed for Discover; Firefox can be installed from Fedora later.
 -glibc-all-langpacks
 -plasma-workspace-wallpapers
 -firefox
@@ -141,10 +123,98 @@ test -s /etc/sddm.conf.d/redro-autologin.conf
 install -d -m 0755 /etc/skel/Pictures/Redro
 install -d -m 0755 /usr/share/backgrounds/redro
 install -d -m 0755 /usr/share/redro/showcase
+install -d -m 0755 /usr/share/color-schemes
+cat > /usr/share/color-schemes/Redro.colors <<'EOF'
+[General]
+Name=Redro
+ColorScheme=Redro
+shadeSortColumn=true
+
+[Colors:Window]
+BackgroundNormal=24,24,27
+BackgroundAlternate=32,32,36
+ForegroundNormal=245,245,247
+ForegroundInactive=160,160,166
+ForegroundActive=255,255,255
+ForegroundLink=235,55,75
+ForegroundVisited=190,90,115
+DecorationFocus=205,25,50
+DecorationHover=235,55,75
+
+[Colors:View]
+BackgroundNormal=19,19,22
+BackgroundAlternate=29,29,33
+ForegroundNormal=245,245,247
+ForegroundInactive=160,160,166
+ForegroundActive=255,255,255
+ForegroundLink=235,55,75
+ForegroundVisited=190,90,115
+DecorationFocus=205,25,50
+DecorationHover=235,55,75
+
+[Colors:Button]
+BackgroundNormal=39,39,44
+BackgroundAlternate=48,48,54
+ForegroundNormal=245,245,247
+ForegroundInactive=160,160,166
+ForegroundActive=255,255,255
+ForegroundLink=235,55,75
+ForegroundVisited=190,90,115
+DecorationFocus=205,25,50
+DecorationHover=235,55,75
+
+[Colors:Selection]
+BackgroundNormal=190,20,45
+BackgroundAlternate=150,15,35
+ForegroundNormal=255,255,255
+ForegroundInactive=235,220,223
+ForegroundActive=255,255,255
+ForegroundLink=255,255,255
+ForegroundVisited=245,220,225
+DecorationFocus=235,55,75
+DecorationHover=255,90,105
+
+[Colors:Tooltip]
+BackgroundNormal=35,25,28
+BackgroundAlternate=45,30,34
+ForegroundNormal=255,245,247
+ForegroundInactive=190,170,175
+ForegroundActive=255,255,255
+ForegroundLink=255,100,120
+ForegroundVisited=220,120,140
+DecorationFocus=205,25,50
+DecorationHover=235,55,75
+
+[Colors:Complementary]
+BackgroundNormal=20,20,23
+BackgroundAlternate=30,30,34
+ForegroundNormal=245,245,247
+ForegroundInactive=160,160,166
+ForegroundActive=255,255,255
+ForegroundLink=235,55,75
+ForegroundVisited=190,90,115
+DecorationFocus=205,25,50
+DecorationHover=235,55,75
+EOF
+cat > /etc/skel/.config-kde-redro-defaults <<'EOF'
+[General]
+ColorScheme=Redro
+AccentColor=190,20,45
+
+[Icons]
+Theme=breeze-dark
+
+[KDE]
+widgetStyle=Breeze
+EOF
+install -d -m 0755 /etc/skel/.config
+install -m 0644 /etc/skel/.config-kde-redro-defaults /etc/skel/.config/kdeglobals
+rm -f /etc/skel/.config-kde-redro-defaults
 cat > /etc/redro-release <<'EOF'
 Redro OS Core
 Based on Fedora Linux 45
 Desktop: KDE Plasma
+Appearance: Redro Dark with red accents
 Build channel: Experimental
 Product URL: https://github.com/mhamedshasho/Redro-os-
 EOF
@@ -166,7 +236,7 @@ install -D -m 0644 "/workspace/assets/images/logo for start.png" "$INSTALL_ROOT/
 install -D -m 0644 "/workspace/assets/images/wallpaper 1.png" "$INSTALL_ROOT/usr/share/backgrounds/redro/wallpaper-1.png"
 install -D -m 0644 "/workspace/assets/images/wallpaper 2.png" "$INSTALL_ROOT/usr/share/backgrounds/redro/wallpaper-2.png"
 install -D -m 0644 "/workspace/assets/images/wallpaper 3.png" "$INSTALL_ROOT/usr/share/redro/showcase/desktop-concept.png"
-install -d -m 0755 "$INSTALL_ROOT/home/redro/.config"
+install -d -m 0755 "$INSTALL_ROOT/home/redro/.config" "$INSTALL_ROOT/etc/skel/.config"
 cat > "$INSTALL_ROOT/home/redro/.config/plasma-org.kde.plasma.desktop-appletsrc" <<'EOF'
 [Containments][1]
 activityId=
@@ -180,5 +250,7 @@ wallpaperplugin=org.kde.image
 [Containments][1][Wallpaper][org.kde.image][General]
 Image=file:///usr/share/backgrounds/redro/wallpaper-1.png
 EOF
+install -m 0644 "$INSTALL_ROOT/home/redro/.config/plasma-org.kde.plasma.desktop-appletsrc" "$INSTALL_ROOT/etc/skel/.config/plasma-org.kde.plasma.desktop-appletsrc"
+install -m 0644 "$INSTALL_ROOT/home/redro/.config/kdeglobals" "$INSTALL_ROOT/etc/skel/.config/kdeglobals"
 chown -R 1000:1000 "$INSTALL_ROOT/home/redro"
 %end
