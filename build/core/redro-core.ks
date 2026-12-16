@@ -62,10 +62,12 @@ install -d -m 0755 /usr/share/backgrounds/redro
 install -d -m 0755 /usr/share/redro/showcase
 cat > /etc/redro-release <<'EOF'
 Redro OS Core
+Version: 2026.1
 Based on Fedora Linux 45
 Desktop: KDE Plasma
 Build channel: Experimental
 EOF
+printf '2026.1\\n' > /etc/redro-version
 install -d -m 0755 /etc/dnf
 cat > /etc/dnf/automatic.conf <<'EOF'
 [commands]
