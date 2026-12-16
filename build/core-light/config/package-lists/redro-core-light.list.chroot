@@ -31,3 +31,4 @@ wget
 ca-certificates
 neofetch
 live-installer
+xdg-utils
