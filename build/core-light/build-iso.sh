@@ -21,6 +21,7 @@ lb config \
   --archive-areas "main contrib non-free-firmware" \
   --binary-images iso-hybrid \
   --compression xz \
+  --security false \
   --debian-installer live \
   --debian-installer-gui false \
   --apt-recommends false \
