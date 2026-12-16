@@ -30,4 +30,5 @@ ca-certificates
 neofetch
 live-installer
 unattended-upgrades
+zram-tools
 xdg-utils
