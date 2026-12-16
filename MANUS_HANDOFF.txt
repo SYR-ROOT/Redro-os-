@@ -222,3 +222,19 @@ Expanded the QEMU live-session read-only diagnostics to capture:
 - The live user's actual Plasma wallpaper applet configuration.
 
 The commands use only characters supported by the QEMU keyboard helper. Updated the diagnostic regression command list. Commits: harness `fddaf8cf197fe80cb4f6336dc533d7f5ad037061`, tests `bee2864aa41aa95b65c1e7c8811cd912e623cbf3`. These commits trigger another QEMU workflow run against the current default ISO 49 once earlier queued runs complete. Use the captured evidence to decide whether the correct fix is a missing image, an invalid Plasma config, or an available wallpaper-apply utility; do not guess or alter KDE packages without evidence.
+
+
+## Torrent release pipeline repair — 2026-12-16
+
+The earlier release workflow generated torrents with UDP trackers only. A mobile client displaying zero downloaded bytes and unknown availability is consistent with tracker discovery failure; this was not enough evidence to prove the exact cause on the user's device.
+
+Updated the default-branch release workflow to:
+- Add HTTPS and HTTP tracker endpoints alongside the existing UDP trackers.
+- Embed a GitHub Release HTTP web seed pointing to the exact ISO asset published by that release.
+- Decode and validate the generated bencoded metainfo before publishing: payload name, exact ISO length, piece-hash count, HTTP(S) and UDP tracker presence, and exact web-seed URL.
+- Verify that both the published ISO web-seed URL and torrent asset URL are reachable after release upload.
+- Explain the web-seed fallback in the release notes.
+
+Commits: `af047e7735239a719216bf98c2d82007a69d12a6` (metadata generation and validation), `9624bdcee84724df376445f4b60efddbac2592d2` (published endpoint checks).
+
+The next successful Core build on `work/core-iso-build` should trigger the release workflow using this default-branch pipeline. Existing release `redro-core-iso-49` is unchanged; its torrent was generated before this fix. The new torrent behavior is not yet runtime-verified until a future release job completes and a client successfully downloads via the web seed or peers.
