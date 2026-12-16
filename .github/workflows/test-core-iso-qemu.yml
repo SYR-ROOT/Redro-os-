@@ -83,7 +83,7 @@ jobs:
           set -Eeuo pipefail
           df -h
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-system-gui ovmf tesseract-ocr xorriso
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-system-gui ovmf tesseract-ocr xorriso python3-pil
           qemu-system-x86_64 --version
           code="$(find /usr/share/OVMF -maxdepth 1 -type f -name 'OVMF_CODE_4M.fd' -print -quit)"
           vars="$(find /usr/share/OVMF -maxdepth 1 -type f -name 'OVMF_VARS_4M.fd' -print -quit)"
@@ -93,13 +93,13 @@ jobs:
           echo "OVMF_VARS=$vars" >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/redro-qemu-results"
 
-      - name: Download Run #43 ISO artifact
+      - name: Download verified source ISO artifact
         uses: actions/download-artifact@v4
         with:
           repository: ${{ github.repository }}
           run-id: ${{ env.SOURCE_RUN_ID }}
           name: ${{ env.SOURCE_ARTIFACT_NAME }}
-          path: ${{ runner.temp }}/run43
+          path: ${{ runner.temp }}/source-iso
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Check ISO size and SHA-256
@@ -109,9 +109,9 @@ jobs:
           preflight="$RUNNER_TEMP/redro-qemu-results/artifact-preflight.txt"
           {
             echo "Downloaded artifact file layout:"
-            find "$RUNNER_TEMP/run43" -type f -printf '%P (%s bytes)\n' | sort
+            find "$RUNNER_TEMP/source-iso" -type f -printf '%P (%s bytes)\n' | sort
           } | tee "$preflight"
-          mapfile -t isos < <(find "$RUNNER_TEMP/run43" -type f -name '*.iso' -print)
+          mapfile -t isos < <(find "$RUNNER_TEMP/source-iso" -type f -name '*.iso' -print)
           if [[ "${#isos[@]}" -ne 1 ]]; then
             echo "Expected exactly one ISO in the downloaded artifact; found ${#isos[@]}." | tee -a "$preflight" >&2
             exit 1
@@ -179,11 +179,51 @@ jobs:
             --expected-sha256 "$EXPECTED_ISO_SHA256" \
             --timeout-seconds 600
 
+      - name: Convert VGA captures to uploadable PNG files
+        if: always()
+        run: |
+          set -Eeuo pipefail
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from PIL import Image
+
+          root = Path("${{ runner.temp }}/redro-qemu-results")
+          for source in root.rglob("*.ppm"):
+              if source.stat().st_size == 0:
+                  print(f"Dropping empty capture: {source}")
+                  source.unlink()
+                  continue
+              try:
+                  with Image.open(source) as image:
+                      target = source.with_suffix(".png")
+                      image.save(target, format="PNG")
+                  source.unlink()
+                  print(f"Converted {source.name} to {target}")
+              except Exception as exc:
+                  print(f"Could not convert {source}: {exc}")
+                  source.unlink()
+
+          def rewrite_paths(value):
+              if isinstance(value, dict):
+                  return {key: rewrite_paths(item) for key, item in value.items()}
+              if isinstance(value, list):
+                  return [rewrite_paths(item) for item in value]
+              if isinstance(value, str) and value.endswith(".ppm"):
+                  png = Path(value).with_suffix(".png")
+                  return str(png) if png.is_file() else None
+              return value
+
+          for report in root.rglob("result.json"):
+              data = json.loads(report.read_text(encoding="utf-8"))
+              report.write_text(json.dumps(rewrite_paths(data), indent=2) + "\n", encoding="utf-8")
+          PY
+
       - name: Upload screenshots and QEMU logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: redro-core-qemu-run43-${{ github.run_id }}
+          name: redro-core-qemu-${{ github.run_id }}
           path: ${{ runner.temp }}/redro-qemu-results/
           if-no-files-found: warn
           retention-days: 30

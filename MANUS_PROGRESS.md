@@ -1,12 +1,12 @@
 # Redro OS progress handoff
 
-Last updated: 2026-12-16 05:09 +03:00
+Last updated: 2026-12-16 06:15 +03:00
 
 ## Mission and branch layout
 
 Redro OS Core is Fedora 45 with KDE Plasma. Its size milestone is an ISO strictly below 2,000,000,000 bytes with exact size, checksum, package inventory, and structural validation recorded. Core Light is a separate Debian XFCE edition and follows Core testing.
 
-The active Core engineering branch is `work/core-iso-build`. Do not build from `main`; this file is the durable handoff. The latest Core commit is `b8d751c25ebf61019842d8bddda205330216e190` (`test(core): add isolated QEMU live boot gate`).
+The active Core engineering branch is `work/core-iso-build`. Do not build from `main`; this file is the durable handoff. The latest Core commit is `7d357b741731` (`fix(test): consume boot checkpoints and detect BIOS GRUB`).
 
 ## Core size milestone: Run #43 passed
 
@@ -23,9 +23,9 @@ Run #43 completed on build commit `78a3ef5bccc5d16583761c483e69e6b1678cde22`. Th
 
 The automated ISO checks are not a VM boot test. The build report marks booting and installation as not performed. Do not mark Core release-ready until its VM and installer gates have evidence.
 
-## QEMU live-boot gate: Run #43 failed on BIOS and UEFI; media-check root cause confirmed
+## QEMU live-boot gate: Run #43 media-check cause fixed; Run #46 harness retest pending
 
-The manual workflow `.github/workflows/test-core-iso-qemu.yml` on `main` validates the source build and exact ISO identity, then boots with legacy BIOS and UEFI on an x86_64 GitHub-hosted runner. Each VM has a read-only ISO, no guest hard disk, and no network interface; UEFI uses disposable OVMF variables. The smoke test requires the configured wallpaper slogan, not GRUB text, to pass. The latest Run #43 attempt failed in both firmware modes; the finding and repair are recorded in the latest execution update below.
+The manual workflow `.github/workflows/test-core-iso-qemu.yml` on `main` validates the source build and exact ISO identity, then boots with legacy BIOS and UEFI on an x86_64 GitHub-hosted runner. Each VM has a read-only ISO, no guest hard disk, and no network interface; UEFI uses disposable OVMF variables. The smoke test requires the configured wallpaper slogan, not GRUB text, to pass. Run #43's missing initramfs media-check utility is fixed in Run #46's rebuilt image. Run #46's first QEMU attempt did not complete the guest test because of a separate test-harness infinite loop; details and correction are recorded below.
 
 Local checks passed for Python compile, QMP mock, OCR-marker tests, workflow YAML and embedded Bash syntax, Core shell regression tests, and `git diff --check`. The first attempt failed before boot because job-level `runner.temp` was invalid; run [49680983907](https://github.com/mhamedshasho/Redro-os-/actions/runs/49680983907) then reached the preflight but failed its top-level-only ISO search. The corrected recursive preflight was pushed to `main` as `119b4904dcfd2fc64b753f076c0b54ed14085194` and follow-up [run 49682100784](https://github.com/mhamedshasho/Redro-os-/actions/runs/49682100784) completed. It found `iso-output/boot.iso` at exactly 1,941,565,440 bytes with the expected SHA-256 `d385b5a7ec94773fc2b8bf165b97725870f62c36d7150b2d2dfac10d3b3d54a2`.
 
@@ -41,7 +41,7 @@ This gate tests live graphical startup only. It does not validate audio, network
 
 ## Next actions
 
-1. Inspect the exact Run #43 BIOS/UEFI boot configuration and media-check/console messages before trying another 20-minute VM run. BIOS needs a controlled way to select the first entry; UEFI selection succeeds but the display remains blank for 20 minutes. Capture initial frames/stage transitions and serial/journal diagnostics. Continue to require the wallpaper marker; do not relabel either result as a desktop boot.
+1. Re-run QEMU against the verified Run #46 artifact after the checkpoint-loop and BIOS OCR fixes. Review the BIOS and UEFI screenshots, GRUB configs, and result reports. Do not claim desktop boot unless the configured Redro wallpaper tagline is detected.
 2. After live desktop boot is genuinely confirmed, run separate usability checks for KDE applications, display/input, audio, and networking.
 3. Test Anaconda only with a newly created disposable qcow2 disk. Inspect the target and storage summary; never expose a real or host disk. Verify permanent-user password/sudo, SELinux, firewall, reboot, and updates.
 4. Record every VM result here as soon as it completes. Keep desktop boot, installation, security, hardware, and release gates open until direct evidence exists.
@@ -66,4 +66,10 @@ Correction pushed to `work/core-iso-build` as `c4ceec3c62473dcac4ec1f547ad67091d
 
 Hosted rebuild **Run #46** completed successfully on commit `c4ceec3c62473dcac4ec1f547ad67091deda6d5d`: [Actions run 49697287352](https://github.com/mhamedshasho/Redro-os-/actions/runs/49697287352). ISO artifact [redro-os-core-iso-46, ID 16954790139](https://github.com/mhamedshasho/Redro-os-/actions/runs/49697287352/artifacts/16954790139); diagnostics artifact [ID 16954575543](https://github.com/mhamedshasho/Redro-os-/actions/runs/49697287352/artifacts/16954575543). Exact ISO size is `1,941,637,120` bytes (1.941637120 decimal GB), `58,362,880` bytes below the strict 2,000,000,000-byte limit. SHA-256: `13fab11a6f2fac001b5b1cd5f30684c343cab3d6f1f8a78f4dbf6bb6de1acb70`. Structural validation passed for size, filesystem, kernel/initramfs, BIOS/UEFI El Torito entries, and UEFI loader. Target inventory: 1,078 RPMs and 3,658,188,294 RPM-reported installed bytes; `isomd5sum` is present. Crucially, Run #46's dracut trace shows `/usr/bin/checkisomd5` copied into the initramfs and `dracut_install ... OK`; Lorax also successfully ran `implantisomd5`. This confirms the missing executable is corrected in the rebuilt image. This is a successful hosted ISO build/structural validation, **not** evidence of desktop boot or installation.
 
-The QEMU workflow on `main` now accepts the build run/commit/artifact name/expected size/hash, records both GRUB configuration files, and stops each firmware test at 600 seconds while retaining early and staged screenshots and serial-log metadata. Workflow and this handoff were pushed to `main` as `dcb07db020909f15a9fa0e62a6dab0d029de682f`; local YAML parsing, all 8 embedded Bash syntax checks, and a fixture test of xorriso's two-file extraction command passed. QEMU run [49698891839](https://github.com/mhamedshasho/Redro-os-/actions/runs/49698891839) has been dispatched from `main` commit `538d0cfe922f7cbaebe5d6610f0ab84fa33a8ad8` against Run #46 and is queued. Inspect both GRUB configurations and checkpoint evidence when it finishes; do not claim desktop boot unless the Redro wallpaper tagline is visibly detected. BIOS and UEFI desktop gates, application usability, disposable-disk installation, installed-system security, hardware, and release gates all remain open.
+The QEMU workflow on `main` accepts the build run/commit/artifact name/expected size/hash, records both GRUB configurations, and sets a 600-second limit for each firmware attempt. Workflow and handoff were pushed as `dcb07db020909f15a9fa0e62a6dab0d029de682f`; local YAML, embedded Bash, and xorriso fixture checks passed. QEMU run [49698891839](https://github.com/mhamedshasho/Redro-os-/actions/runs/49698891839) downloaded and verified Run #46's exact ISO, extracted both GRUB configs, and started BIOS, but the overall 60-minute Actions job limit canceled BIOS at 3,540 seconds; UEFI was skipped. This is a test-harness failure, not a guest boot result.
+
+Run #46's saved BIOS frame showed the GRUB menu, not a desktop. Its OCR read `Start Redro 08 Core 45` (OS misread as `08`) and missed the `Test this media` row, so the detector did not send Home+Enter and the menu timed out to its default entry. The smoke-test source also had a missing `next_checkpoint` increment: once 15 seconds elapsed, a `while` loop repeatedly saved/logged the same checkpoint without taking another screenshot, exhausting the job limit. The artifact included a zero-byte PPM checkpoint; GitHub artifact upload did not handle the PPM files properly.
+
+Correction pushed to `work/core-iso-build` as `7d357b741731` (`fix(test): consume boot checkpoints and detect BIOS GRUB`): consume due checkpoints once, recognize OCR `08` as `OS`, accept the Start-plus-Troubleshooting BIOS menu if OCR misses the longer row, and narrow ISO-build workflow paths to exclude QEMU-only tests. Twelve Python tests, all four Core shell suites, Kickstart validation, YAML/embedded Bash checks, Python compilation, and `git diff --check` passed. A redundant image build started due to the workflow-file path change and was canceled; Run #46's verified ISO remains the test target.
+
+The main-branch QEMU workflow is updated locally to convert nonempty VGA PPM screenshots to PNG, remove empty frames, rewrite screenshot paths in `result.json`, and upload supported PNG/log/report evidence. Local YAML parsing, all embedded Bash syntax checks, and a fixture conversion test passed. These workflow changes and this status update are pending push. Next: publish them, dispatch a fresh BIOS/UEFI test on Run #46, then inspect the run and evidence. Core size/integrity passed, but BIOS/UEFI desktop boot, application usability, disposable-disk installation, installed-system security, hardware, and release gates remain open.
