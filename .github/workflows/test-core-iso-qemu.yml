@@ -78,12 +78,35 @@ jobs:
       - name: Check ISO size and SHA-256
         run: |
           set -Eeuo pipefail
-          mapfile -t isos < <(find "$RUNNER_TEMP/run43" -maxdepth 1 -type f -name '*.iso' -print)
-          [[ "${#isos[@]}" -eq 1 ]]
+          mkdir -p "$RUNNER_TEMP/redro-qemu-results"
+          preflight="$RUNNER_TEMP/redro-qemu-results/artifact-preflight.txt"
+          {
+            echo "Downloaded artifact file layout:"
+            find "$RUNNER_TEMP/run43" -type f -printf '%P (%s bytes)\n' | sort
+          } | tee "$preflight"
+          mapfile -t isos < <(find "$RUNNER_TEMP/run43" -type f -name '*.iso' -print)
+          if [[ "${#isos[@]}" -ne 1 ]]; then
+            echo "Expected exactly one ISO in the downloaded artifact; found ${#isos[@]}." | tee -a "$preflight" >&2
+            exit 1
+          fi
           iso="${isos[0]}"
           size="$(stat -c '%s' "$iso")"
-          [[ "$size" == "$EXPECTED_ISO_SIZE" ]]
-          printf '%s  %s\n' "$EXPECTED_ISO_SHA256" "$iso" | sha256sum --check --status
+          actual_sha256="$(sha256sum "$iso" | awk '{print $1}')"
+          {
+            echo "ISO path: $iso"
+            echo "Actual size: $size bytes"
+            echo "Actual SHA-256: $actual_sha256"
+            echo "Expected size: $EXPECTED_ISO_SIZE bytes"
+            echo "Expected SHA-256: $EXPECTED_ISO_SHA256"
+          } | tee -a "$preflight"
+          if [[ "$size" != "$EXPECTED_ISO_SIZE" ]]; then
+            echo "ISO size mismatch." | tee -a "$preflight" >&2
+            exit 1
+          fi
+          if [[ "$actual_sha256" != "$EXPECTED_ISO_SHA256" ]]; then
+            echo "ISO SHA-256 mismatch." | tee -a "$preflight" >&2
+            exit 1
+          fi
           echo "ISO_PATH=$iso" >> "$GITHUB_ENV"
           echo "ISO validated: ${size} bytes, SHA-256 ${EXPECTED_ISO_SHA256}."
           df -h

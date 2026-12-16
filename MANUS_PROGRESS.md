@@ -1,6 +1,6 @@
 # Redro OS progress handoff
 
-Last updated: 2026-12-16 03:12 +03:00
+Last updated: 2026-12-16 03:17 +03:00
 
 ## Mission and branch layout
 
@@ -23,17 +23,19 @@ Run #43 completed on build commit `78a3ef5bccc5d16583761c483e69e6b1678cde22`. Th
 
 The automated ISO checks are not a VM boot test. The build report marks booting and installation as not performed. Do not mark Core release-ready until its VM and installer gates have evidence.
 
-## QEMU live-boot gate: run queued
+## QEMU live-boot gate: preflight failed before boot
 
 Added `build/core/qemu-live-boot-smoke.py` on `work/core-iso-build` and the manual workflow `.github/workflows/test-core-iso-qemu.yml` on `main`. The workflow verifies Run #43's successful build commit and artifact ID, downloads the ISO, then boots it once with legacy BIOS and once with UEFI on an x86_64 GitHub-hosted runner. Each VM has a read-only ISO, no guest hard disk, and no network interface. UEFI uses a fresh disposable OVMF variables file. The test requires OCR to find “Redro OS” in the guest screenshot and uploads screenshots and logs on success or failure.
 
-Local checks passed: Python compile, QEMU monitor-protocol mock, OCR-marker checks, GitHub Actions YAML parsing, all existing Core shell regression tests, and `git diff --check`. The first dispatch attempt was rejected during workflow parsing with `Unrecognized named-value: 'runner'` because `runner.temp` was used in job-level environment variables. No VM started. The paths were moved to valid step/runtime scope, then [QEMU run 49680983907](https://github.com/mhamedshasho/Redro-os-/actions/runs/49680983907) was dispatched from `main` at 03:11 +03 and entered `queued` status. No artifact download or VM boot result is available yet.
+Local checks passed: Python compile, QEMU monitor-protocol mock, OCR-marker checks, GitHub Actions YAML parsing, all existing Core shell regression tests, and `git diff --check`. The first dispatch attempt was rejected during workflow parsing with `Unrecognized named-value: 'runner'` because `runner.temp` was used in job-level environment variables; no job started. After moving temporary paths to step/runtime scope, [QEMU run 49680983907](https://github.com/mhamedshasho/Redro-os-/actions/runs/49680983907) validated the source run and artifact and downloaded the ISO successfully. It then failed in `Check ISO size and SHA-256` with exit code 1. Both QEMU boot steps were skipped, so this is not a VM boot result. The original search used `-maxdepth 1`; the ISO may be nested under `iso-output/` because of the build artifact's relative directory structure. The preflight now lists files recursively and records actual and expected byte size/SHA-256 before any comparison. Commit/push this fix, then rerun. Full local Actions log: `/home/ubuntu/redro-evidence/qemu-run43/job.log`.
+
+Cross-run artifact downloads use `repository`, `run-id`, and `github-token` as documented by the official [actions/download-artifact](https://github.com/actions/download-artifact) project.
 
 This gate tests live graphical startup only. It does not validate audio, network, apps, installer, installed-user security, or physical hardware.
 
 ## Next actions
 
-1. Monitor QEMU run `49680983907`. Review artifact retrieval, source metadata, BIOS and UEFI results, OCR text, screenshots, and QEMU logs.
+1. Commit/push the recursive preflight fix, rerun YAML/diff checks, and dispatch the BIOS/UEFI test again. Preserve the first failure log above.
 2. If live desktop boot passes, run separate usability checks for KDE applications, display/input, audio, and networking.
 3. Test Anaconda only with a newly created disposable qcow2 disk. Inspect the target and storage summary; never expose a real or host disk. Verify permanent-user password/sudo, SELinux, firewall, reboot, and updates.
 4. Record every VM result here as soon as it completes. Keep boot, install, security, hardware, and release gates open until direct evidence exists.
