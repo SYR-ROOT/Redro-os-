@@ -128,7 +128,7 @@ def has_password_prompt(text: str) -> bool:
 
 def has_live_user_shell_prompt(text: str, username: str) -> bool:
     pattern = re.compile(
-        rf"(?<![a-z0-9_.-]){re.escape(username.casefold())}(?:@[\w.-]+)?[^\n]*?(?:\$|#|>)\s*$"
+        rf"(?<![a-z0-9_.-]){re.escape(username.casefold())}(?:@[\w.-]+)?[^\n]*?(?:\$|#|>)"
     )
     return any(pattern.search(line.casefold()) for line in text.splitlines())
 
