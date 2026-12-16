@@ -1,42 +1,47 @@
 # Redro OS progress handoff
 
-Last updated: 2026-12-16 02:56 +03:00
+Last updated: 2026-12-16 03:08 +03:00
 
 ## Mission and branch layout
 
 Redro OS Core is Fedora 45 with KDE Plasma. Its size milestone is an ISO strictly below 2,000,000,000 bytes with exact size, checksum, package inventory, and structural validation recorded. Core Light is a separate Debian XFCE edition and follows Core testing.
 
-The active Core engineering branch is `work/core-iso-build`. Do not build from `main`; this file is the durable handoff. The latest Core commit is `67f7a906eacffb9234ab0aaf278e9ff50a53a1bd` (`docs(core): record Run 43 verified ISO`).
+The active Core engineering branch is `work/core-iso-build`. Do not build from `main`; this file is the durable handoff. The latest Core commit is `b8d751c25ebf61019842d8bddda205330216e190` (`test(core): add isolated QEMU live boot gate`).
 
 ## Core size milestone: Run #43 passed
 
-Run #43 completed on commit `78a3ef5bccc5d16583761c483e69e6b1678cde22`. The Fedora package transaction, ISO composition, exact target RPM inventory, SquashFS report, and automated ISO validation all completed successfully.
+Run #43 completed on build commit `78a3ef5bccc5d16583761c483e69e6b1678cde22`. The Fedora package transaction, ISO composition, exact target RPM inventory, SquashFS report, and automated ISO validation all completed successfully.
 
 - Actions run: [49676586738](https://github.com/mhamedshasho/Redro-os-/actions/runs/49676586738)
 - Verified ISO artifact: [redro-os-core-iso-43](https://github.com/mhamedshasho/Redro-os-/actions/runs/49676586738/artifacts/16943034187)
 - Diagnostics artifact: [redro-os-core-diagnostics-43](https://github.com/mhamedshasho/Redro-os-/actions/runs/49676586738/artifacts/16942464934)
-- ISO size: `1,941,565,440` bytes (1.941565440 decimal GB), which is `58,434,560` bytes below the strict maximum.
+- ISO size: `1,941,565,440` bytes, which is `58,434,560` bytes below the strict maximum.
 - SHA-256: `d385b5a7ec94773fc2b8bf165b97725870f62c36d7150b2d2dfac10d3b3d54a2`.
-- The validator passed for the ISO filesystem, size, kernel/initramfs, BIOS/UEFI boot entries, and UEFI loader. The ISO contains `vmlinuz`, `initrd.img`, `EFI/BOOT/BOOTX64.EFI`, and `EFI/BOOT/grubx64.efi`.
+- Structural validation passed for the ISO filesystem, size, kernel/initramfs, BIOS/UEFI boot entries, and UEFI loader.
 - Target inventory: 1,077 RPMs and 3,658,125,247 RPM-reported installed bytes. Exact-name required-package checks passed. SquashFS is 1,653,279,080 bytes, XZ, with 1,048,576-byte blocks.
-- The Falkon trial removed Firefox while retaining browser access. Falkon occupies 14,848,235 installed bytes; the Run #42 Firefox package occupied 314,968,273 bytes. Run #43's ISO is 95,698,944 bytes smaller than Run #42.
+- Replacing Firefox with Falkon reduced the ISO by 95,698,944 bytes versus Run #42 while retaining a preinstalled browser. Firefox remains available from Fedora repositories and Discover.
 
-The build's structural checks are not a VM boot test. The build report explicitly marks BIOS/UEFI boot, installation, and VM validation as not performed. No ISO is release-ready yet.
+The automated ISO checks are not a VM boot test. The build report marks booting and installation as not performed. Do not mark Core release-ready until its VM and installer gates have evidence.
+
+## QEMU live-boot gate: harness ready, run pending
+
+Added `build/core/qemu-live-boot-smoke.py` on `work/core-iso-build` and the manual workflow `.github/workflows/test-core-iso-qemu.yml` on `main`. The workflow verifies Run #43's successful build commit and artifact ID, downloads the ISO, then boots it once with legacy BIOS and once with UEFI on an x86_64 GitHub-hosted runner. Each VM has a read-only ISO, no guest hard disk, and no network interface. UEFI uses a fresh disposable OVMF variables file. The test requires OCR to find “Redro OS” in the guest screenshot and uploads screenshots and logs on success or failure.
+
+Local checks passed: Python compile, QEMU monitor-protocol mock, OCR-marker checks, GitHub Actions YAML parsing, all existing Core shell regression tests, and `git diff --check`. The actual QEMU boot has not run yet. This gate tests live graphical startup only; it does not validate audio, network, apps, installer, installed-user security, or physical hardware.
 
 ## Next actions
 
-1. Boot the Run #43 ISO in disposable UEFI and legacy BIOS VMs where supported. Verify the live KDE session and its display, keyboard, audio, network, Falkon, Dolphin, Konsole, settings, and Discover workflows.
-2. Run Anaconda only against a newly created disposable virtual disk. Inspect the selected disk and storage summary before installation. Confirm live autologin, empty password, and passwordless sudo do not leak into the installed system. Test permanent-user password/sudo, SELinux, firewall, reboot, and updates.
-3. The current Manus sandbox is ARM64, has no `/dev/kvm`, and has no QEMU installed. Use an authorized x86_64 runner/VM for the boot and installer tests. Keep all storage disposable; never touch a real disk.
-4. Record VM/installer findings and update this file immediately when each test completes. The full local Run #43 evidence summary is `/home/ubuntu/redro-evidence/run43-results-summary.txt`; local paths may not persist, so rely on the GitHub run/artifacts above for durable build evidence.
-5. After Core's VM and installer gates, continue Core Light on `core-light/debian-xfce`. The last inspected state, `483479a25310dde888b23c4fb76c1c04eb170481`, held documentation only and had no Debian XFCE build pipeline. Keep Debian and Fedora build definitions separate.
+1. Dispatch the manual QEMU workflow from `main` for the fixed Run #43 artifact. Review both firmware results, OCR text, screenshots, and QEMU logs.
+2. If live desktop boot passes, run separate usability checks for KDE applications, display/input, audio, and networking.
+3. Test Anaconda only with a newly created disposable qcow2 disk. Inspect the target and storage summary; never expose a real or host disk. Verify permanent-user password/sudo, SELinux, firewall, reboot, and updates.
+4. Record every VM result here as soon as it completes. Keep boot, install, security, hardware, and release gates open until direct evidence exists.
+5. After Core testing, continue Core Light on `core-light/debian-xfce`. The last inspected state, `483479a25310dde888b23c4fb76c1c04eb170481`, held documentation only and had no Debian XFCE build pipeline. Keep Debian and Fedora build definitions separate.
+6. The current Manus sandbox is ARM64 without `/dev/kvm` or QEMU. The new test uses an authorized x86_64 hosted runner.
 
-## Earlier size trial and history
+## Earlier size trial
 
-Run #42 (`49673155160`) produced a structurally inspected but oversized ISO: 2,037,264,384 bytes, SHA-256 `dac63a644881ca62ec879b5771ec02035ae987260753c696e22f4fc153b8dc5b`. Omitting Firefox's language pack did not close the size gap. Replacing Firefox with Falkon in Run #43 reduced the image enough to pass while preserving a preinstalled browser.
-
-Run #42 diagnostics: [artifact 16941579907](https://github.com/mhamedshasho/Redro-os-/actions/runs/49673155160/artifacts/16941579907). Run #43 logs and reports are saved locally under `/home/ubuntu/redro-evidence/run43-artifacts/` and `/home/ubuntu/redro-evidence/run43-job.log` in this sandbox.
+Run #42 (`49673155160`) produced a structurally inspected but oversized ISO: 2,037,264,384 bytes, SHA-256 `dac63a644881ca62ec879b5771ec02035ae987260753c696e22f4fc153b8dc5b`. Omitting Firefox's language pack did not close the size gap. Replacing Firefox with Falkon in Run #43 reduced the image enough to pass while preserving a browser.
 
 ## Update rule
 
-Whenever a build, code change, test, or milestone finishes, update this file with the exact result and the next concrete action. State clearly whether evidence comes from a real build, static test, ISO inspection, or VM run. Do not mark boot, installation, security, hardware, or release gates as passed without direct evidence.
+Whenever a build, code change, test, or milestone finishes, update this file with the exact result and next action. State clearly whether evidence comes from a real build, static test, ISO inspection, or VM run. Do not mark boot, installation, security, hardware, or release gates as passed without direct evidence.

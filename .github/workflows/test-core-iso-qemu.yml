@@ -1,0 +1,120 @@
+name: Redro Core QEMU live boot smoke test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: redro-core-qemu-run43
+  cancel-in-progress: false
+
+jobs:
+  qemu-live-boot:
+    name: Boot verified Run #43 ISO (BIOS and UEFI)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      SOURCE_RUN_ID: "49676586738"
+      SOURCE_COMMIT: "78a3ef5bccc5d16583761c483e69e6b1678cde22"
+      SOURCE_BRANCH: "work/core-iso-build"
+      SOURCE_ARTIFACT_ID: "16943034187"
+      SOURCE_ARTIFACT_NAME: "redro-os-core-iso-43"
+      EXPECTED_ISO_SIZE: "1941565440"
+      EXPECTED_ISO_SHA256: "d385b5a7ec94773fc2b8bf165b97725870f62c36d7150b2d2dfac10d3b3d54a2"
+      RESULTS_DIR: "${{ runner.temp }}/redro-qemu-results"
+      ISO_DIR: "${{ runner.temp }}/run43"
+    steps:
+      - name: Checkout Core test script
+        uses: actions/checkout@v4
+        with:
+          ref: work/core-iso-build
+          path: core-source
+
+      - name: Verify source run and artifact identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -Eeuo pipefail
+          run_json="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${SOURCE_RUN_ID}")"
+          actual_sha="$(jq -r '.head_sha' <<<"$run_json")"
+          actual_branch="$(jq -r '.head_branch' <<<"$run_json")"
+          actual_conclusion="$(jq -r '.conclusion' <<<"$run_json")"
+          actual_status="$(jq -r '.status' <<<"$run_json")"
+          [[ "$actual_sha" == "$SOURCE_COMMIT" ]]
+          [[ "$actual_branch" == "$SOURCE_BRANCH" ]]
+          [[ "$actual_conclusion" == "success" && "$actual_status" == "completed" ]]
+
+          artifact_json="$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${SOURCE_ARTIFACT_ID}")"
+          [[ "$(jq -r '.name' <<<"$artifact_json")" == "$SOURCE_ARTIFACT_NAME" ]]
+          [[ "$(jq -r '.expired' <<<"$artifact_json")" == "false" ]]
+          [[ "$(jq -r '.workflow_run.id' <<<"$artifact_json")" == "$SOURCE_RUN_ID" ]]
+          echo "Verified run ${SOURCE_RUN_ID} at ${SOURCE_COMMIT} and artifact ${SOURCE_ARTIFACT_ID}."
+
+      - name: Install QEMU, OVMF, and OCR tools
+        run: |
+          set -Eeuo pipefail
+          df -h
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-system-gui ovmf tesseract-ocr
+          qemu-system-x86_64 --version
+          code="$(find /usr/share/OVMF -maxdepth 1 -type f -name 'OVMF_CODE_4M.fd' -print -quit)"
+          vars="$(find /usr/share/OVMF -maxdepth 1 -type f -name 'OVMF_VARS_4M.fd' -print -quit)"
+          test -n "$code" && test -f "$code"
+          test -n "$vars" && test -f "$vars"
+          echo "OVMF_CODE=$code" >> "$GITHUB_ENV"
+          echo "OVMF_VARS=$vars" >> "$GITHUB_ENV"
+          mkdir -p "$RESULTS_DIR"
+
+      - name: Download Run #43 ISO artifact
+        uses: actions/download-artifact@v4
+        with:
+          repository: ${{ github.repository }}
+          run-id: ${{ env.SOURCE_RUN_ID }}
+          name: ${{ env.SOURCE_ARTIFACT_NAME }}
+          path: ${{ env.ISO_DIR }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check ISO size and SHA-256
+        run: |
+          set -Eeuo pipefail
+          mapfile -t isos < <(find "$ISO_DIR" -maxdepth 1 -type f -name '*.iso' -print)
+          [[ "${#isos[@]}" -eq 1 ]]
+          iso="${isos[0]}"
+          size="$(stat -c '%s' "$iso")"
+          [[ "$size" == "$EXPECTED_ISO_SIZE" ]]
+          printf '%s  %s\n' "$EXPECTED_ISO_SHA256" "$iso" | sha256sum --check --status
+          echo "ISO_PATH=$iso" >> "$GITHUB_ENV"
+          echo "ISO validated: ${size} bytes, SHA-256 ${EXPECTED_ISO_SHA256}."
+          df -h
+
+      - name: Boot with legacy BIOS (no guest hard disk or network)
+        run: |
+          set -Eeuo pipefail
+          python3 core-source/build/core/qemu-live-boot-smoke.py \
+            --iso "$ISO_PATH" \
+            --firmware bios \
+            --output-dir "$RESULTS_DIR/bios" \
+            --timeout-seconds 1200
+
+      - name: Boot with UEFI (disposable OVMF variables; no guest hard disk or network)
+        run: |
+          set -Eeuo pipefail
+          python3 core-source/build/core/qemu-live-boot-smoke.py \
+            --iso "$ISO_PATH" \
+            --firmware uefi \
+            --ovmf-code "$OVMF_CODE" \
+            --ovmf-vars "$OVMF_VARS" \
+            --output-dir "$RESULTS_DIR/uefi" \
+            --timeout-seconds 1200
+
+      - name: Upload screenshots and QEMU logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: redro-core-qemu-run43-${{ github.run_id }}
+          path: ${{ runner.temp }}/redro-qemu-results/
+          if-no-files-found: warn
+          retention-days: 30
