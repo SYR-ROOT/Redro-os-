@@ -1,6 +1,6 @@
 # Redro OS progress handoff
 
-Last updated: 2026-12-16 03:08 +03:00
+Last updated: 2026-12-16 03:10 +03:00
 
 ## Mission and branch layout
 
@@ -27,12 +27,14 @@ The automated ISO checks are not a VM boot test. The build report marks booting 
 
 Added `build/core/qemu-live-boot-smoke.py` on `work/core-iso-build` and the manual workflow `.github/workflows/test-core-iso-qemu.yml` on `main`. The workflow verifies Run #43's successful build commit and artifact ID, downloads the ISO, then boots it once with legacy BIOS and once with UEFI on an x86_64 GitHub-hosted runner. Each VM has a read-only ISO, no guest hard disk, and no network interface. UEFI uses a fresh disposable OVMF variables file. The test requires OCR to find “Redro OS” in the guest screenshot and uploads screenshots and logs on success or failure.
 
-Local checks passed: Python compile, QEMU monitor-protocol mock, OCR-marker checks, GitHub Actions YAML parsing, all existing Core shell regression tests, and `git diff --check`. The actual QEMU boot has not run yet. This gate tests live graphical startup only; it does not validate audio, network, apps, installer, installed-user security, or physical hardware.
+Local checks passed: Python compile, QEMU monitor-protocol mock, OCR-marker checks, GitHub Actions YAML parsing, all existing Core shell regression tests, and `git diff --check`. The first GitHub dispatch was rejected before job startup because `runner.temp` was referenced in job-level environment variables. The workflow was corrected to use runner paths at step/runtime scope. No artifact download or VM boot started; the retry is pending.
+
+This gate tests live graphical startup only. It does not validate audio, network, apps, installer, installed-user security, or physical hardware.
 
 ## Next actions
 
-1. Dispatch the manual QEMU workflow from `main` for the fixed Run #43 artifact. Review both firmware results, OCR text, screenshots, and QEMU logs.
-2. If live desktop boot passes, run separate usability checks for KDE applications, display/input, audio, and networking.
+1. Commit and push the workflow-scope correction to `main`, then dispatch the QEMU workflow again for the fixed Run #43 artifact.
+2. Review both firmware results, OCR text, screenshots, and QEMU logs. If live desktop boot passes, run separate usability checks for KDE applications, display/input, audio, and networking.
 3. Test Anaconda only with a newly created disposable qcow2 disk. Inspect the target and storage summary; never expose a real or host disk. Verify permanent-user password/sudo, SELinux, firewall, reboot, and updates.
 4. Record every VM result here as soon as it completes. Keep boot, install, security, hardware, and release gates open until direct evidence exists.
 5. After Core testing, continue Core Light on `core-light/debian-xfce`. The last inspected state, `483479a25310dde888b23c4fb76c1c04eb170481`, held documentation only and had no Debian XFCE build pipeline. Keep Debian and Fedora build definitions separate.

@@ -24,8 +24,6 @@ jobs:
       SOURCE_ARTIFACT_NAME: "redro-os-core-iso-43"
       EXPECTED_ISO_SIZE: "1941565440"
       EXPECTED_ISO_SHA256: "d385b5a7ec94773fc2b8bf165b97725870f62c36d7150b2d2dfac10d3b3d54a2"
-      RESULTS_DIR: "${{ runner.temp }}/redro-qemu-results"
-      ISO_DIR: "${{ runner.temp }}/run43"
     steps:
       - name: Checkout Core test script
         uses: actions/checkout@v4
@@ -66,7 +64,7 @@ jobs:
           test -n "$vars" && test -f "$vars"
           echo "OVMF_CODE=$code" >> "$GITHUB_ENV"
           echo "OVMF_VARS=$vars" >> "$GITHUB_ENV"
-          mkdir -p "$RESULTS_DIR"
+          mkdir -p "$RUNNER_TEMP/redro-qemu-results"
 
       - name: Download Run #43 ISO artifact
         uses: actions/download-artifact@v4
@@ -74,13 +72,13 @@ jobs:
           repository: ${{ github.repository }}
           run-id: ${{ env.SOURCE_RUN_ID }}
           name: ${{ env.SOURCE_ARTIFACT_NAME }}
-          path: ${{ env.ISO_DIR }}
+          path: ${{ runner.temp }}/run43
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Check ISO size and SHA-256
         run: |
           set -Eeuo pipefail
-          mapfile -t isos < <(find "$ISO_DIR" -maxdepth 1 -type f -name '*.iso' -print)
+          mapfile -t isos < <(find "$RUNNER_TEMP/run43" -maxdepth 1 -type f -name '*.iso' -print)
           [[ "${#isos[@]}" -eq 1 ]]
           iso="${isos[0]}"
           size="$(stat -c '%s' "$iso")"
@@ -96,7 +94,7 @@ jobs:
           python3 core-source/build/core/qemu-live-boot-smoke.py \
             --iso "$ISO_PATH" \
             --firmware bios \
-            --output-dir "$RESULTS_DIR/bios" \
+            --output-dir "$RUNNER_TEMP/redro-qemu-results/bios" \
             --timeout-seconds 1200
 
       - name: Boot with UEFI (disposable OVMF variables; no guest hard disk or network)
@@ -107,7 +105,7 @@ jobs:
             --firmware uefi \
             --ovmf-code "$OVMF_CODE" \
             --ovmf-vars "$OVMF_VARS" \
-            --output-dir "$RESULTS_DIR/uefi" \
+            --output-dir "$RUNNER_TEMP/redro-qemu-results/uefi" \
             --timeout-seconds 1200
 
       - name: Upload screenshots and QEMU logs
