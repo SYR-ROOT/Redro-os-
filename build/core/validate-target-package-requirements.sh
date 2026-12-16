@@ -2,6 +2,8 @@
 set -Eeuo pipefail
 
 REQUIRED_PACKAGES=(
+  pciutils
+  xrandr
   plasma-desktop
   plasma-workspace
   sddm
