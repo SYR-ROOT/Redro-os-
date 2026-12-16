@@ -58,9 +58,9 @@ jobs:
           set -Eeuo pipefail
           sudo apt-get update
           sudo apt-get install -y mktorrent
-          TORRENT_PATH="\${ISO_PATH}.torrent"
+          TORRENT_PATH="${ISO_PATH}.torrent"
           ISO_NAME="$(basename "$ISO_PATH")"
-          WEB_SEED_URL="https://github.com/\${GITHUB_REPOSITORY}/releases/download/\${RELEASE_TAG}/\${ISO_NAME}"
+          WEB_SEED_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/${ISO_NAME}"
           mktorrent -l 22 \
             -a "https://tracker.gbitt.info/announce" \
             -a "http://tracker.openbittorrent.com:80/announce" \
@@ -153,6 +153,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -Eeuo pipefail
+          ISO_SHA256="$(sha256sum "$ISO_PATH" | cut -d " " -f1)"
+          TORRENT_SHA256="$(sha256sum "$TORRENT_PATH" | cut -d " " -f1)"
           cat > "$RUNNER_TEMP/release-notes.md" <<EOF
           ## Redro OS Core — Experimental ISO ${SOURCE_RUN_NUMBER}
 
@@ -160,8 +162,8 @@ jobs:
 
           - Source commit: ${SOURCE_COMMIT}
           - Build run: https://github.com/${GITHUB_REPOSITORY}/actions/runs/${{ github.event.workflow_run.id }}
-          - ISO SHA-256: `$(awk '{print $1}' "$RUNNER_TEMP/SHA256SUMS")`
-          - Torrent SHA-256: `$(awk '{print $1}' "$RUNNER_TEMP/TORRENT-SHA256SUMS")`
+          - ISO SHA-256: ${ISO_SHA256}
+          - Torrent SHA-256: ${TORRENT_SHA256}
 
           Download the ISO directly or use the accompanying .torrent file with a BitTorrent client. The torrent includes multiple UDP and HTTP(S) trackers plus an HTTP web-seed fallback to the same GitHub Release ISO. Keep the ISO and .torrent in the same download folder when opening the torrent so the client can verify existing data.
 
