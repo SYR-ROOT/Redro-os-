@@ -2,6 +2,32 @@ name: Redro Core QEMU live boot smoke test
 
 on:
   workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: GitHub Actions run ID for the Core ISO build
+        required: true
+        default: "49676586738"
+        type: string
+      source_commit:
+        description: Exact Core source commit used by that build
+        required: true
+        default: "78a3ef5bccc5d16583761c483e69e6b1678cde22"
+        type: string
+      source_artifact_name:
+        description: Verified ISO artifact name from that build
+        required: true
+        default: redro-os-core-iso-43
+        type: string
+      expected_iso_size:
+        description: Exact ISO size in bytes
+        required: true
+        default: "1941565440"
+        type: string
+      expected_iso_sha256:
+        description: Exact ISO SHA-256
+        required: true
+        default: d385b5a7ec94773fc2b8bf165b97725870f62c36d7150b2d2dfac10d3b3d54a2
+        type: string
 
 permissions:
   actions: read
@@ -17,13 +43,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
-      SOURCE_RUN_ID: "49676586738"
-      SOURCE_COMMIT: "78a3ef5bccc5d16583761c483e69e6b1678cde22"
+      SOURCE_RUN_ID: ${{ inputs.source_run_id || '49676586738' }}
+      SOURCE_COMMIT: ${{ inputs.source_commit || '78a3ef5bccc5d16583761c483e69e6b1678cde22' }}
       SOURCE_BRANCH: "work/core-iso-build"
-      SOURCE_ARTIFACT_ID: "16943034187"
-      SOURCE_ARTIFACT_NAME: "redro-os-core-iso-43"
-      EXPECTED_ISO_SIZE: "1941565440"
-      EXPECTED_ISO_SHA256: "d385b5a7ec94773fc2b8bf165b97725870f62c36d7150b2d2dfac10d3b3d54a2"
+      SOURCE_ARTIFACT_NAME: ${{ inputs.source_artifact_name || 'redro-os-core-iso-43' }}
+      EXPECTED_ISO_SIZE: ${{ inputs.expected_iso_size || '1941565440' }}
+      EXPECTED_ISO_SHA256: ${{ inputs.expected_iso_sha256 || 'd385b5a7ec94773fc2b8bf165b97725870f62c36d7150b2d2dfac10d3b3d54a2' }}
     steps:
       - name: Checkout Core test script
         uses: actions/checkout@v4
@@ -48,18 +73,17 @@ jobs:
           [[ "$actual_branch" == "$SOURCE_BRANCH" ]]
           [[ "$actual_conclusion" == "success" && "$actual_status" == "completed" ]]
 
-          artifact_json="$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${SOURCE_ARTIFACT_ID}")"
-          [[ "$(jq -r '.name' <<<"$artifact_json")" == "$SOURCE_ARTIFACT_NAME" ]]
-          [[ "$(jq -r '.expired' <<<"$artifact_json")" == "false" ]]
-          [[ "$(jq -r '.workflow_run.id' <<<"$artifact_json")" == "$SOURCE_RUN_ID" ]]
-          echo "Verified run ${SOURCE_RUN_ID} at ${SOURCE_COMMIT} and artifact ${SOURCE_ARTIFACT_ID}."
+          artifact_json="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${SOURCE_RUN_ID}/artifacts")"
+          artifact_id="$(jq -r --arg name "$SOURCE_ARTIFACT_NAME" '.artifacts[] | select(.name == $name and .expired == false) | .id' <<<"$artifact_json" | head -n 1)"
+          [[ -n "$artifact_id" ]]
+          echo "Verified run ${SOURCE_RUN_ID} at ${SOURCE_COMMIT} and artifact ${SOURCE_ARTIFACT_NAME} (ID ${artifact_id})."
 
       - name: Install QEMU, OVMF, and OCR tools
         run: |
           set -Eeuo pipefail
           df -h
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-system-gui ovmf tesseract-ocr
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-system-gui ovmf tesseract-ocr xorriso
           qemu-system-x86_64 --version
           code="$(find /usr/share/OVMF -maxdepth 1 -type f -name 'OVMF_CODE_4M.fd' -print -quit)"
           vars="$(find /usr/share/OVMF -maxdepth 1 -type f -name 'OVMF_VARS_4M.fd' -print -quit)"
@@ -114,6 +138,19 @@ jobs:
           echo "ISO validated: ${size} bytes, SHA-256 ${EXPECTED_ISO_SHA256}."
           df -h
 
+      - name: Extract and record BIOS/UEFI GRUB configuration
+        run: |
+          set -Eeuo pipefail
+          config_dir="$RUNNER_TEMP/redro-qemu-results/grub-config"
+          mkdir -p "$config_dir"
+          xorriso -osirrox on -indev "$ISO_PATH" \
+            -extract /EFI/BOOT/grub.cfg "$config_dir/efi-grub.cfg" \
+            -extract /boot/grub2/grub.cfg "$config_dir/boot-grub.cfg"
+          for config in "$config_dir"/*.cfg; do
+            echo "=== $config ==="
+            cat "$config"
+          done
+
       - name: Boot with legacy BIOS (no guest hard disk or network)
         id: bios_boot
         continue-on-error: true
@@ -123,7 +160,9 @@ jobs:
             --iso "$ISO_PATH" \
             --firmware bios \
             --output-dir "$RUNNER_TEMP/redro-qemu-results/bios" \
-            --timeout-seconds 1200
+            --expected-size "$EXPECTED_ISO_SIZE" \
+            --expected-sha256 "$EXPECTED_ISO_SHA256" \
+            --timeout-seconds 600
 
       - name: Boot with UEFI (disposable OVMF variables; no guest hard disk or network)
         id: uefi_boot
@@ -136,7 +175,9 @@ jobs:
             --ovmf-code "$OVMF_CODE" \
             --ovmf-vars "$OVMF_VARS" \
             --output-dir "$RUNNER_TEMP/redro-qemu-results/uefi" \
-            --timeout-seconds 1200
+            --expected-size "$EXPECTED_ISO_SIZE" \
+            --expected-sha256 "$EXPECTED_ISO_SHA256" \
+            --timeout-seconds 600
 
       - name: Upload screenshots and QEMU logs
         if: always()

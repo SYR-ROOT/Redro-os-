@@ -1,6 +1,6 @@
 # Redro OS progress handoff
 
-Last updated: 2026-12-16 04:43 +03:00
+Last updated: 2026-12-16 04:58 +03:00
 
 ## Mission and branch layout
 
@@ -23,9 +23,9 @@ Run #43 completed on build commit `78a3ef5bccc5d16583761c483e69e6b1678cde22`. Th
 
 The automated ISO checks are not a VM boot test. The build report marks booting and installation as not performed. Do not mark Core release-ready until its VM and installer gates have evidence.
 
-## QEMU live-boot gate: ISO verified; detector corrected; rerun pending
+## QEMU live-boot gate: Run #43 failed on BIOS and UEFI; media-check root cause confirmed
 
-Added `build/core/qemu-live-boot-smoke.py` on `work/core-iso-build` and the manual workflow `.github/workflows/test-core-iso-qemu.yml` on `main`. The workflow verifies Run #43's successful build commit and artifact ID, downloads the ISO, then boots it once with legacy BIOS and once with UEFI on an x86_64 GitHub-hosted runner. Each VM has a read-only ISO, no guest hard disk, and no network interface. UEFI uses a fresh disposable OVMF variables file. The test requires OCR to find “Redro OS” in the guest screenshot and uploads screenshots and logs on success or failure.
+The manual workflow `.github/workflows/test-core-iso-qemu.yml` on `main` validates the source build and exact ISO identity, then boots with legacy BIOS and UEFI on an x86_64 GitHub-hosted runner. Each VM has a read-only ISO, no guest hard disk, and no network interface; UEFI uses disposable OVMF variables. The smoke test requires the configured wallpaper slogan, not GRUB text, to pass. The latest Run #43 attempt failed in both firmware modes; the finding and repair are recorded in the latest execution update below.
 
 Local checks passed for Python compile, QMP mock, OCR-marker tests, workflow YAML and embedded Bash syntax, Core shell regression tests, and `git diff --check`. The first attempt failed before boot because job-level `runner.temp` was invalid; run [49680983907](https://github.com/mhamedshasho/Redro-os-/actions/runs/49680983907) then reached the preflight but failed its top-level-only ISO search. The corrected recursive preflight was pushed to `main` as `119b4904dcfd2fc64b753f076c0b54ed14085194` and follow-up [run 49682100784](https://github.com/mhamedshasho/Redro-os-/actions/runs/49682100784) completed. It found `iso-output/boot.iso` at exactly 1,941,565,440 bytes with the expected SHA-256 `d385b5a7ec94773fc2b8bf165b97725870f62c36d7150b2d2dfac10d3b3d54a2`.
 
@@ -55,3 +55,13 @@ Run #42 (`49673155160`) produced a structurally inspected but oversized ISO: 2,0
 ## Update rule
 
 Whenever a build, code change, test, or milestone finishes, update this file with the exact result and next action. State clearly whether evidence comes from a real build, static test, ISO inspection, or VM run. Do not mark boot, installation, security, hardware, or release gates as passed without direct evidence.
+
+## Run #43 QEMU diagnosis and Core media-check fix — 2026-12-16
+
+The failed QEMU run [49688096375](https://github.com/mhamedshasho/Redro-os-/actions/runs/49688096375) exercised both firmware modes against the unchanged Run #43 ISO (1,941,565,440 bytes; SHA-256 `d385b5a7ec94773fc2b8bf165b97725870f62c36d7150b2d2dfac10d3b3d54a2`). BIOS stopped in initrd with `checkisomd5@...REDRO_OS_CORE.service` failure and “Media check failed”; UEFI reached the GRUB menu, selected “Start Redro OS Core 45”, then remained visually black for 1,200 seconds. Neither mode displayed the Redro desktop.
+
+Run #43 `program.log` provides a specific cause for the BIOS media-test failure: dracut included `checkisomd5@.service` but logged that `checkisomd5` was not found at `/usr/local/bin`, `/usr/bin`, `/usr/sbin`, `/sbin`, or `/bin`. The Fedora build host had `isomd5sum` installed, but the Kickstart target package list did not. Separately, Lorax successfully ran `implantisomd5` on `boot.iso` and logged “Setting supported flag to 0”; current evidence therefore does not support blaming a malformed embedded ISO checksum. The unavailable initramfs executable is the confirmed media-test failure, while UEFI's black screen remains unresolved.
+
+Correction pushed to `work/core-iso-build` as `c4ceec3c62473dcac4ec1f547ad67091deda6d5d` (`fix(core): include live ISO media check utility`): add `isomd5sum` to the Fedora Core target, exact required-package inventory, and Kickstart regression test. The same commit adds time-stamped VGA/OCR checkpoints at 15, 60, 180, 300, and 540 seconds and makes QEMU ISO size/SHA verification configurable for future build artifacts. Local evidence: 9 QEMU Python tests, all 4 Core shell regression suites, Python compilation, `ksvalidator -v F45`, Bash syntax, and `git diff --check` passed. Hosted rebuild [49697287352](https://github.com/mhamedshasho/Redro-os-/actions/runs/49697287352) is currently in progress. The image has not yet been checked for size/hash after adding the package.
+
+The QEMU workflow on `main` now accepts the build run/commit/artifact name/expected size/hash, records both GRUB configuration files, and stops each firmware test at 600 seconds while retaining early and staged screenshots and serial-log metadata. Next: inspect the hosted rebuild's first failure or, if it passes, record its exact ISO byte count and SHA-256, then run the parameterized BIOS/UEFI QEMU gate. BIOS and UEFI desktop gates, application usability, disposable-disk installation, installed-system security, hardware, and release gates all remain open.
