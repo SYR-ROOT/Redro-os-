@@ -42,6 +42,8 @@ The Run #43 size and structural checks passed in hosted CI. The ISO has not yet 
 
 The manual workflow `.github/workflows/test-core-iso-qemu.yml` is maintained on `main`. It retrieves the Run #43 artifact, verifies its source commit, artifact identity, exact byte size, and SHA-256, then boots the image once with SeaBIOS and once with OVMF on a hosted x86_64 runner. Each guest has a read-only optical ISO, no network interface, and no hard disk. UEFI uses a fresh disposable OVMF variable store. QEMU screenshots and OCR evidence are uploaded even when a test fails.
 
+The smoke-test workflow also runs automatically when its diagnostic script or regression tests change on `work/core-iso-build`. Tesseract uses block-text OCR for TTY diagnostics so shell prompts are not lost by sparse-text segmentation.
+
 The smoke test must require the configured Redro wallpaper's `Redro OS` branding and `Simple`/`Powerful` tagline in the guest framebuffer; bootloader text alone is not a pass. It detects the distinct `Start Redro OS` and `Test this media` rows in either firmware's menu, saves that menu frame, then sends Home and Enter to choose the first live entry. It polls every three seconds during early boot so it does not miss the short menu. Regression tests cover both menu renderers, boot-message false positives, OCR's `0S`/`OS` confusion, and the key sequence. A passing smoke test proves a live graphical boot only. It does not test Anaconda, installed-user security, audio, networking, or physical hardware.
 
 ## Installer and storage safety
