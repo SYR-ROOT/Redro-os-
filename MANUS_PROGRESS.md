@@ -1,6 +1,6 @@
 # Redro OS progress handoff
 
-Last updated: 2026-12-16 04:58 +03:00
+Last updated: 2026-12-16 04:59 +03:00
 
 ## Mission and branch layout
 
@@ -64,4 +64,4 @@ Run #43 `program.log` provides a specific cause for the BIOS media-test failure:
 
 Correction pushed to `work/core-iso-build` as `c4ceec3c62473dcac4ec1f547ad67091deda6d5d` (`fix(core): include live ISO media check utility`): add `isomd5sum` to the Fedora Core target, exact required-package inventory, and Kickstart regression test. The same commit adds time-stamped VGA/OCR checkpoints at 15, 60, 180, 300, and 540 seconds and makes QEMU ISO size/SHA verification configurable for future build artifacts. Local evidence: 9 QEMU Python tests, all 4 Core shell regression suites, Python compilation, `ksvalidator -v F45`, Bash syntax, and `git diff --check` passed. Hosted rebuild [49697287352](https://github.com/mhamedshasho/Redro-os-/actions/runs/49697287352) is currently in progress. The image has not yet been checked for size/hash after adding the package.
 
-The QEMU workflow on `main` now accepts the build run/commit/artifact name/expected size/hash, records both GRUB configuration files, and stops each firmware test at 600 seconds while retaining early and staged screenshots and serial-log metadata. Next: inspect the hosted rebuild's first failure or, if it passes, record its exact ISO byte count and SHA-256, then run the parameterized BIOS/UEFI QEMU gate. BIOS and UEFI desktop gates, application usability, disposable-disk installation, installed-system security, hardware, and release gates all remain open.
+The QEMU workflow on `main` now accepts the build run/commit/artifact name/expected size/hash, records both GRUB configuration files, and stops each firmware test at 600 seconds while retaining early and staged screenshots and serial-log metadata. Workflow and this handoff were pushed to `main` as `dcb07db020909f15a9fa0e62a6dab0d029de682f`; local YAML parsing, all 8 embedded Bash syntax checks, and a fixture test of xorriso's two-file extraction command passed. Next: inspect the hosted rebuild's first failure or, if it passes, record its exact ISO byte count and SHA-256, then run the parameterized BIOS/UEFI QEMU gate. BIOS and UEFI desktop gates, application usability, disposable-disk installation, installed-system security, hardware, and release gates all remain open.
