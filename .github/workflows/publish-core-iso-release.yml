@@ -79,7 +79,7 @@ jobs:
 
           **Status: Experimental prerelease. Not a stable release.**
 
-          - Source commit: `${SOURCE_COMMIT}`
+          - Source commit: ${SOURCE_COMMIT}
           - Build run: https://github.com/${GITHUB_REPOSITORY}/actions/runs/${{ github.event.workflow_run.id }}
           - ISO SHA-256: `$(awk '{print $1}' "$RUNNER_TEMP/SHA256SUMS")`
           - Torrent SHA-256: `$(awk '{print $1}' "$RUNNER_TEMP/TORRENT-SHA256SUMS")`
