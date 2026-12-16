@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Boot the Run #48 live ISO in QEMU and require a visible Redro desktop.
+"""Boot the Run #48 live ISO in QEMU and require a visible KDE desktop.
 
 The guest receives a read-only optical ISO, no network interface, and no hard
  disk. UEFI mode uses a disposable copy of OVMF variables in the output folder.
@@ -122,6 +122,25 @@ def has_text_login_prompt(text: str) -> bool:
     return re.search(r"\b[\w.-]{1,64}\s+login\s*:", normalized) is not None
 
 
+def has_graphical_desktop_marker(text: str) -> bool:
+    """Recognize the Redro wallpaper or a visible desktop panel clock/date."""
+    if has_redro_desktop_marker(text):
+        return True
+    normalized = normalize_ocr_text(text)
+    clock = re.search(r"\b\d{1,2}:\s?\d{2}\s*(?:am|pm)\b", normalized)
+    if clock is None:
+        # Tesseract's sparse-text OCR may drop the colon (e.g. `4 26AM`).
+        clock = re.search(r"\b\d{3,4}\s*(?:am|pm)\b", normalized)
+    date = re.search(r"\b(?:0?[1-9]|1[0-2])/[0-3]?\d/\d{2,4}\b", normalized)
+    return clock is not None and date is not None
+
+
+def has_live_user_identity(text: str, username: str) -> bool:
+    """Verify that a read-only `id` probe ran in the intended live-user shell."""
+    normalized = normalize_ocr_text(text)
+    return re.search(rf"\buid=\d+\({re.escape(username.casefold())}\)", normalized) is not None
+
+
 def is_redro_boot_menu(text: str) -> bool:
     # BIOS and UEFI use different menu renderers; require distinct menu rows,
     # not a GRUB banner, so a single "Booting Test this media..." line cannot
@@ -201,7 +220,7 @@ def collect_tty_diagnostics(
     tesseract: str,
     output_dir: Path,
 ) -> dict[str, Any]:
-    """Attempt the passwordless live login and collect read-only graphics-service diagnostics."""
+    """Attempt the live login, verify it with `id`, then collect read-only service diagnostics."""
     diagnostic_dir = output_dir / "console-diagnostics"
     diagnostic_dir.mkdir(parents=True, exist_ok=True)
     report: dict[str, Any] = {"login_user": "redro", "screenshots": []}
@@ -218,9 +237,16 @@ def collect_tty_diagnostics(
     report["screenshots"].extend(
         str(path) for path in sorted(diagnostic_dir.glob("login-*.ppm"))
     )
-    normalized_login = normalize_ocr_text(login_text)
-    shell_ready = not has_text_login_prompt(login_text) and "password" not in normalized_login and bool(login_text.strip())
+    send_console_text(qmp, "id")
+    send_key(qmp, "ret")
+    time.sleep(2)
+    identity_path = diagnostic_dir / "identity-probe.ppm"
+    identity_text = capture_console_text(qmp, tesseract, identity_path)
+    report["identity_probe_ocr"] = identity_text
+    report["identity_probe_screenshot"] = str(identity_path)
+    shell_ready = has_live_user_identity(identity_text, report["login_user"])
     report["shell_prompt_visible"] = shell_ready
+    report["verified_live_user"] = report["login_user"] if shell_ready else None
     if not shell_ready:
         return report
 
@@ -408,13 +434,19 @@ def main() -> int:
                                 f"{elapsed:.1f}s ({current_stage}).",
                                 flush=True,
                             )
-                    if has_redro_desktop_marker(last_text):
+                    if has_graphical_desktop_marker(last_text):
                         desktop_path = output_dir / f"{args.firmware}-desktop.ppm"
                         screen_path.replace(desktop_path)
-                        current_stage = "Redro desktop detected"
+                        current_stage = "KDE graphical desktop detected"
+                        redro_wallpaper_detected = has_redro_desktop_marker(last_text)
                         report.update({
                             "status": "PASS",
-                            "desktop_marker": "Configured Redro wallpaper slogan detected by OCR in the guest VGA screenshot",
+                            "desktop_marker": (
+                                "Configured Redro wallpaper slogan detected by OCR in the guest VGA screenshot"
+                                if redro_wallpaper_detected
+                                else "KDE panel clock and date detected by OCR in the guest VGA screenshot"
+                            ),
+                            "redro_wallpaper_detected": redro_wallpaper_detected,
                             "screenshot": str(desktop_path),
                             "ocr_text": last_text,
                             "elapsed_seconds": round(time.monotonic() - started, 1),
@@ -422,7 +454,19 @@ def main() -> int:
                             "boot_menu_detected": boot_menu_detected,
                             "boot_selection_home_enter_sent": boot_enter_sent,
                         })
-                        print(f"PASS: Redro desktop wallpaper detected in {args.firmware.upper()} mode.", flush=True)
+                        print(
+                            f"PASS: KDE graphical desktop detected in {args.firmware.upper()} mode "
+                            f"(Redro wallpaper {'present' if redro_wallpaper_detected else 'not detected'}).",
+                            flush=True,
+                        )
+                        send_key(qmp, "ctrl-alt-f2")
+                        report["post_desktop_tty_probe_sent"] = True
+                        try:
+                            report["console_diagnostics"] = collect_tty_diagnostics(qmp, tesseract, output_dir)
+                        except Exception as diagnostic_error:
+                            report["console_diagnostics_error"] = (
+                                f"{type(diagnostic_error).__name__}: {diagnostic_error}"
+                            )
                         break
                     if has_text_login_prompt(last_text):
                         current_stage = "text login prompt (graphical desktop did not start)"

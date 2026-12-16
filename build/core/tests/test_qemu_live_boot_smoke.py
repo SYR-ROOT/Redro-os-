@@ -43,6 +43,17 @@ class DesktopMarkerTests(unittest.TestCase):
             QEMU_TEST.has_redro_desktop_marker("Redro OS simple fast")
         )
 
+    def test_kde_panel_clock_and_date_pass_without_redro_wallpaper(self) -> None:
+        # OCR captured the panel time as `426AM` (colon omitted) in Run #49.
+        self.assertTrue(QEMU_TEST.has_graphical_desktop_marker("A 426AM Q\n12/16/26"))
+        self.assertFalse(QEMU_TEST.has_redro_desktop_marker("A 426AM Q\n12/16/26"))
+
+    def test_kde_panel_clock_and_date_with_colon_are_detected(self) -> None:
+        self.assertTrue(QEMU_TEST.has_graphical_desktop_marker("4:26 AM\n12/16/2026"))
+
+    def test_clock_without_date_does_not_pass_as_desktop(self) -> None:
+        self.assertFalse(QEMU_TEST.has_graphical_desktop_marker("4:26 AM"))
+
     def test_fedora_tty_login_is_detected_as_non_graphical_failure(self) -> None:
         self.assertTrue(QEMU_TEST.has_text_login_prompt("Redro OS Core\n fedora login:"))
 
@@ -51,6 +62,22 @@ class DesktopMarkerTests(unittest.TestCase):
 
     def test_unrelated_screen_is_not_a_tty_login_prompt(self) -> None:
         self.assertFalse(QEMU_TEST.has_text_login_prompt("Welcome to Redro OS Core"))
+
+    def test_live_identity_requires_id_uid_output(self) -> None:
+        self.assertTrue(
+            QEMU_TEST.has_live_user_identity(
+                "uid=1000(redro) gid=1000(redro) groups=1000(redro),10(wheel)",
+                "redro",
+            )
+        )
+        self.assertFalse(
+            QEMU_TEST.has_live_user_identity(
+                "fedora login: redro\nWelcome to Redro OS Core.", "redro"
+            )
+        )
+        self.assertFalse(
+            QEMU_TEST.has_live_user_identity("uid=1000(fedora) gid=1000(fedora)", "redro")
+        )
 
     def test_uefi_menu_is_detected_for_enter_key(self) -> None:
         grub = """GRUB version 2.12
