@@ -215,6 +215,25 @@ def capture_console_text(qmp: QMPClient, tesseract: str, path: Path) -> str:
     return ocr.stdout
 
 
+def run_console_diagnostic(
+    qmp: QMPClient,
+    tesseract: str,
+    diagnostic_dir: Path,
+    index: int,
+    command: str,
+    screenshot_name: str | None = None,
+) -> dict[str, str]:
+    """Run one short read-only command on a clean TTY screen and capture it."""
+    send_key(qmp, "ctrl+l")
+    send_console_text(qmp, command)
+    send_key(qmp, "ret")
+    time.sleep(3)
+    basename = screenshot_name or f"command-{index:02d}"
+    screenshot = diagnostic_dir / f"{basename}.ppm"
+    text = capture_console_text(qmp, tesseract, screenshot)
+    return {"command": command, "ocr_text": text, "screenshot": str(screenshot)}
+
+
 def collect_tty_diagnostics(
     qmp: QMPClient,
     tesseract: str,
@@ -237,11 +256,11 @@ def collect_tty_diagnostics(
     report["screenshots"].extend(
         str(path) for path in sorted(diagnostic_dir.glob("login-*.ppm"))
     )
-    send_console_text(qmp, "id")
-    send_key(qmp, "ret")
-    time.sleep(2)
+    identity_result = run_console_diagnostic(
+        qmp, tesseract, diagnostic_dir, 0, "id", "identity-probe"
+    )
     identity_path = diagnostic_dir / "identity-probe.ppm"
-    identity_text = capture_console_text(qmp, tesseract, identity_path)
+    identity_text = identity_result["ocr_text"]
     report["identity_probe_ocr"] = identity_text
     report["identity_probe_screenshot"] = str(identity_path)
     shell_ready = has_live_user_identity(identity_text, report["login_user"])
@@ -251,20 +270,23 @@ def collect_tty_diagnostics(
         return report
 
     commands = [
-        "systemctl get-default; sudo -n systemctl is-enabled sddm.service; sudo -n systemctl is-active sddm.service",
-        "sudo -n systemctl status sddm.service --no-pager -l",
-        "sudo -n journalctl -b -u sddm.service --no-pager -n 12",
-        "ls /usr/share/wayland-sessions /usr/share/xsessions",
+        "systemctl get-default",
+        "sudo -n systemctl is-active sddm",
+        "sudo -n systemctl is-enabled sddm",
+        "sudo -n systemctl status sddm --no-pager",
+        "sudo -n journalctl -b -u sddm --no-pager -n 12",
+        "ls /usr/share/wayland-sessions",
+        "ls /usr/share/xsessions",
+        "cat /etc/sddm.conf.d/redro-autologin.conf",
+        "sudo -n journalctl -b -p err --no-pager -n 12",
     ]
     results: list[dict[str, str]] = []
     for index, command in enumerate(commands, start=1):
-        send_console_text(qmp, command)
-        send_key(qmp, "ret")
-        time.sleep(2)
-        screenshot = diagnostic_dir / f"command-{index:02d}.ppm"
-        text = capture_console_text(qmp, tesseract, screenshot)
-        results.append({"command": command, "ocr_text": text, "screenshot": str(screenshot)})
+        results.append(
+            run_console_diagnostic(qmp, tesseract, diagnostic_dir, index, command)
+        )
     report["commands"] = results
+    report["screenshots"].append(identity_result["screenshot"])
     report["screenshots"].extend(item["screenshot"] for item in results)
     return report
 
