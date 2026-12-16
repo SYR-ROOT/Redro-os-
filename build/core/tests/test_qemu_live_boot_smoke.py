@@ -56,6 +56,18 @@ class DesktopMarkerTests(unittest.TestCase):
         Troubleshooting -->"""
         self.assertTrue(QEMU_TEST.is_redro_boot_menu(menu))
 
+    def test_bios_menu_is_detected_when_test_row_is_missed_by_ocr(self) -> None:
+        menu = """ > Start Redro 0S Core 45
+        Troubleshooting -->"""
+        self.assertTrue(QEMU_TEST.is_redro_boot_menu(menu))
+
+    def test_actual_bios_ocr_with_os_misread_as_zero_eight_is_detected(self) -> None:
+        menu = """GRUB version 2.12
+        Start Redro 08 Core 45
+        *Test this media & start Redro OS Core 45
+        Troubleshooting -->"""
+        self.assertTrue(QEMU_TEST.is_redro_boot_menu(menu))
+
     def test_bios_booting_line_is_not_a_menu(self) -> None:
         self.assertFalse(
             QEMU_TEST.is_redro_boot_menu(
@@ -85,6 +97,20 @@ class CheckpointScheduleTests(unittest.TestCase):
         self.assertEqual(checkpoints, tuple(sorted(set(checkpoints))))
         self.assertTrue(checkpoints)
         self.assertLess(checkpoints[-1], 600)
+
+    def test_due_checkpoints_are_consumed_exactly_once(self) -> None:
+        due, index = QEMU_TEST.consume_due_checkpoints(17.0, 0)
+        self.assertEqual(due, [15])
+        self.assertEqual(index, 1)
+
+        # Repeating the same elapsed-time poll must not keep saving checkpoint 15.
+        due, index = QEMU_TEST.consume_due_checkpoints(17.0, index)
+        self.assertEqual(due, [])
+        self.assertEqual(index, 1)
+
+        due, index = QEMU_TEST.consume_due_checkpoints(181.0, index)
+        self.assertEqual(due, [60, 180])
+        self.assertEqual(index, 3)
 
 
 if __name__ == "__main__":

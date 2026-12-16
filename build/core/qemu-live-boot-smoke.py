@@ -102,7 +102,8 @@ def sha256_file(path: Path) -> str:
 
 def normalize_ocr_text(text: str) -> str:
     normalized = re.sub(r"\s+", " ", text.casefold())
-    return re.sub(r"\b0s\b", "os", normalized)
+    # Tesseract commonly reads the high-contrast GRUB font's "OS" as "0S" or "08".
+    return re.sub(r"\b0[8s]\b", "os", normalized)
 
 
 def has_redro_desktop_marker(text: str) -> bool:
@@ -126,7 +127,19 @@ def is_redro_boot_menu(text: str) -> bool:
     ]
     has_start_option = any(re.match(r"^start redro os core\b", line) for line in lines)
     has_test_option = any(re.match(r"^test this media\b", line) for line in lines)
-    return has_start_option and has_test_option
+    has_troubleshooting = any(re.match(r"^troubleshoot", line) for line in lines)
+    # Low-resolution BIOS OCR sometimes misses the longer test-media row.
+    # Start + the separate troubleshooting row still identifies the GRUB menu.
+    return has_start_option and (has_test_option or has_troubleshooting)
+
+
+def consume_due_checkpoints(elapsed: float, next_index: int) -> tuple[list[int], int]:
+    """Return each newly due checkpoint once and the advanced schedule index."""
+    due: list[int] = []
+    while next_index < len(BOOT_CHECKPOINT_SECONDS) and elapsed >= BOOT_CHECKPOINT_SECONDS[next_index]:
+        due.append(BOOT_CHECKPOINT_SECONDS[next_index])
+        next_index += 1
+    return due, next_index
 
 
 def select_default_live_entry(qmp: QMPClient) -> None:
@@ -278,8 +291,8 @@ def main() -> int:
                         current_stage = "booting first Redro live entry"
                         print("Detected Redro boot menu; sent Home then Enter to start the first live entry.", flush=True)
                     elapsed = time.monotonic() - started
-                    while next_checkpoint < len(BOOT_CHECKPOINT_SECONDS) and elapsed >= BOOT_CHECKPOINT_SECONDS[next_checkpoint]:
-                        checkpoint_second = BOOT_CHECKPOINT_SECONDS[next_checkpoint]
+                    due_checkpoints, next_checkpoint = consume_due_checkpoints(elapsed, next_checkpoint)
+                    for checkpoint_second in due_checkpoints:
                         checkpoint_source = screen_path
                         if not checkpoint_source.is_file():
                             checkpoint_source = output_dir / f"{args.firmware}-boot-menu.ppm"

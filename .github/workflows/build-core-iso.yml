@@ -12,7 +12,10 @@ on:
       - "build/core/validate-target-package-requirements.sh"
       - "build/core/redro-core.ks"
       - "build/core/validate-iso.sh"
-      - "build/core/tests/**"
+      - "build/core/tests/test-capture-target-rpm-inventory.sh"
+      - "build/core/tests/test-package-profile.sh"
+      - "build/core/tests/test-target-package-requirements.sh"
+      - "build/core/tests/test-validate-iso.sh"
       - "assets/images/**"
   workflow_dispatch:
 
