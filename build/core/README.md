@@ -38,6 +38,12 @@ Replacing Firefox with Falkon produced the first size-compliant Core ISO. The ta
 
 The Run #43 size and structural checks passed in hosted CI. The ISO has not yet been booted in a VM. Disposable UEFI/BIOS boot, desktop checks, Anaconda installation, installed-user security, reboot, and update testing remain open.
 
+## QEMU live-boot smoke test
+
+The manual workflow `.github/workflows/test-core-iso-qemu.yml` is maintained on `main`. It retrieves the Run #43 artifact, verifies its source commit, artifact identity, exact byte size, and SHA-256, then boots the image once with SeaBIOS and once with OVMF on a hosted x86_64 runner. Each guest has a read-only optical ISO, no network interface, and no hard disk. UEFI uses a fresh disposable OVMF variable store. QEMU screenshots and OCR evidence are uploaded even when a test fails.
+
+The smoke test requires the visible Redro OS desktop wallpaper in the guest framebuffer. It proves a live graphical boot only. It does not test Anaconda, installed-user security, audio, networking, or physical hardware.
+
 ## Installer and storage safety
 The Kickstart contains `zerombr`, `clearpart --all --initlabel`, and explicit partition directives for the livemedia-creator build target. These directives are not proof that the generated user-facing Anaconda flow is safe. Test the actual installer only against a newly created disposable VM disk. Inspect the target-disk selection and storage summary. Never test on a real disk or any disk containing important data.
 

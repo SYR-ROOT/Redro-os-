@@ -1,0 +1,268 @@
+#!/usr/bin/env python3
+"""Boot the Run #43 live ISO in QEMU and require a visible Redro desktop.
+
+The guest receives a read-only optical ISO, no network interface, and no hard
+ disk. UEFI mode uses a disposable copy of OVMF variables in the output folder.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+EXPECTED_ISO_SIZE = 1_941_565_440
+EXPECTED_ISO_SHA256 = "d385b5a7ec94773fc2b8bf165b97725870f62c36d7150b2d2dfac10d3b3d54a2"
+
+
+class QMPClient:
+    def __init__(self, socket_path: Path, process: subprocess.Popen[bytes], timeout: int = 45):
+        self.sock: socket.socket | None = None
+        self.reader: Any = None
+        self.request_id = 0
+        deadline = time.monotonic() + timeout
+        last_error: Exception | None = None
+        while time.monotonic() < deadline:
+            if process.poll() is not None:
+                raise RuntimeError(f"QEMU exited before its monitor became ready (exit={process.returncode})")
+            try:
+                candidate = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+                candidate.settimeout(10)
+                candidate.connect(str(socket_path))
+                self.sock = candidate
+                self.reader = candidate.makefile("rb")
+                greeting = self._read_message()
+                if "QMP" not in greeting:
+                    raise RuntimeError(f"Unexpected QMP greeting: {greeting!r}")
+                self.execute("qmp_capabilities")
+                return
+            except (OSError, RuntimeError, json.JSONDecodeError) as exc:
+                last_error = exc
+                if self.sock is not None:
+                    self.close()
+                time.sleep(1)
+        raise RuntimeError(f"QEMU monitor did not become ready: {last_error}")
+
+    def _read_message(self) -> dict[str, Any]:
+        assert self.reader is not None
+        line = self.reader.readline()
+        if not line:
+            raise RuntimeError("QEMU monitor closed the connection")
+        return json.loads(line.decode("utf-8"))
+
+    def execute(self, command: str, arguments: dict[str, Any] | None = None) -> Any:
+        assert self.sock is not None
+        self.request_id += 1
+        request_id = self.request_id
+        request: dict[str, Any] = {"execute": command, "id": request_id}
+        if arguments is not None:
+            request["arguments"] = arguments
+        self.sock.sendall(json.dumps(request).encode("utf-8") + b"\r\n")
+        while True:
+            response = self._read_message()
+            if "event" in response:
+                continue
+            if response.get("id") != request_id:
+                continue
+            if "error" in response:
+                raise RuntimeError(f"QMP {command} failed: {response['error']}")
+            return response.get("return")
+
+    def close(self) -> None:
+        if self.reader is not None:
+            try:
+                self.reader.close()
+            except OSError:
+                pass
+            self.reader = None
+        if self.sock is not None:
+            try:
+                self.sock.close()
+            except OSError:
+                pass
+            self.sock = None
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(8 * 1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def has_redro_desktop_marker(text: str) -> bool:
+    normalized = text.casefold()
+    return "redro" in normalized and re.search(r"(?<![a-z0-9])os(?![a-z0-9])", normalized) is not None
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--iso", type=Path, required=True)
+    parser.add_argument("--firmware", choices=("bios", "uefi"), required=True)
+    parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--timeout-seconds", type=int, default=1200)
+    parser.add_argument("--ovmf-code", type=Path)
+    parser.add_argument("--ovmf-vars", type=Path)
+    return parser.parse_args()
+
+
+def main() -> int:
+    args = parse_args()
+    output_dir = args.output_dir.resolve()
+    output_dir.mkdir(parents=True, exist_ok=True)
+    iso = args.iso.resolve(strict=True)
+    report_path = output_dir / "result.json"
+    screen_path = output_dir / f"{args.firmware}-latest.ppm"
+    ocr_path = output_dir / f"{args.firmware}-ocr.txt"
+    qemu_log = output_dir / f"{args.firmware}-qemu.log"
+    serial_log = output_dir / f"{args.firmware}-serial.log"
+    qmp_socket = output_dir / "qmp.sock"
+    qmp_socket.unlink(missing_ok=True)
+
+    report: dict[str, Any] = {
+        "firmware": args.firmware,
+        "iso": str(iso),
+        "iso_size_bytes": iso.stat().st_size,
+        "iso_sha256": None,
+        "guest_hard_disks": 0,
+        "guest_network_interfaces": 0,
+        "boot_timeout_seconds": args.timeout_seconds,
+        "status": "RUNNING",
+    }
+    process: subprocess.Popen[bytes] | None = None
+    qmp: QMPClient | None = None
+    started = time.monotonic()
+    error: str | None = None
+
+    try:
+        actual_hash = sha256_file(iso)
+        report["iso_sha256"] = actual_hash
+        if report["iso_size_bytes"] != EXPECTED_ISO_SIZE:
+            raise RuntimeError(f"ISO byte size mismatch: expected {EXPECTED_ISO_SIZE}, got {report['iso_size_bytes']}")
+        if actual_hash != EXPECTED_ISO_SHA256:
+            raise RuntimeError(f"ISO SHA-256 mismatch: expected {EXPECTED_ISO_SHA256}, got {actual_hash}")
+        if "," in str(iso):
+            raise RuntimeError("QEMU drive paths containing commas are unsupported by this test")
+
+        qemu = shutil.which("qemu-system-x86_64")
+        tesseract = shutil.which("tesseract")
+        if not qemu or not tesseract:
+            raise RuntimeError("Required executables not found: qemu-system-x86_64 and tesseract")
+
+        machine = "q35" if args.firmware == "uefi" else "pc"
+        command = [
+            qemu,
+            "-machine", f"{machine},accel=tcg",
+            "-cpu", "max",
+            "-smp", "2",
+            "-m", "6144",
+            "-vga", "std",
+            "-display", "vnc=127.0.0.1:0",
+            "-drive", f"file={iso},media=cdrom,format=raw,readonly=on",
+            "-boot", "order=d,menu=off",
+            "-nic", "none",
+            "-serial", f"file:{serial_log}",
+            "-qmp", f"unix:{qmp_socket},server=on,wait=off",
+            "-monitor", "none",
+            "-no-reboot",
+            "-no-shutdown",
+        ]
+
+        if args.firmware == "uefi":
+            if not args.ovmf_code or not args.ovmf_vars:
+                raise RuntimeError("UEFI mode requires --ovmf-code and --ovmf-vars")
+            code = args.ovmf_code.resolve(strict=True)
+            vars_source = args.ovmf_vars.resolve(strict=True)
+            vars_copy = output_dir / "OVMF_VARS-disposable.fd"
+            shutil.copyfile(vars_source, vars_copy)
+            command.extend([
+                "-drive", f"if=pflash,format=raw,readonly=on,file={code}",
+                "-drive", f"if=pflash,format=raw,file={vars_copy}",
+            ])
+            report["ovmf_code"] = str(code)
+            report["disposable_ovmf_vars"] = str(vars_copy)
+
+        report["qemu_command"] = command
+        print(f"Starting {args.firmware.upper()} QEMU smoke test; guest has no hard disk or network.", flush=True)
+        with qemu_log.open("wb") as log_stream:
+            process = subprocess.Popen(
+                command,
+                stdin=subprocess.DEVNULL,
+                stdout=log_stream,
+                stderr=subprocess.STDOUT,
+                start_new_session=True,
+            )
+            qmp = QMPClient(qmp_socket, process)
+            deadline = time.monotonic() + args.timeout_seconds
+            last_text = ""
+            while time.monotonic() < deadline:
+                if process.poll() is not None:
+                    raise RuntimeError(f"QEMU exited before desktop detection (exit={process.returncode})")
+                screen_path.unlink(missing_ok=True)
+                hmp_command = f"screendump {screen_path}"
+                qmp.execute("human-monitor-command", {"command-line": hmp_command})
+                if screen_path.is_file() and screen_path.stat().st_size > 0:
+                    ocr = subprocess.run(
+                        [tesseract, str(screen_path), "stdout", "--psm", "11"],
+                        check=True,
+                        capture_output=True,
+                        text=True,
+                        timeout=60,
+                    )
+                    last_text = ocr.stdout
+                    ocr_path.write_text(last_text, encoding="utf-8")
+                    if has_redro_desktop_marker(last_text):
+                        desktop_path = output_dir / f"{args.firmware}-desktop.ppm"
+                        screen_path.replace(desktop_path)
+                        report.update({
+                            "status": "PASS",
+                            "desktop_marker": "Redro OS detected by OCR in the guest VGA screenshot",
+                            "screenshot": str(desktop_path),
+                            "ocr_text": last_text,
+                            "elapsed_seconds": round(time.monotonic() - started, 1),
+                            "qemu_exit_code_at_capture": process.poll(),
+                        })
+                        print(f"PASS: Redro OS desktop detected in {args.firmware.upper()} mode.", flush=True)
+                        break
+                time.sleep(min(30, max(1, deadline - time.monotonic())))
+            else:
+                raise RuntimeError(
+                    f"Timed out after {args.timeout_seconds}s without OCR detection of the Redro OS desktop; "
+                    f"last OCR text: {last_text[:1200]!r}"
+                )
+    except Exception as exc:  # Report diagnostics before returning failure to Actions.
+        error = f"{type(exc).__name__}: {exc}"
+        report.update({
+            "status": "FAIL",
+            "error": error,
+            "elapsed_seconds": round(time.monotonic() - started, 1),
+        })
+        print(f"FAIL: {error}", file=sys.stderr, flush=True)
+    finally:
+        if qmp is not None:
+            qmp.close()
+        if process is not None and process.poll() is None:
+            process.terminate()
+            try:
+                process.wait(timeout=15)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait(timeout=10)
+        report["qemu_exit_code"] = process.returncode if process is not None else None
+        report["elapsed_seconds"] = round(time.monotonic() - started, 1)
+        report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    return 0 if report.get("status") == "PASS" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
