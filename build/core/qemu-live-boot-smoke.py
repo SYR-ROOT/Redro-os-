@@ -99,9 +99,35 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def normalize_ocr_text(text: str) -> str:
+    normalized = re.sub(r"\s+", " ", text.casefold())
+    return re.sub(r"\b0s\b", "os", normalized)
+
+
 def has_redro_desktop_marker(text: str) -> bool:
-    normalized = text.casefold()
-    return "redro" in normalized and re.search(r"(?<![a-z0-9])os(?![a-z0-9])", normalized) is not None
+    normalized = normalize_ocr_text(text)
+    has_redro_brand = "redro" in normalized and re.search(
+        r"(?<![a-z0-9])os(?![a-z0-9])", normalized
+    ) is not None
+    # The configured wallpaper (redro-core.ks) uniquely includes this tagline;
+    # the GRUB entries only contain the product name and must never pass.
+    return has_redro_brand and "simple" in normalized and "powerful" in normalized
+
+
+def is_redro_grub_menu(text: str) -> bool:
+    normalized = normalize_ocr_text(text)
+    return (
+        re.search(r"\bgrub version\b", normalized) is not None
+        and "start redro os" in normalized
+        and ("test this media" in normalized or "troubleshooting" in normalized)
+    )
+
+
+def select_default_live_entry(qmp: QMPClient) -> None:
+    """Select the first Redro live boot entry from the detected GRUB menu."""
+    qmp.execute("human-monitor-command", {"command-line": "sendkey home"})
+    time.sleep(0.2)
+    qmp.execute("human-monitor-command", {"command-line": "sendkey ret"})
 
 
 def parse_args() -> argparse.Namespace:
@@ -122,6 +148,7 @@ def main() -> int:
     iso = args.iso.resolve(strict=True)
     report_path = output_dir / "result.json"
     screen_path = output_dir / f"{args.firmware}-latest.ppm"
+    capture_path = output_dir / f"{args.firmware}-capture.ppm"
     ocr_path = output_dir / f"{args.firmware}-ocr.txt"
     qemu_log = output_dir / f"{args.firmware}-qemu.log"
     serial_log = output_dir / f"{args.firmware}-serial.log"
@@ -142,6 +169,10 @@ def main() -> int:
     qmp: QMPClient | None = None
     started = time.monotonic()
     error: str | None = None
+    last_text = ""
+    current_stage = "validating ISO"
+    grub_menu_detected = False
+    grub_enter_sent = False
 
     try:
         actual_hash = sha256_file(iso)
@@ -203,14 +234,18 @@ def main() -> int:
             )
             qmp = QMPClient(qmp_socket, process)
             deadline = time.monotonic() + args.timeout_seconds
-            last_text = ""
+            current_stage = "waiting for Redro desktop"
             while time.monotonic() < deadline:
                 if process.poll() is not None:
-                    raise RuntimeError(f"QEMU exited before desktop detection (exit={process.returncode})")
-                screen_path.unlink(missing_ok=True)
-                hmp_command = f"screendump {screen_path}"
+                    raise RuntimeError(
+                        f"QEMU exited during {current_stage} before desktop detection "
+                        f"(exit={process.returncode})"
+                    )
+                capture_path.unlink(missing_ok=True)
+                hmp_command = f"screendump {capture_path}"
                 qmp.execute("human-monitor-command", {"command-line": hmp_command})
-                if screen_path.is_file() and screen_path.stat().st_size > 0:
+                if capture_path.is_file() and capture_path.stat().st_size > 0:
+                    capture_path.replace(screen_path)
                     ocr = subprocess.run(
                         [tesseract, str(screen_path), "stdout", "--psm", "11"],
                         check=True,
@@ -220,23 +255,36 @@ def main() -> int:
                     )
                     last_text = ocr.stdout
                     ocr_path.write_text(last_text, encoding="utf-8")
+                    if is_redro_grub_menu(last_text) and not grub_enter_sent:
+                        current_stage = "selecting first Redro GRUB entry"
+                        select_default_live_entry(qmp)
+                        grub_enter_sent = True
+                        grub_menu_detected = True
+                        current_stage = "booting first Redro live entry"
+                        print("Detected Redro GRUB menu; sent Home then Enter to start the first live entry.", flush=True)
                     if has_redro_desktop_marker(last_text):
                         desktop_path = output_dir / f"{args.firmware}-desktop.ppm"
                         screen_path.replace(desktop_path)
+                        current_stage = "Redro desktop detected"
                         report.update({
                             "status": "PASS",
-                            "desktop_marker": "Redro OS detected by OCR in the guest VGA screenshot",
+                            "desktop_marker": "Configured Redro wallpaper slogan detected by OCR in the guest VGA screenshot",
                             "screenshot": str(desktop_path),
                             "ocr_text": last_text,
                             "elapsed_seconds": round(time.monotonic() - started, 1),
                             "qemu_exit_code_at_capture": process.poll(),
+                            "grub_menu_detected": grub_menu_detected,
+                            "grub_selection_home_enter_sent": grub_enter_sent,
                         })
-                        print(f"PASS: Redro OS desktop detected in {args.firmware.upper()} mode.", flush=True)
+                        print(f"PASS: Redro desktop wallpaper detected in {args.firmware.upper()} mode.", flush=True)
                         break
-                time.sleep(min(30, max(1, deadline - time.monotonic())))
+                elapsed = time.monotonic() - started
+                sample_interval = 3 if elapsed < 90 and not grub_enter_sent else 10
+                time.sleep(min(sample_interval, max(1, deadline - time.monotonic())))
             else:
                 raise RuntimeError(
-                    f"Timed out after {args.timeout_seconds}s without OCR detection of the Redro OS desktop; "
+                    f"Timed out after {args.timeout_seconds}s during {current_stage} without OCR detection "
+                    f"of the configured Redro wallpaper; "
                     f"last OCR text: {last_text[:1200]!r}"
                 )
     except Exception as exc:  # Report diagnostics before returning failure to Actions.
@@ -259,6 +307,12 @@ def main() -> int:
                 process.wait(timeout=10)
         report["qemu_exit_code"] = process.returncode if process is not None else None
         report["elapsed_seconds"] = round(time.monotonic() - started, 1)
+        report["last_stage"] = current_stage
+        report["grub_menu_detected"] = grub_menu_detected
+        report["grub_selection_home_enter_sent"] = grub_enter_sent
+        report["last_ocr_text"] = last_text
+        if screen_path.is_file():
+            report["last_screenshot"] = str(screen_path)
         report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     return 0 if report.get("status") == "PASS" else 1

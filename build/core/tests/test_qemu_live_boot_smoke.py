@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Regression tests for the Core QEMU desktop and GRUB OCR markers."""
+
+from __future__ import annotations
+
+import importlib.util
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+
+SCRIPT = Path(__file__).resolve().parents[1] / "qemu-live-boot-smoke.py"
+SPEC = importlib.util.spec_from_file_location("qemu_live_boot_smoke", SCRIPT)
+assert SPEC is not None and SPEC.loader is not None
+QEMU_TEST = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(QEMU_TEST)
+
+
+class DesktopMarkerTests(unittest.TestCase):
+    def test_custom_wallpaper_brand_and_tagline_pass(self) -> None:
+        self.assertTrue(
+            QEMU_TEST.has_redro_desktop_marker(
+                "Redro OS — Simple · Fast · Powerful"
+            )
+        )
+
+    def test_uefi_grub_menu_does_not_pass_as_desktop(self) -> None:
+        grub = """GRUB version 2.12
+        Start Redro OS Core 45
+        Test this media & start Redro OS Core 45
+        Troubleshooting -->"""
+        self.assertFalse(QEMU_TEST.has_redro_desktop_marker(grub))
+
+    def test_bios_boot_message_does_not_pass_as_desktop(self) -> None:
+        self.assertFalse(
+            QEMU_TEST.has_redro_desktop_marker(
+                "Booting 'Test this media & start Redro OS Core 45'"
+            )
+        )
+
+    def test_partial_brand_or_tagline_does_not_pass(self) -> None:
+        self.assertFalse(
+            QEMU_TEST.has_redro_desktop_marker("Redro OS simple fast")
+        )
+
+    def test_uefi_grub_menu_is_detected_for_enter_key(self) -> None:
+        grub = """GRUB version 2.12
+        Start Redro 0S Core 45
+        Test this media & start Redro OS Core 45
+        Troubleshooting -->"""
+        self.assertTrue(QEMU_TEST.is_redro_grub_menu(grub))
+
+    def test_bios_booting_line_is_not_a_grub_menu(self) -> None:
+        self.assertFalse(
+            QEMU_TEST.is_redro_grub_menu(
+                "Booting 'Test this media & start Redro OS Core 45'"
+            )
+        )
+
+    def test_grub_selection_moves_to_first_entry_then_enters(self) -> None:
+        class FakeQMP:
+            def __init__(self) -> None:
+                self.commands: list[str] = []
+
+            def execute(self, _command: str, arguments: dict[str, str]) -> None:
+                self.commands.append(arguments["command-line"])
+
+        fake_qmp = FakeQMP()
+        with patch.object(QEMU_TEST.time, "sleep") as sleep:
+            QEMU_TEST.select_default_live_entry(fake_qmp)
+
+        self.assertEqual(fake_qmp.commands, ["sendkey home", "sendkey ret"])
+        sleep.assert_called_once_with(0.2)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
