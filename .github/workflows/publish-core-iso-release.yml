@@ -6,7 +6,6 @@ on:
       - Build Redro OS Core ISO
     types: [completed]
     branches: [work/core-iso-build]
-  workflow_dispatch:
 
 permissions:
   actions: read
@@ -60,7 +59,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y mktorrent
           TORRENT_PATH="${ISO_PATH}.torrent"
-          mktorrent -p -l 22 \
+          mktorrent -l 22 \
             -a "udp://tracker.opentrackr.org:1337/announce" \
             -a "udp://open.stealth.si:80/announce" \
             -a "udp://tracker.torrent.eu.org:451/announce" \
