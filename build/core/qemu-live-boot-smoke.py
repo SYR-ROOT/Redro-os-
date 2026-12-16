@@ -210,6 +210,7 @@ def send_console_text(qmp: QMPClient, text: str) -> None:
 
 
 def capture_console_text(qmp: QMPClient, tesseract: str, path: Path) -> str:
+    # Block-text OCR preserves the Fedora live shell prompt that sparse-text mode drops.
     path.parent.mkdir(parents=True, exist_ok=True)
     qmp.execute("human-monitor-command", {"command-line": f"screendump {path}"})
     if not path.is_file() or path.stat().st_size == 0:
