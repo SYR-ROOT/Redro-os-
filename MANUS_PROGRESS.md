@@ -1,6 +1,6 @@
 # Redro OS progress handoff
 
-Last updated: 2026-12-16 03:55 +03:00
+Last updated: 2026-12-16 03:56 +03:00
 
 ## Mission and branch layout
 
@@ -33,7 +33,7 @@ Important test defect: although both QEMU steps returned `PASS`, their screensho
 
 Corrective test code was committed and pushed to `work/core-iso-build` as `9bbc3934236ae4e52041e116d98f402834ed073d`. It requires the configured wallpaper's `Redro OS` branding plus its `Simple`/`Powerful` tagline, normalizes OCR's `0S`/`OS` confusion, detects GRUB, and sends `Home` then `Enter` to select the first live entry. It polls every 3 seconds early in boot (then every 10 seconds) within the 20-minute limit and records final stage, screenshot/OCR, and key/menu status. Seven Python regression tests passed. The corrected [QEMU run 49684016606](https://github.com/mhamedshasho/Redro-os-/actions/runs/49684016606) passed tests/preflight and rechecked the identical Run #43 ISO (1,941,565,440 bytes; expected SHA-256). BIOS failed after its 1,200-second timeout; UEFI was skipped by Actions after the BIOS step failed. The result reports no menu detection or keys sent. Last OCR shows initrd startup and `checkisomd5@...REDRO_OS_CORE.service` failed, then “Media check failed”; no desktop evidence exists. This indicates the BIOS's two-row menu lacks the `GRUB version` banner used by the detector, so the selected `Test this media` path ran.
 
-Second correction committed and pushed to `work/core-iso-build` as `c9fe94362fdf68d687c4a47fcf6d4f742b2e2965`: menu recognition now requires separate `Start Redro OS Core` and `Test this media` rows without depending on GRUB branding, ignores highlight punctuation, saves the boot-menu screenshot, then sends Home+Enter. Eight Python detector/key tests, compilation, all four Core shell regression suites, workflow YAML with both-firmware `continue-on-error` plus a final outcome gate, embedded Bash, and `git diff --check` passed. The updated workflow change is local on `main` and still needs to be committed/pushed before the next dispatch. Failure artifacts from the previous run remain at `/home/ubuntu/redro-evidence/qemu-run43/run49684016606/`.
+Second correction committed and pushed to `work/core-iso-build` as `c9fe94362fdf68d687c4a47fcf6d4f742b2e2965`: menu recognition now requires separate `Start Redro OS Core` and `Test this media` rows without depending on GRUB branding, ignores highlight punctuation, saves the boot-menu screenshot, then sends Home+Enter. Eight Python detector/key tests, compilation, all four Core shell regression suites, workflow YAML with both-firmware `continue-on-error` plus a final outcome gate, embedded Bash, and `git diff --check` passed. The workflow and handoff update were pushed to `main` as `99ef4d99f333beda67d46eef38117b75d0dd6312`. Replacement [QEMU run 49688096375](https://github.com/mhamedshasho/Redro-os-/actions/runs/49688096375) was dispatched at 03:56 +03 and queued when checked; it should collect both BIOS and UEFI evidence even if one individual boot check fails. Failure artifacts from the previous run remain at `/home/ubuntu/redro-evidence/qemu-run43/run49684016606/`.
 
 Cross-run artifact downloads use `repository`, `run-id`, and `github-token` as documented by the official [actions/download-artifact](https://github.com/actions/download-artifact) project.
 
@@ -41,7 +41,7 @@ This gate tests live graphical startup only. It does not validate audio, network
 
 ## Next actions
 
-1. Commit/push the updated both-mode workflow and this handoff to `main`, then rerun against the unchanged Run #43 ISO. Inspect both boot-menu and final screenshots, result JSON and OCR. The job must fail unless both BIOS and UEFI show the custom desktop wallpaper.
+1. Monitor QEMU run 49688096375. Inspect both firmware boot-menu/final screenshots, result JSON and OCR; the final job gate must fail unless both BIOS and UEFI show the custom desktop wallpaper.
 2. After live desktop boot is genuinely confirmed, run separate usability checks for KDE applications, display/input, audio, and networking.
 3. Test Anaconda only with a newly created disposable qcow2 disk. Inspect the target and storage summary; never expose a real or host disk. Verify permanent-user password/sudo, SELinux, firewall, reboot, and updates.
 4. Record every VM result here as soon as it completes. Keep desktop boot, installation, security, hardware, and release gates open until direct evidence exists.
