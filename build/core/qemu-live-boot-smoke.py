@@ -361,6 +361,10 @@ def collect_tty_diagnostics(
         "rpm -ql sddm-wayland-plasma",
         "ls /usr/lib/sddm/sddm.conf.d",
         "ls /usr/share/sddm/wayland-sessions",
+        "command -v plasma-apply-wallpaperimage",
+        "rpm -ql plasma-workspace",
+        "ls -l /usr/share/backgrounds/redro",
+        "cat /home/redro/.config/plasma-org.kde.plasma.desktop-appletsrc",
         "systemctl list-units --failed",
         "sudo -n journalctl -b -p err --no-pager -n 40",
     ]
