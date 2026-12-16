@@ -84,6 +84,8 @@ selinux-policy-targeted
 sudo
 nano
 vim-minimal
+pciutils
+xrandr
 glibc-langpack-en
 glibc-langpack-ar
 default-fonts-core-sans
