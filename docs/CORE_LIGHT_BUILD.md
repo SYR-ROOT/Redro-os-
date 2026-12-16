@@ -42,3 +42,7 @@ The system includes `zram-tools`, configured for zstd-compressed RAM swap at 25 
 The design target includes older standard-definition displays such as 1024x768 and common 1366x768 laptop panels. The wallpaper is authored at 1024x768 and scales to other resolutions.
 
 The low-memory profile avoids adding heavyweight desktop effects or large desktop suites. Hardware compatibility and actual idle RAM usage must be measured on real machines before publishing performance claims.
+
+### Performance tuning decisions
+
+ZRAM uses LZ4 rather than a compression algorithm with higher CPU cost, prioritizing responsiveness on older processors. Its maximum configured size is 50% of physical RAM and it allocates memory as needed. The Redro-Icons theme provides a custom Redro launcher icon while inheriting the Adwaita icon set for complete application coverage.
