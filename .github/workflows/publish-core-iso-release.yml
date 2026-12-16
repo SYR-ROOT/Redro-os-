@@ -1,0 +1,85 @@
+name: Publish Redro Core ISO prerelease
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/publish-core-iso-release.yml"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: redro-core-iso-48-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Verify and publish experimental Core ISO
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      SOURCE_RUN_ID: "49712116867"
+      SOURCE_COMMIT: "b044de708f7c917a65937ebdc8c44a8d21ac7dc2"
+      ARTIFACT_NAME: "redro-os-core-iso-48"
+      EXPECTED_SIZE: "1943545856"
+      EXPECTED_SHA256: "fe05687a7cb72b46e7f00505bb8eab5569bc1d23d16aa48c51db52d1960df9ac"
+      RELEASE_TAG: "redro-core-iso-48"
+    steps:
+      - name: Verify successful source build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -Eeuo pipefail
+          run_json="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${SOURCE_RUN_ID}")"
+          test "$(jq -r '.status' <<<"$run_json")" = "completed"
+          test "$(jq -r '.conclusion' <<<"$run_json")" = "success"
+          test "$(jq -r '.head_branch' <<<"$run_json")" = "work/core-iso-build"
+          test "$(jq -r '.head_sha' <<<"$run_json")" = "$SOURCE_COMMIT"
+          artifacts="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${SOURCE_RUN_ID}/artifacts")"
+          jq -e --arg name "$ARTIFACT_NAME" '.artifacts[] | select(.name == $name and .expired == false)' <<<"$artifacts" >/dev/null
+
+      - name: Download the verified ISO artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -Eeuo pipefail
+          mkdir -p "$RUNNER_TEMP/redro-iso"
+          gh run download "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "$ARTIFACT_NAME" --dir "$RUNNER_TEMP/redro-iso"
+          mapfile -t isos < <(find "$RUNNER_TEMP/redro-iso" -type f -name '*.iso')
+          test "${#isos[@]}" -eq 1
+          iso="${isos[0]}"
+          actual_size="$(stat -c '%s' "$iso")"
+          actual_sha="$(sha256sum "$iso" | awk '{print $1}')"
+          test "$actual_size" = "$EXPECTED_SIZE"
+          test "$actual_sha" = "$EXPECTED_SHA256"
+          echo "ISO_PATH=$iso" >> "$GITHUB_ENV"
+          echo "Verified ISO: $actual_size bytes; SHA-256 $actual_sha"
+
+      - name: Publish GitHub prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -Eeuo pipefail
+          cat > "$RUNNER_TEMP/release-notes.md" <<EOF
+          ## Redro OS Core — Experimental ISO 48
+
+          **Status: Experimental prerelease. Not a stable release.**
+
+          - Source commit: `$SOURCE_COMMIT`
+          - ISO size: `$EXPECTED_SIZE` bytes
+          - SHA-256: `$EXPECTED_SHA256`
+
+          This image passed its build and ISO integrity checks. BIOS/UEFI graphical boot has shown inconsistent results across test runs. Installation, permanent-user security, physical hardware, Wi-Fi, audio, and update behavior are not yet fully validated.
+
+          Test only in a disposable virtual machine. Do not install over a system or disk containing important data. Report issues in the repository.
+          EOF
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "$ISO_PATH" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$RELEASE_TAG" "$ISO_PATH" --repo "$GITHUB_REPOSITORY" --target "$SOURCE_COMMIT" --title "Redro OS Core ISO 48 (Experimental)" --prerelease --notes-file "$RUNNER_TEMP/release-notes.md"
+          fi
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json url,isPrerelease,assets
