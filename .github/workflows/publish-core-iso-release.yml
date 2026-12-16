@@ -53,19 +53,97 @@ jobs:
             echo "ISO_PATH=$ISO_PATH"
           } >> "$GITHUB_ENV"
 
-      - name: Create BitTorrent metadata
+      - name: Create and validate BitTorrent metadata
         run: |
           set -Eeuo pipefail
           sudo apt-get update
           sudo apt-get install -y mktorrent
-          TORRENT_PATH="${ISO_PATH}.torrent"
+          TORRENT_PATH="\${ISO_PATH}.torrent"
+          ISO_NAME="$(basename "$ISO_PATH")"
+          WEB_SEED_URL="https://github.com/\${GITHUB_REPOSITORY}/releases/download/\${RELEASE_TAG}/\${ISO_NAME}"
           mktorrent -l 22 \
+            -a "https://tracker.gbitt.info/announce" \
+            -a "http://tracker.openbittorrent.com:80/announce" \
+            -a "http://tracker.opentrackr.org:1337/announce" \
             -a "udp://tracker.opentrackr.org:1337/announce" \
             -a "udp://open.stealth.si:80/announce" \
             -a "udp://tracker.torrent.eu.org:451/announce" \
             -a "udp://exodus.desync.com:6969/announce" \
+            -w "$WEB_SEED_URL" \
             -o "$TORRENT_PATH" "$ISO_PATH"
           test -s "$TORRENT_PATH"
+          python3 - "$TORRENT_PATH" "$ISO_PATH" "$WEB_SEED_URL" <<'PY'
+          import math
+          import sys
+          from pathlib import Path
+
+          torrent_path, iso_path, expected_web_seed = sys.argv[1:]
+          data = Path(torrent_path).read_bytes()
+          position = 0
+
+          def decode():
+              global position
+              token = data[position:position + 1]
+              if token == b"i":
+                  position += 1
+                  end = data.index(b"e", position)
+                  value = int(data[position:end])
+                  position = end + 1
+                  return value
+              if token == b"l":
+                  position += 1
+                  result = []
+                  while data[position:position + 1] != b"e":
+                      result.append(decode())
+                  position += 1
+                  return result
+              if token == b"d":
+                  position += 1
+                  result = {}
+                  while data[position:position + 1] != b"e":
+                      key = decode()
+                      result[key] = decode()
+                  position += 1
+                  return result
+              colon = data.index(b":", position)
+              length = int(data[position:colon])
+              position = colon + 1
+              value = data[position:position + length]
+              position += length
+              return value
+
+          metainfo = decode()
+          if position != len(data):
+              raise SystemExit("Torrent contains trailing or malformed data.")
+          info = metainfo.get(b"info", {})
+          expected_size = Path(iso_path).stat().st_size
+          piece_length = info.get(b"piece length", 0)
+          pieces = info.get(b"pieces", b"")
+          if info.get(b"length") != expected_size:
+              raise SystemExit("Torrent payload size does not match the ISO.")
+          if info.get(b"name") != Path(iso_path).name.encode():
+              raise SystemExit("Torrent payload filename does not match the ISO.")
+          if piece_length <= 0 or len(pieces) != math.ceil(expected_size / piece_length) * 20:
+              raise SystemExit("Torrent piece hash count is invalid.")
+          trackers = []
+          announce = metainfo.get(b"announce", b"")
+          if announce:
+              trackers.append(announce)
+          for tier in metainfo.get(b"announce-list", []):
+              trackers.extend(tier if isinstance(tier, list) else [tier])
+          tracker_text = [item.decode("utf-8", "replace") for item in trackers]
+          if not any(item.startswith(("http://", "https://")) for item in tracker_text):
+              raise SystemExit("Torrent has no HTTP(S) tracker.")
+          if not any(item.startswith("udp://") for item in tracker_text):
+              raise SystemExit("Torrent has no UDP tracker.")
+          web_seeds = metainfo.get(b"url-list", [])
+          if isinstance(web_seeds, bytes):
+              web_seeds = [web_seeds]
+          web_seed_text = [item.decode("utf-8", "replace") for item in web_seeds]
+          if expected_web_seed not in web_seed_text:
+              raise SystemExit("Torrent is missing the GitHub Release HTTP web seed.")
+          print(f"Torrent verified: {expected_size} bytes, {len(pieces) // 20} pieces, {len(tracker_text)} tracker entries, HTTP web seed configured.")
+          PY
           sha256sum "$TORRENT_PATH" | tee "$RUNNER_TEMP/TORRENT-SHA256SUMS"
           echo "TORRENT_PATH=$TORRENT_PATH" >> "$GITHUB_ENV"
 
@@ -84,7 +162,7 @@ jobs:
           - ISO SHA-256: `$(awk '{print $1}' "$RUNNER_TEMP/SHA256SUMS")`
           - Torrent SHA-256: `$(awk '{print $1}' "$RUNNER_TEMP/TORRENT-SHA256SUMS")`
 
-          Download the ISO directly or use the accompanying .torrent file with a BitTorrent client. Keep the ISO and .torrent in the same download folder when opening the torrent so the client can verify existing data.
+          Download the ISO directly or use the accompanying .torrent file with a BitTorrent client. The torrent includes multiple UDP and HTTP(S) trackers plus an HTTP web-seed fallback to the same GitHub Release ISO. Keep the ISO and .torrent in the same download folder when opening the torrent so the client can verify existing data.
 
           This image is experimental. Boot, installation, hardware compatibility, security, and update behavior may not be fully validated. Test in a disposable virtual machine and do not install over a disk containing important data.
           EOF
