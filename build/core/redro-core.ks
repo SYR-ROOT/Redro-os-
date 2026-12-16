@@ -20,6 +20,8 @@ bootloader --timeout=5
 anaconda
 anaconda-tui
 firefox
+xdg-utils
+curl
 dolphin
 konsole
 kate
@@ -57,6 +59,8 @@ chmod 0440 /etc/sudoers.d/90-redro-live
 install -d -m 0755 /etc/skel/Pictures/Redro
 install -d -m 0755 /usr/share/backgrounds/redro
 install -d -m 0755 /usr/share/redro/showcase
+install -D -m 0755 /workspace/build/core/redro-teldrive /usr/local/bin/redro-teldrive
+install -D -m 0644 /workspace/build/core/redro-teldrive.desktop /usr/share/applications/redro-teldrive.desktop
 cat > /etc/redro-release <<'EOF'
 Redro OS Core
 Based on Fedora Linux 45
