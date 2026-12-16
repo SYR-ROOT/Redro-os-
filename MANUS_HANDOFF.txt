@@ -209,3 +209,16 @@ Build #54 remains in progress at source commit `121822a8b330d44707ae5e96c4634cf3
 
 
 The default QEMU workflow inputs on `main` now point to Core ISO 49 (source run `49771068717`, commit `8fe5825d6e11dba072230e3936d68e4169defc9c`, artifact `redro-os-core-iso-49`, size `1946269696`, SHA-256 `26e580b48bddba520a52107112e586d06dd7e2d81860061b5a53addde8fb14c9`). Updating the workflow triggered QEMU Run #15 (run ID `49774494724`), which is queued behind Run #14 attempt 3. This ensures the next automatic desktop test targets ISO 49 rather than the older ISO 48.
+
+
+## Plasma wallpaper follow-up diagnostics — 2026-12-16
+
+The existing Redro desktop configuration writes `/usr/share/backgrounds/redro/wallpaper-1.png` and `/home/redro/.config/plasma-org.kde.plasma.desktop-appletsrc`, with a matching copy in `/etc/skel`. Run #11 screenshots nevertheless showed the generic Fedora KDE wallpaper, so the wallpaper configuration has not been proven to apply at runtime. Do not call the Redro desktop branding complete based solely on files being copied into the image.
+
+Expanded the QEMU live-session read-only diagnostics to capture:
+- Whether `plasma-apply-wallpaperimage` is installed.
+- The installed `plasma-workspace` file inventory.
+- The actual Redro wallpaper directory and file listing.
+- The live user's actual Plasma wallpaper applet configuration.
+
+The commands use only characters supported by the QEMU keyboard helper. Updated the diagnostic regression command list. Commits: harness `fddaf8cf197fe80cb4f6336dc533d7f5ad037061`, tests `bee2864aa41aa95b65c1e7c8811cd912e623cbf3`. These commits trigger another QEMU workflow run against the current default ISO 49 once earlier queued runs complete. Use the captured evidence to decide whether the correct fix is a missing image, an invalid Plasma config, or an available wallpaper-apply utility; do not guess or alter KDE packages without evidence.
