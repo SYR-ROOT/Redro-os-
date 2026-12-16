@@ -43,6 +43,7 @@ ISO_SHA256="$(sha256sum "$RESULT_DIR/$ISO_NAME" | awk '{print $1}')"
 
 cat > "$RESULT_DIR/BUILD-REPORT.txt" <<EOF
 Redro OS Core Light
+Version: 2026.1
 Base: Debian 13 Trixie
 Architecture: amd64
 Desktop: XFCE
