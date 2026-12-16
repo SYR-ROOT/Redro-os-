@@ -31,6 +31,9 @@ jobs:
           ref: work/core-iso-build
           path: core-source
 
+      - name: Test desktop and GRUB OCR markers
+        run: python3 core-source/build/core/tests/test_qemu_live_boot_smoke.py
+
       - name: Verify source run and artifact identity
         env:
           GH_TOKEN: ${{ github.token }}
