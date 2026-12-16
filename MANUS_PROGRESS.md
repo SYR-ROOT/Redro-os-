@@ -1,6 +1,6 @@
 # Redro OS progress handoff
 
-Last updated: 2026-12-16 03:29 +03:00
+Last updated: 2026-12-16 03:30 +03:00
 
 ## Mission and branch layout
 
@@ -31,7 +31,7 @@ Local checks passed for Python compile, QMP mock, OCR-marker tests, workflow YAM
 
 Important test defect: although both QEMU steps returned `PASS`, their screenshots are not the KDE desktop. The BIOS image shows only `Booting 'Test this media & start Redro OS Core 45'` on a black screen; the UEFI image is visibly the GRUB 2.12 menu. OCR accepted any text containing “Redro” and “OS”, so it produced false positives from bootloader text. The successful Actions status is not evidence of a live desktop. Evidence artifact [redro-core-qemu-run43-49682100784, ID 16945703353](https://github.com/mhamedshasho/Redro-os-/actions/runs/49682100784/artifacts/16945703353); local log/screenshots/reports: `/home/ubuntu/redro-evidence/qemu-run43/run49682100784.log` and `/home/ubuntu/redro-evidence/qemu-run43/run49682100784-artifacts/`.
 
-Corrective test code was committed and pushed to `work/core-iso-build` as `9bbc3934236ae4e52041e116d98f402834ed073d`. It now requires the configured desktop wallpaper's `Redro OS` branding plus its `Simple`/`Powerful` tagline, normalizes OCR's `0S` vs `OS` confusion, detects the Redro GRUB menu, and sends `Home` then `Enter` to boot the first `Start Redro OS` entry. It polls every 3 seconds during early boot (then every 10 seconds) within the existing 20-minute limit and records the final stage, last screenshot/OCR and whether GRUB/keys were used. Seven Python regression tests pass, including the exact captured UEFI `0S` OCR and the `Home`-then-`Enter` sequence. Python compilation, all four existing Core shell regression suites, workflow YAML/embedded Bash syntax, and `git diff --check` also passed. The manual workflow now runs those OCR regression tests before QEMU; this workflow/progress update is being published to `main` next. No corrected VM run has been dispatched yet.
+Corrective test code was committed and pushed to `work/core-iso-build` as `9bbc3934236ae4e52041e116d98f402834ed073d`. It now requires the configured desktop wallpaper's `Redro OS` branding plus its `Simple`/`Powerful` tagline, normalizes OCR's `0S` vs `OS` confusion, detects the Redro GRUB menu, and sends `Home` then `Enter` to boot the first `Start Redro OS` entry. It polls every 3 seconds during early boot (then every 10 seconds) within the existing 20-minute limit and records the final stage, last screenshot/OCR and whether GRUB/keys were used. Seven Python regression tests pass, including the exact captured UEFI `0S` OCR and the `Home`-then-`Enter` sequence. Python compilation, all four existing Core shell regression suites, workflow YAML/embedded Bash syntax, and `git diff --check` also passed. The manual workflow runs those OCR regression tests before QEMU. Corrected [QEMU run 49684016606](https://github.com/mhamedshasho/Redro-os-/actions/runs/49684016606) was dispatched at 03:30 +03 against main workflow commit `1559c5302f85b41bce9151052314b3929a02310b`; it was queued when checked. The corrected VM result is pending.
 
 Cross-run artifact downloads use `repository`, `run-id`, and `github-token` as documented by the official [actions/download-artifact](https://github.com/actions/download-artifact) project.
 
@@ -39,7 +39,7 @@ This gate tests live graphical startup only. It does not validate audio, network
 
 ## Next actions
 
-1. Push the updated QEMU workflow and this handoff to `main`, then dispatch BIOS/UEFI against the unchanged Run #43 ISO using Core test commit `9bbc393`. Inspect uploaded screenshots, result JSON and OCR; mark desktop boot passed only if the custom wallpaper marker is actually visible in both modes.
+1. Monitor QEMU run 49684016606. Confirm its checkout uses Core test commit `9bbc393`; inspect the unit-test step and uploaded screenshots/result JSON/OCR. Mark desktop boot passed only if the custom wallpaper marker is visible in both modes.
 2. After live desktop boot is genuinely confirmed, run separate usability checks for KDE applications, display/input, audio, and networking.
 3. Test Anaconda only with a newly created disposable qcow2 disk. Inspect the target and storage summary; never expose a real or host disk. Verify permanent-user password/sudo, SELinux, firewall, reboot, and updates.
 4. Record every VM result here as soon as it completes. Keep desktop boot, installation, security, hardware, and release gates open until direct evidence exists.
