@@ -21,6 +21,7 @@ from typing import Any
 
 EXPECTED_ISO_SIZE = 1_941_565_440
 EXPECTED_ISO_SHA256 = "d385b5a7ec94773fc2b8bf165b97725870f62c36d7150b2d2dfac10d3b3d54a2"
+BOOT_CHECKPOINT_SECONDS = (15, 60, 180, 300, 540)
 
 
 class QMPClient:
@@ -141,6 +142,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--firmware", choices=("bios", "uefi"), required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--timeout-seconds", type=int, default=1200)
+    parser.add_argument("--expected-size", type=int, default=EXPECTED_ISO_SIZE)
+    parser.add_argument("--expected-sha256", default=EXPECTED_ISO_SHA256)
     parser.add_argument("--ovmf-code", type=Path)
     parser.add_argument("--ovmf-vars", type=Path)
     return parser.parse_args()
@@ -159,6 +162,10 @@ def main() -> int:
     serial_log = output_dir / f"{args.firmware}-serial.log"
     qmp_socket = output_dir / "qmp.sock"
     qmp_socket.unlink(missing_ok=True)
+    checkpoint_dir = output_dir / "checkpoints"
+    checkpoint_dir.mkdir(exist_ok=True)
+    next_checkpoint = 0
+    checkpoint_records: list[dict[str, Any]] = []
 
     report: dict[str, Any] = {
         "firmware": args.firmware,
@@ -182,10 +189,10 @@ def main() -> int:
     try:
         actual_hash = sha256_file(iso)
         report["iso_sha256"] = actual_hash
-        if report["iso_size_bytes"] != EXPECTED_ISO_SIZE:
-            raise RuntimeError(f"ISO byte size mismatch: expected {EXPECTED_ISO_SIZE}, got {report['iso_size_bytes']}")
-        if actual_hash != EXPECTED_ISO_SHA256:
-            raise RuntimeError(f"ISO SHA-256 mismatch: expected {EXPECTED_ISO_SHA256}, got {actual_hash}")
+        if report["iso_size_bytes"] != args.expected_size:
+            raise RuntimeError(f"ISO byte size mismatch: expected {args.expected_size}, got {report['iso_size_bytes']}")
+        if actual_hash != args.expected_sha256:
+            raise RuntimeError(f"ISO SHA-256 mismatch: expected {args.expected_sha256}, got {actual_hash}")
         if "," in str(iso):
             raise RuntimeError("QEMU drive paths containing commas are unsupported by this test")
 
@@ -270,6 +277,29 @@ def main() -> int:
                         boot_menu_detected = True
                         current_stage = "booting first Redro live entry"
                         print("Detected Redro boot menu; sent Home then Enter to start the first live entry.", flush=True)
+                    elapsed = time.monotonic() - started
+                    while next_checkpoint < len(BOOT_CHECKPOINT_SECONDS) and elapsed >= BOOT_CHECKPOINT_SECONDS[next_checkpoint]:
+                        checkpoint_second = BOOT_CHECKPOINT_SECONDS[next_checkpoint]
+                        checkpoint_source = screen_path
+                        if not checkpoint_source.is_file():
+                            checkpoint_source = output_dir / f"{args.firmware}-boot-menu.ppm"
+                        if checkpoint_source.is_file():
+                            checkpoint_image = checkpoint_dir / f"{args.firmware}-{checkpoint_second:04d}s.ppm"
+                            checkpoint_ocr = checkpoint_dir / f"{args.firmware}-{checkpoint_second:04d}s-ocr.txt"
+                            shutil.copyfile(checkpoint_source, checkpoint_image)
+                            checkpoint_ocr.write_text(last_text, encoding="utf-8")
+                            checkpoint_records.append({
+                                "scheduled_seconds": checkpoint_second,
+                                "elapsed_seconds": round(elapsed, 1),
+                                "stage": current_stage,
+                                "screenshot": str(checkpoint_image),
+                                "ocr_text": str(checkpoint_ocr),
+                            })
+                            print(
+                                f"Saved {args.firmware.upper()} boot checkpoint at "
+                                f"{elapsed:.1f}s ({current_stage}).",
+                                flush=True,
+                            )
                     if has_redro_desktop_marker(last_text):
                         desktop_path = output_dir / f"{args.firmware}-desktop.ppm"
                         screen_path.replace(desktop_path)
@@ -319,6 +349,9 @@ def main() -> int:
         report["boot_menu_detected"] = boot_menu_detected
         report["boot_selection_home_enter_sent"] = boot_enter_sent
         report["last_ocr_text"] = last_text
+        report["checkpoint_screenshots"] = checkpoint_records
+        report["serial_log"] = str(serial_log)
+        report["serial_log_bytes"] = serial_log.stat().st_size if serial_log.exists() else 0
         if screen_path.is_file():
             report["last_screenshot"] = str(screen_path)
         report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

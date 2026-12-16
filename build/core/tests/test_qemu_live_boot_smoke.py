@@ -79,5 +79,13 @@ class DesktopMarkerTests(unittest.TestCase):
         sleep.assert_called_once_with(0.2)
 
 
+class CheckpointScheduleTests(unittest.TestCase):
+    def test_checkpoint_frames_are_ordered_and_precede_timeout(self) -> None:
+        checkpoints = QEMU_TEST.BOOT_CHECKPOINT_SECONDS
+        self.assertEqual(checkpoints, tuple(sorted(set(checkpoints))))
+        self.assertTrue(checkpoints)
+        self.assertLess(checkpoints[-1], 600)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

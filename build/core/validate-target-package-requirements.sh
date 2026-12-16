@@ -23,6 +23,7 @@ REQUIRED_PACKAGES=(
   anaconda-core
   kernel-core
   kernel-modules-core
+  isomd5sum
   grub2-pc-modules
   grub2-efi-x64
   grub2-efi-x64-cdboot

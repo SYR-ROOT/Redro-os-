@@ -56,6 +56,7 @@ for required in \
   appstream-data \
   anaconda \
   anaconda-tui \
+  isomd5sum \
   kernel \
   grub2-pc-modules \
   grub2-efi-x64 \

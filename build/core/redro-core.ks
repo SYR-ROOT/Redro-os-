@@ -74,6 +74,8 @@ udisks2
 anaconda
 anaconda-tui
 dracut-live
+# The GRUB test-media entry starts checkisomd5 from the live initramfs.
+isomd5sum
 kernel
 grub2-pc-modules
 grub2-efi-x64
