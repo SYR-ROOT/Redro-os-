@@ -357,7 +357,7 @@ def collect_tty_diagnostics(
         "rpm -q plasma-desktop plasma-workspace plasma-workspace-x11 kwin sddm",
         "ps -ef",
         "loginctl list-sessions",
-        "rpm -q sddm-wayland-plasma xorg-x11-server-Xorg xorg-x11-server-Xwayland plasma-workspace-x11 kwin-wayland",
+        "rpm -q sddm-wayland-plasma plasma-workspace-x11 kwin-wayland",
         "rpm -ql sddm-wayland-plasma",
         "ls /usr/lib/sddm/sddm.conf.d",
         "ls /usr/share/sddm/wayland-sessions",
