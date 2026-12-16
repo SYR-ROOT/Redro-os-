@@ -1,6 +1,6 @@
 # Redro OS progress handoff
 
-Last updated: 2026-12-16 03:19 +03:00
+Last updated: 2026-12-16 03:24 +03:00
 
 ## Mission and branch layout
 
@@ -23,11 +23,13 @@ Run #43 completed on build commit `78a3ef5bccc5d16583761c483e69e6b1678cde22`. Th
 
 The automated ISO checks are not a VM boot test. The build report marks booting and installation as not performed. Do not mark Core release-ready until its VM and installer gates have evidence.
 
-## QEMU live-boot gate: preflight failed before boot
+## QEMU live-boot gate: ISO verified; desktop still unproven
 
 Added `build/core/qemu-live-boot-smoke.py` on `work/core-iso-build` and the manual workflow `.github/workflows/test-core-iso-qemu.yml` on `main`. The workflow verifies Run #43's successful build commit and artifact ID, downloads the ISO, then boots it once with legacy BIOS and once with UEFI on an x86_64 GitHub-hosted runner. Each VM has a read-only ISO, no guest hard disk, and no network interface. UEFI uses a fresh disposable OVMF variables file. The test requires OCR to find “Redro OS” in the guest screenshot and uploads screenshots and logs on success or failure.
 
-Local checks passed: Python compile, QEMU monitor-protocol mock, OCR-marker checks, GitHub Actions YAML parsing, all existing Core shell regression tests, and `git diff --check`. The first dispatch attempt was rejected during workflow parsing with `Unrecognized named-value: 'runner'` because `runner.temp` was used in job-level environment variables; no job started. After moving temporary paths to step/runtime scope, [QEMU run 49680983907](https://github.com/mhamedshasho/Redro-os-/actions/runs/49680983907) validated the source run and artifact and downloaded the ISO successfully. It then failed in `Check ISO size and SHA-256` with exit code 1. Both QEMU boot steps were skipped, so this is not a VM boot result. The original search used `-maxdepth 1`; the ISO may be nested under `iso-output/` because of the build artifact's relative directory structure. The preflight now lists files recursively and records actual and expected byte size/SHA-256 before any comparison. This fix was validated (workflow YAML, all embedded Bash blocks, recursive search assertion, and `git diff --check`) and pushed to `main` as commit `119b4904dcfd2fc64b753f076c0b54ed14085194`. Replacement [QEMU run 49682100784](https://github.com/mhamedshasho/Redro-os-/actions/runs/49682100784) was dispatched against that exact commit at 03:18 +03; it was queued initially and was `in_progress` when refreshed at 03:19 +03. No preflight or VM result is yet available. Full first-run log: `/home/ubuntu/redro-evidence/qemu-run43/job.log`.
+Local checks passed for Python compile, QMP mock, OCR-marker unit checks, workflow YAML and embedded Bash syntax, Core shell regression tests, and `git diff --check`. The first attempt failed before boot because job-level `runner.temp` was invalid; run [49680983907](https://github.com/mhamedshasho/Redro-os-/actions/runs/49680983907) then reached the preflight but failed its top-level-only ISO search. The corrected recursive preflight was pushed to `main` as `119b4904dcfd2fc64b753f076c0b54ed14085194` and the follow-up [run 49682100784](https://github.com/mhamedshasho/Redro-os-/actions/runs/49682100784) completed successfully. It found `iso-output/boot.iso` at exactly 1,941,565,440 bytes with the expected SHA-256 `d385b5a7ec94773fc2b8bf165b97725870f62c36d7150b2d2dfac10d3b3d54a2`.
+
+Important test defect: although both QEMU steps returned `PASS`, their screenshots are not the KDE desktop. The BIOS image shows only `Booting 'Test this media & start Redro OS Core 45'` on a black screen; the UEFI image is visibly the GRUB 2.12 menu. The OCR rule accepted any text containing “Redro” and “OS”, so it produced false positives from bootloader text. The successful Actions status is not evidence of a live desktop. Downloaded evidence artifact [redro-core-qemu-run43-49682100784, ID 16945703353](https://github.com/mhamedshasho/Redro-os-/actions/runs/49682100784/artifacts/16945703353); local full log and extracted screenshots/reports are under `/home/ubuntu/redro-evidence/qemu-run43/run49682100784.log` and `/home/ubuntu/redro-evidence/qemu-run43/run49682100784-artifacts/`.
 
 Cross-run artifact downloads use `repository`, `run-id`, and `github-token` as documented by the official [actions/download-artifact](https://github.com/actions/download-artifact) project.
 
@@ -35,10 +37,10 @@ This gate tests live graphical startup only. It does not validate audio, network
 
 ## Next actions
 
-1. Monitor QEMU run 49682100784. Inspect its recursive preflight report; if ISO size and SHA-256 match Run #43, review BIOS/UEFI screenshots and logs before recording any boot result.
-2. If live desktop boot passes, run separate usability checks for KDE applications, display/input, audio, and networking.
+1. Fix the false-positive QEMU gate: drive the GRUB selection when needed and require a desktop-specific signal (not “Redro OS” from the bootloader); rerun BIOS and UEFI and visually verify the resulting screenshots before marking live boot passed.
+2. After live desktop boot is genuinely confirmed, run separate usability checks for KDE applications, display/input, audio, and networking.
 3. Test Anaconda only with a newly created disposable qcow2 disk. Inspect the target and storage summary; never expose a real or host disk. Verify permanent-user password/sudo, SELinux, firewall, reboot, and updates.
-4. Record every VM result here as soon as it completes. Keep boot, install, security, hardware, and release gates open until direct evidence exists.
+4. Record every VM result here as soon as it completes. Keep desktop boot, installation, security, hardware, and release gates open until direct evidence exists.
 5. After Core testing, continue Core Light on `core-light/debian-xfce`. I fetched the branch at `483479a25310dde888b23c4fb76c1c04eb170481`; it contains README/docs only and no Debian build scripts, installer profile, CI workflow, or ISO. Its README sets a stricter ISO target of `<1,700,000,000` bytes. Preserve that target unless project requirements are reconciled, and keep Debian/Fedora build definitions separate.
 6. The current Manus sandbox is ARM64 without `/dev/kvm` or QEMU. The new test uses an authorized x86_64 hosted runner.
 
