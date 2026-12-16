@@ -185,6 +185,51 @@ class ConsoleDiagnosticInputTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             QEMU_TEST.send_console_text(fake_qmp, "bad command!\n")
 
+    def test_runtime_diagnostic_commands_use_supported_console_keys(self) -> None:
+        fake_qmp = self.FakeQMP()
+        commands = [
+            "systemctl get-default",
+            "sudo -n systemctl is-active sddm",
+            "sudo -n systemctl is-enabled sddm",
+            "sudo -n systemctl status sddm --no-pager",
+            "sudo -n journalctl -b -u sddm --no-pager -n 12",
+            "ls /usr/share/wayland-sessions",
+            "ls /usr/share/xsessions",
+            "cat /etc/sddm.conf.d/redro-autologin.conf",
+            "sudo -n journalctl -b -p err --no-pager -n 12",
+        ]
+        with patch.object(QEMU_TEST.time, "sleep"):
+            for command in commands:
+                QEMU_TEST.send_console_text(fake_qmp, command)
+
+        self.assertGreater(len(fake_qmp.commands), 0)
+
+    def test_diagnostic_command_clears_screen_and_captures_one_command(self) -> None:
+        fake_qmp = self.FakeQMP()
+        diagnostic_dir = Path("/tmp/redro-test-diagnostics")
+        with (
+            patch.object(QEMU_TEST.time, "sleep") as sleep,
+            patch.object(QEMU_TEST, "send_console_text") as send_text,
+            patch.object(QEMU_TEST, "capture_console_text", return_value="active") as capture,
+        ):
+            result = QEMU_TEST.run_console_diagnostic(
+                fake_qmp,
+                "tesseract",
+                diagnostic_dir,
+                2,
+                "sudo -n systemctl is-active sddm",
+            )
+
+        self.assertEqual(fake_qmp.commands, ["sendkey ctrl+l 50", "sendkey ret 50"])
+        send_text.assert_called_once_with(fake_qmp, "sudo -n systemctl is-active sddm")
+        capture.assert_called_once_with(
+            fake_qmp,
+            "tesseract",
+            diagnostic_dir / "command-02.ppm",
+        )
+        sleep.assert_called_once_with(3)
+        self.assertEqual(result["ocr_text"], "active")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
