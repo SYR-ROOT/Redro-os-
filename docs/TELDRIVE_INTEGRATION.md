@@ -24,6 +24,20 @@ Teldrive provides a web interface, HTTP API, and rclone integration, using Teleg
 - Store service configuration with restrictive permissions. Never expose secrets in command-line arguments or desktop launch files.
 - Explain that Telegram/account/service availability can affect file access. Important files require independent backups. Teldrive database and cryptographic material must also be backed up securely.
 
+## Fedora KDE launcher
+
+The Fedora KDE build includes a Teldrive menu entry. It opens the configured instance URL from `~/.config/redro/teldrive-url`. If that file is absent, it checks the local default at `http://127.0.0.1:8080`; when no local service responds, it opens the upstream quick-start guide.
+
+To connect an existing instance, create the configuration file with the instance base URL:
+
+```bash
+mkdir -p ~/.config/redro
+printf '%s\\n' 'https://your-teldrive.example' > ~/.config/redro/teldrive-url
+chmod 0600 ~/.config/redro/teldrive-url
+```
+
+The URL file must contain only the instance URL, not usernames, passwords, access tokens, or other secrets. The launcher does not install or start a Teldrive server.
+
 ## Integration sequence
 
 1. Keep the base desktop independent of Teldrive and link to upstream documentation.
