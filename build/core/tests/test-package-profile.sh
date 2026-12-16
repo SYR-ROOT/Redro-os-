@@ -43,6 +43,8 @@ fi
 for required in \
   @desktop-accessibility \
   @hardware-support \
+  pciutils \
+  xrandr \
   linux-firmware \
   orca \
   speech-dispatcher \
