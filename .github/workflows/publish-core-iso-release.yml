@@ -146,6 +146,7 @@ jobs:
           PY
           sha256sum "$TORRENT_PATH" | tee "$RUNNER_TEMP/TORRENT-SHA256SUMS"
           echo "TORRENT_PATH=$TORRENT_PATH" >> "$GITHUB_ENV"
+          echo "WEB_SEED_URL=$WEB_SEED_URL" >> "$GITHUB_ENV"
 
       - name: Publish ISO and torrent to GitHub prerelease
         env:
@@ -172,3 +173,11 @@ jobs:
             gh release create "$RELEASE_TAG" "$ISO_PATH" "$TORRENT_PATH" "$RUNNER_TEMP/SHA256SUMS" "$RUNNER_TEMP/TORRENT-SHA256SUMS" --repo "$GITHUB_REPOSITORY" --target "$SOURCE_COMMIT" --title "Redro OS Core ISO ${SOURCE_RUN_NUMBER} (Experimental)" --prerelease --notes-file "$RUNNER_TEMP/release-notes.md"
           fi
           gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json url,isPrerelease,assets
+
+      - name: Verify published ISO and torrent web endpoints
+        run: |
+          set -Eeuo pipefail
+          curl --fail --silent --show-error --location --head "$WEB_SEED_URL" >/dev/null
+          TORRENT_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/$(basename "$TORRENT_PATH")"
+          curl --fail --silent --show-error --location --head "$TORRENT_URL" >/dev/null
+          echo "Published ISO web seed and torrent asset are reachable."
