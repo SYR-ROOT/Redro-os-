@@ -2,6 +2,27 @@
 
 This build profile targets Fedora Linux 45 with KDE Plasma.
 
+## Fedora repositories and security updates
+
+The installed system uses Fedora's official release repository and the official Fedora updates mirror. The image includes `dnf-automatic` configured for security updates only.
+
+The `dnf-automatic-install.timer` systemd timer is enabled. It periodically checks the Fedora updates repository and automatically downloads and installs updates classified by Fedora as security updates. Regular non-security package upgrades remain under the user's control through KDE Discover or DNF.
+
+Security updates require an internet connection and working access to Fedora mirrors. Availability and timing depend on Fedora publishing the relevant update and the device reaching the repositories. This does not replace Redro-specific application updates or a new ISO for major Redro changes.
+
+To inspect the timer:
+
+```bash
+systemctl status dnf-automatic-install.timer
+systemctl list-timers dnf-automatic-install.timer
+```
+
+To run a manual update check:
+
+```bash
+sudo dnf upgrade --refresh
+```
+
 ## Automated build
 
 The GitHub Actions workflow `.github/workflows/build-core-iso.yml` runs on pushes to the Core build branch and can also be started manually from the Actions tab.
