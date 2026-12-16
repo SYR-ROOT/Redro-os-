@@ -22,6 +22,7 @@ lb config \
   --binary-images iso-hybrid \
   --compression xz \
   --security false \
+  --linux-packages none \
   --debian-installer live \
   --debian-installer-gui false \
   --apt-recommends false \
