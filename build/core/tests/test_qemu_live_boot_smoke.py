@@ -46,6 +46,9 @@ class DesktopMarkerTests(unittest.TestCase):
     def test_fedora_tty_login_is_detected_as_non_graphical_failure(self) -> None:
         self.assertTrue(QEMU_TEST.has_text_login_prompt("Redro OS Core\n fedora login:"))
 
+    def test_generic_tty_hostname_login_is_detected(self) -> None:
+        self.assertTrue(QEMU_TEST.has_text_login_prompt("localhost login:"))
+
     def test_unrelated_screen_is_not_a_tty_login_prompt(self) -> None:
         self.assertFalse(QEMU_TEST.has_text_login_prompt("Welcome to Redro OS Core"))
 
@@ -117,6 +120,43 @@ class CheckpointScheduleTests(unittest.TestCase):
         due, index = QEMU_TEST.consume_due_checkpoints(181.0, index)
         self.assertEqual(due, [60, 180])
         self.assertEqual(index, 3)
+
+
+class ConsoleDiagnosticInputTests(unittest.TestCase):
+    class FakeQMP:
+        def __init__(self) -> None:
+            self.commands: list[str] = []
+
+        def execute(self, _command: str, arguments: dict[str, str]) -> None:
+            self.commands.append(arguments["command-line"])
+
+    def test_tty_probe_switches_to_virtual_console_two(self) -> None:
+        fake_qmp = self.FakeQMP()
+        QEMU_TEST.send_key(fake_qmp, "ctrl-alt-f2")
+        self.assertEqual(fake_qmp.commands, ["sendkey ctrl-alt-f2 50"])
+
+    def test_console_command_maps_spaces_dashes_slashes_and_semicolons(self) -> None:
+        fake_qmp = self.FakeQMP()
+        with patch.object(QEMU_TEST.time, "sleep"):
+            QEMU_TEST.send_console_text(fake_qmp, "a -b/c;1")
+        self.assertEqual(
+            fake_qmp.commands,
+            [
+                "sendkey a 50",
+                "sendkey spc 50",
+                "sendkey minus 50",
+                "sendkey b 50",
+                "sendkey slash 50",
+                "sendkey c 50",
+                "sendkey semicolon 50",
+                "sendkey 1 50",
+            ],
+        )
+
+    def test_console_command_rejects_unsupported_characters(self) -> None:
+        fake_qmp = self.FakeQMP()
+        with self.assertRaises(ValueError):
+            QEMU_TEST.send_console_text(fake_qmp, "bad command!\n")
 
 
 if __name__ == "__main__":

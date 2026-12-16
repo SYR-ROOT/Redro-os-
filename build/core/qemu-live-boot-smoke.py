@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Boot the Run #43 live ISO in QEMU and require a visible Redro desktop.
+"""Boot the Run #48 live ISO in QEMU and require a visible Redro desktop.
 
 The guest receives a read-only optical ISO, no network interface, and no hard
  disk. UEFI mode uses a disposable copy of OVMF variables in the output folder.
@@ -19,8 +19,8 @@ import time
 from pathlib import Path
 from typing import Any
 
-EXPECTED_ISO_SIZE = 1_941_565_440
-EXPECTED_ISO_SHA256 = "d385b5a7ec94773fc2b8bf165b97725870f62c36d7150b2d2dfac10d3b3d54a2"
+EXPECTED_ISO_SIZE = 1_943_545_856
+EXPECTED_ISO_SHA256 = "fe05687a7cb72b46e7f00505bb8eab5569bc1d23d16aa48c51db52d1960df9ac"
 BOOT_CHECKPOINT_SECONDS = (15, 60, 180, 300, 540)
 
 
@@ -119,7 +119,7 @@ def has_redro_desktop_marker(text: str) -> bool:
 def has_text_login_prompt(text: str) -> bool:
     """Detect a tty login prompt so a non-graphical boot fails with useful evidence."""
     normalized = normalize_ocr_text(text)
-    return re.search(r"\b(?:fedora|redro|root)\s+login\s*:", normalized) is not None
+    return re.search(r"\b[\w.-]{1,64}\s+login\s*:", normalized) is not None
 
 
 def is_redro_boot_menu(text: str) -> bool:
@@ -153,6 +153,94 @@ def select_default_live_entry(qmp: QMPClient) -> None:
     qmp.execute("human-monitor-command", {"command-line": "sendkey home"})
     time.sleep(0.2)
     qmp.execute("human-monitor-command", {"command-line": "sendkey ret"})
+
+
+def send_key(qmp: QMPClient, key: str) -> None:
+    qmp.execute("human-monitor-command", {"command-line": f"sendkey {key} 50"})
+
+
+def send_console_text(qmp: QMPClient, text: str) -> None:
+    """Type a simple lower-case diagnostic command into the active guest TTY."""
+    key_names = {
+        " ": "spc",
+        "-": "minus",
+        ".": "dot",
+        "/": "slash",
+        ";": "semicolon",
+    }
+    for character in text:
+        if character.isascii() and (character.islower() or character.isdigit()):
+            key = character
+        else:
+            key = key_names.get(character)
+        if key is None:
+            raise ValueError(f"Unsupported console diagnostic character: {character!r}")
+        send_key(qmp, key)
+        time.sleep(0.06)
+
+
+def capture_console_text(qmp: QMPClient, tesseract: str, path: Path) -> str:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    qmp.execute("human-monitor-command", {"command-line": f"screendump {path}"})
+    if not path.is_file() or path.stat().st_size == 0:
+        return ""
+    ocr = subprocess.run(
+        [tesseract, str(path), "stdout", "--psm", "11"],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    text_path = path.with_suffix(".txt")
+    text_path.write_text(ocr.stdout, encoding="utf-8")
+    return ocr.stdout
+
+
+def collect_tty_diagnostics(
+    qmp: QMPClient,
+    tesseract: str,
+    output_dir: Path,
+) -> dict[str, Any]:
+    """Attempt the passwordless live login and collect read-only graphics-service diagnostics."""
+    diagnostic_dir = output_dir / "console-diagnostics"
+    diagnostic_dir.mkdir(parents=True, exist_ok=True)
+    report: dict[str, Any] = {"login_user": "redro", "screenshots": []}
+
+    send_console_text(qmp, "redro")
+    send_key(qmp, "ret")
+    time.sleep(2)
+    login_text = capture_console_text(qmp, tesseract, diagnostic_dir / "login-after-user.ppm")
+    if "password" in normalize_ocr_text(login_text):
+        send_key(qmp, "ret")  # The live redro account intentionally has an empty password.
+        time.sleep(2)
+        login_text = capture_console_text(qmp, tesseract, diagnostic_dir / "login-after-empty-password.ppm")
+    report["login_ocr"] = login_text
+    report["screenshots"].extend(
+        str(path) for path in sorted(diagnostic_dir.glob("login-*.ppm"))
+    )
+    normalized_login = normalize_ocr_text(login_text)
+    shell_ready = not has_text_login_prompt(login_text) and "password" not in normalized_login and bool(login_text.strip())
+    report["shell_prompt_visible"] = shell_ready
+    if not shell_ready:
+        return report
+
+    commands = [
+        "systemctl get-default; sudo -n systemctl is-enabled sddm.service; sudo -n systemctl is-active sddm.service",
+        "sudo -n systemctl status sddm.service --no-pager -l",
+        "sudo -n journalctl -b -u sddm.service --no-pager -n 12",
+        "ls /usr/share/wayland-sessions /usr/share/xsessions",
+    ]
+    results: list[dict[str, str]] = []
+    for index, command in enumerate(commands, start=1):
+        send_console_text(qmp, command)
+        send_key(qmp, "ret")
+        time.sleep(2)
+        screenshot = diagnostic_dir / f"command-{index:02d}.ppm"
+        text = capture_console_text(qmp, tesseract, screenshot)
+        results.append({"command": command, "ocr_text": text, "screenshot": str(screenshot)})
+    report["commands"] = results
+    report["screenshots"].extend(item["screenshot"] for item in results)
+    return report
 
 
 def parse_args() -> argparse.Namespace:
@@ -204,6 +292,7 @@ def main() -> int:
     current_stage = "validating ISO"
     boot_menu_detected = False
     boot_enter_sent = False
+    tty_probe_sent_at: float | None = None
 
     try:
         actual_hash = sha256_file(iso)
@@ -338,9 +427,24 @@ def main() -> int:
                     if has_text_login_prompt(last_text):
                         current_stage = "text login prompt (graphical desktop did not start)"
                         report["text_login_prompt_detected"] = True
+                        report["console_diagnostics"] = collect_tty_diagnostics(qmp, tesseract, output_dir)
                         raise RuntimeError(
                             "Guest reached a text login prompt instead of the Redro desktop; "
-                            f"OCR: {last_text[:600]!r}"
+                            f"OCR: {last_text[:600]!r}; read-only console diagnostics were attempted"
+                        )
+                    if elapsed >= 300 and tty_probe_sent_at is None:
+                        current_stage = "probing tty2 after non-desktop boot"
+                        send_key(qmp, "ctrl-alt-f2")
+                        tty_probe_sent_at = time.monotonic()
+                        report["tty_probe_sent"] = True
+                        report["tty_probe_elapsed_seconds"] = round(elapsed, 1)
+                        print("No Redro desktop after 300 seconds; sent Ctrl+Alt+F2 to probe the guest TTY.", flush=True)
+                    elif tty_probe_sent_at is not None and time.monotonic() - tty_probe_sent_at >= 25:
+                        current_stage = "no visible TTY after Ctrl+Alt+F2 probe"
+                        raise RuntimeError(
+                            "No Redro desktop was detected, and the VGA screen remained unreadable "
+                            "for 25 seconds after the tty2 probe; last OCR text: "
+                            f"{last_text[:600]!r}"
                         )
                 elapsed = time.monotonic() - started
                 sample_interval = 3 if elapsed < 90 and not boot_enter_sent else 10
@@ -374,6 +478,8 @@ def main() -> int:
         report["last_stage"] = current_stage
         report["boot_menu_detected"] = boot_menu_detected
         report["boot_selection_home_enter_sent"] = boot_enter_sent
+        report["tty_probe_sent"] = tty_probe_sent_at is not None
+        report["tty_probe_elapsed_seconds"] = report.get("tty_probe_elapsed_seconds")
         report["last_ocr_text"] = last_text
         report["checkpoint_screenshots"] = checkpoint_records
         report["serial_log"] = str(serial_log)
