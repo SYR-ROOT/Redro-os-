@@ -81,5 +81,7 @@ done
 
 grep -Fxq 'firewall --enabled' "$KS" || { echo 'Firewall must remain enabled.' >&2; exit 1; }
 grep -Fxq 'selinux --enforcing' "$KS" || { echo 'SELinux must remain enforcing.' >&2; exit 1; }
+grep -Fxq 'systemctl set-default graphical.target' "$KS" || { echo 'Core must boot into graphical.target by default.' >&2; exit 1; }
+grep -Fxq 'systemctl enable sddm.service' "$KS" || { echo 'Core must enable its graphical SDDM display manager.' >&2; exit 1; }
 
 printf '%s\n' 'Core package profile regression tests: PASS (English/Arabic system layout and locale, Falkon browser with Firefox omitted, Discover/catalog, security, accessibility, installer, drivers, firmware and boot support)'

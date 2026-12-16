@@ -116,6 +116,12 @@ def has_redro_desktop_marker(text: str) -> bool:
     return has_redro_brand and "simple" in normalized and "powerful" in normalized
 
 
+def has_text_login_prompt(text: str) -> bool:
+    """Detect a tty login prompt so a non-graphical boot fails with useful evidence."""
+    normalized = normalize_ocr_text(text)
+    return re.search(r"\b(?:fedora|redro|root)\s+login\s*:", normalized) is not None
+
+
 def is_redro_boot_menu(text: str) -> bool:
     # BIOS and UEFI use different menu renderers; require distinct menu rows,
     # not a GRUB banner, so a single "Booting Test this media..." line cannot
@@ -329,6 +335,13 @@ def main() -> int:
                         })
                         print(f"PASS: Redro desktop wallpaper detected in {args.firmware.upper()} mode.", flush=True)
                         break
+                    if has_text_login_prompt(last_text):
+                        current_stage = "text login prompt (graphical desktop did not start)"
+                        report["text_login_prompt_detected"] = True
+                        raise RuntimeError(
+                            "Guest reached a text login prompt instead of the Redro desktop; "
+                            f"OCR: {last_text[:600]!r}"
+                        )
                 elapsed = time.monotonic() - started
                 sample_interval = 3 if elapsed < 90 and not boot_enter_sent else 10
                 time.sleep(min(sample_interval, max(1, deadline - time.monotonic())))

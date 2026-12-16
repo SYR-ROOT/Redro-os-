@@ -43,6 +43,12 @@ class DesktopMarkerTests(unittest.TestCase):
             QEMU_TEST.has_redro_desktop_marker("Redro OS simple fast")
         )
 
+    def test_fedora_tty_login_is_detected_as_non_graphical_failure(self) -> None:
+        self.assertTrue(QEMU_TEST.has_text_login_prompt("Redro OS Core\n fedora login:"))
+
+    def test_unrelated_screen_is_not_a_tty_login_prompt(self) -> None:
+        self.assertFalse(QEMU_TEST.has_text_login_prompt("Welcome to Redro OS Core"))
+
     def test_uefi_menu_is_detected_for_enter_key(self) -> None:
         grub = """GRUB version 2.12
         Start Redro 0S Core 45

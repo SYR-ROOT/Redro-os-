@@ -120,8 +120,8 @@ google-noto-emoji-fonts
 %post
 set -eux
 systemctl enable NetworkManager
-install -d -m 0755 /etc/systemd/system/graphical.target.wants
-ln -sfn /usr/lib/systemd/system/sddm.service /etc/systemd/system/graphical.target.wants/sddm.service
+systemctl set-default graphical.target
+systemctl enable sddm.service
 useradd --create-home --groups wheel redro
 passwd -d redro
 install -d -m 0755 /etc/sddm.conf.d
