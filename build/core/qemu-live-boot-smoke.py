@@ -17,7 +17,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 EXPECTED_ISO_SIZE = 1_943_545_856
 EXPECTED_ISO_SHA256 = "fe05687a7cb72b46e7f00505bb8eab5569bc1d23d16aa48c51db52d1960df9ac"
@@ -122,6 +122,17 @@ def has_text_login_prompt(text: str) -> bool:
     return re.search(r"\b[\w.-]{1,64}\s+login\s*:", normalized) is not None
 
 
+def has_password_prompt(text: str) -> bool:
+    return re.search(r"\bpassword\s*:", normalize_ocr_text(text)) is not None
+
+
+def has_live_user_shell_prompt(text: str, username: str) -> bool:
+    pattern = re.compile(
+        rf"(?<![a-z0-9_.-]){re.escape(username.casefold())}(?:@[\w.-]+)?[^\n]*?(?:\$|#|>)\s*$"
+    )
+    return any(pattern.search(line.casefold()) for line in text.splitlines())
+
+
 def has_graphical_desktop_marker(text: str) -> bool:
     """Recognize the Redro wallpaper or a visible desktop panel clock/date."""
     if has_redro_desktop_marker(text):
@@ -215,6 +226,34 @@ def capture_console_text(qmp: QMPClient, tesseract: str, path: Path) -> str:
     return ocr.stdout
 
 
+def wait_for_console_condition(
+    qmp: QMPClient,
+    tesseract: str,
+    diagnostic_dir: Path,
+    screenshot_prefix: str,
+    condition: Callable[[str], bool],
+    *,
+    timeout_seconds: float,
+    poll_interval_seconds: float = 1.0,
+) -> dict[str, Any]:
+    """Poll guest VGA until OCR sees the expected TTY state or the deadline expires."""
+    deadline = time.monotonic() + timeout_seconds
+    screenshots: list[str] = []
+    attempt = 0
+    text = ""
+    while True:
+        screenshot = diagnostic_dir / f"{screenshot_prefix}-{attempt:02d}.ppm"
+        text = capture_console_text(qmp, tesseract, screenshot)
+        screenshots.append(str(screenshot))
+        if condition(text):
+            return {"matched": True, "ocr_text": text, "screenshots": screenshots}
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            return {"matched": False, "ocr_text": text, "screenshots": screenshots}
+        time.sleep(min(poll_interval_seconds, remaining))
+        attempt += 1
+
+
 def run_console_diagnostic(
     qmp: QMPClient,
     tesseract: str,
@@ -239,23 +278,59 @@ def collect_tty_diagnostics(
     tesseract: str,
     output_dir: Path,
 ) -> dict[str, Any]:
-    """Attempt the live login, verify it with `id`, then collect read-only service diagnostics."""
+    """Wait for the live TTY and shell before collecting read-only diagnostics."""
     diagnostic_dir = output_dir / "console-diagnostics"
     diagnostic_dir.mkdir(parents=True, exist_ok=True)
     report: dict[str, Any] = {"login_user": "redro", "screenshots": []}
 
+    login_state = wait_for_console_condition(
+        qmp,
+        tesseract,
+        diagnostic_dir,
+        "tty-login",
+        has_text_login_prompt,
+        timeout_seconds=20,
+    )
+    report["tty_login_prompt_detected"] = login_state["matched"]
+    report["tty_login_prompt_ocr"] = login_state["ocr_text"]
+    report["screenshots"].extend(login_state["screenshots"])
+    if not login_state["matched"]:
+        report["shell_prompt_visible"] = False
+        return report
+
     send_console_text(qmp, "redro")
     send_key(qmp, "ret")
-    time.sleep(2)
-    login_text = capture_console_text(qmp, tesseract, diagnostic_dir / "login-after-user.ppm")
-    if "password" in normalize_ocr_text(login_text):
-        send_key(qmp, "ret")  # The live redro account intentionally has an empty password.
-        time.sleep(2)
-        login_text = capture_console_text(qmp, tesseract, diagnostic_dir / "login-after-empty-password.ppm")
-    report["login_ocr"] = login_text
-    report["screenshots"].extend(
-        str(path) for path in sorted(diagnostic_dir.glob("login-*.ppm"))
+    login_state = wait_for_console_condition(
+        qmp,
+        tesseract,
+        diagnostic_dir,
+        "login-after-user",
+        lambda text: has_password_prompt(text) or has_live_user_shell_prompt(text, "redro"),
+        timeout_seconds=15,
     )
+    report["login_ocr"] = login_state["ocr_text"]
+    report["screenshots"].extend(login_state["screenshots"])
+    if has_password_prompt(login_state["ocr_text"]):
+        report["empty_password_prompt_seen"] = True
+        send_key(qmp, "ret")  # The live redro account intentionally has an empty password.
+        shell_state = wait_for_console_condition(
+            qmp,
+            tesseract,
+            diagnostic_dir,
+            "login-after-empty-password",
+            lambda text: has_live_user_shell_prompt(text, "redro"),
+            timeout_seconds=15,
+        )
+        report["screenshots"].extend(shell_state["screenshots"])
+    else:
+        shell_state = login_state
+    report["shell_prompt_visible"] = bool(
+        shell_state["matched"] and has_live_user_shell_prompt(shell_state["ocr_text"], "redro")
+    )
+    if not report["shell_prompt_visible"]:
+        report["post_login_ocr"] = shell_state["ocr_text"]
+        return report
+
     identity_result = run_console_diagnostic(
         qmp, tesseract, diagnostic_dir, 0, "id", "identity-probe"
     )
@@ -278,6 +353,7 @@ def collect_tty_diagnostics(
         "ls /usr/share/wayland-sessions",
         "ls /usr/share/xsessions",
         "cat /etc/sddm.conf.d/redro-autologin.conf",
+        "rpm -q plasma-desktop plasma-workspace plasma-workspace-x11 kwin sddm",
         "sudo -n journalctl -b -p err --no-pager -n 12",
     ]
     results: list[dict[str, str]] = []
