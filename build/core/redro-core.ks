@@ -36,6 +36,7 @@ sudo
 nano
 git
 vim-minimal
+dnf-automatic
 -@kde-apps
 %end
 
@@ -65,6 +66,22 @@ Based on Fedora Linux 45
 Desktop: KDE Plasma
 Build channel: Experimental
 EOF
+install -d -m 0755 /etc/dnf
+cat > /etc/dnf/automatic.conf <<'EOF'
+[commands]
+upgrade_type = security
+random_sleep = 360
+network_online_timeout = 60
+download_updates = yes
+apply_updates = yes
+
+[emitters]
+emit_via = motd
+
+[base]
+debuglevel = 1
+EOF
+systemctl enable dnf-automatic-install.timer
 %end
 
 %post --nochroot
