@@ -19,6 +19,8 @@ bootloader --timeout=5
 @kde-desktop-environment
 anaconda
 anaconda-tui
+sddm
+policycoreutils
 firefox
 xdg-utils
 curl
