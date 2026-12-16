@@ -14,27 +14,27 @@ on:
       source_run_id:
         description: GitHub Actions run ID for the Core ISO build
         required: true
-        default: "49712116867"
+        default: "49771068717"
         type: string
       source_commit:
         description: Exact Core source commit used by that build
         required: true
-        default: "b044de708f7c917a65937ebdc8c44a8d21ac7dc2"
+        default: "8fe5825d6e11dba072230e3936d68e4169defc9c"
         type: string
       source_artifact_name:
         description: Verified ISO artifact name from that build
         required: true
-        default: redro-os-core-iso-48
+        default: redro-os-core-iso-49
         type: string
       expected_iso_size:
         description: Exact ISO size in bytes
         required: true
-        default: "1943545856"
+        default: "1946269696"
         type: string
       expected_iso_sha256:
         description: Exact ISO SHA-256
         required: true
-        default: fe05687a7cb72b46e7f00505bb8eab5569bc1d23d16aa48c51db52d1960df9ac
+        default: 26e580b48bddba520a52107112e586d06dd7e2d81860061b5a53addde8fb14c9
         type: string
 
 permissions:
@@ -51,12 +51,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
-      SOURCE_RUN_ID: ${{ inputs.source_run_id || '49712116867' }}
-      SOURCE_COMMIT: ${{ inputs.source_commit || 'b044de708f7c917a65937ebdc8c44a8d21ac7dc2' }}
+      SOURCE_RUN_ID: ${{ inputs.source_run_id || '49771068717' }}
+      SOURCE_COMMIT: ${{ inputs.source_commit || '8fe5825d6e11dba072230e3936d68e4169defc9c' }}
       SOURCE_BRANCH: "work/core-iso-build"
-      SOURCE_ARTIFACT_NAME: ${{ inputs.source_artifact_name || 'redro-os-core-iso-48' }}
-      EXPECTED_ISO_SIZE: ${{ inputs.expected_iso_size || '1943545856' }}
-      EXPECTED_ISO_SHA256: ${{ inputs.expected_iso_sha256 || 'fe05687a7cb72b46e7f00505bb8eab5569bc1d23d16aa48c51db52d1960df9ac' }}
+      SOURCE_ARTIFACT_NAME: ${{ inputs.source_artifact_name || 'redro-os-core-iso-49' }}
+      EXPECTED_ISO_SIZE: ${{ inputs.expected_iso_size || '1946269696' }}
+      EXPECTED_ISO_SHA256: ${{ inputs.expected_iso_sha256 || '26e580b48bddba520a52107112e586d06dd7e2d81860061b5a53addde8fb14c9' }}
     steps:
       - name: Checkout Core test script
         uses: actions/checkout@v4
