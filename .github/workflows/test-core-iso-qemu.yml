@@ -115,6 +115,8 @@ jobs:
           df -h
 
       - name: Boot with legacy BIOS (no guest hard disk or network)
+        id: bios_boot
+        continue-on-error: true
         run: |
           set -Eeuo pipefail
           python3 core-source/build/core/qemu-live-boot-smoke.py \
@@ -124,6 +126,8 @@ jobs:
             --timeout-seconds 1200
 
       - name: Boot with UEFI (disposable OVMF variables; no guest hard disk or network)
+        id: uefi_boot
+        continue-on-error: true
         run: |
           set -Eeuo pipefail
           python3 core-source/build/core/qemu-live-boot-smoke.py \
@@ -142,3 +146,13 @@ jobs:
           path: ${{ runner.temp }}/redro-qemu-results/
           if-no-files-found: warn
           retention-days: 30
+
+      - name: Require desktop boot in both firmware modes
+        if: always()
+        env:
+          BIOS_OUTCOME: ${{ steps.bios_boot.outcome }}
+          UEFI_OUTCOME: ${{ steps.uefi_boot.outcome }}
+        run: |
+          set -Eeuo pipefail
+          printf 'BIOS desktop gate: %s\nUEFI desktop gate: %s\n' "$BIOS_OUTCOME" "$UEFI_OUTCOME"
+          [[ "$BIOS_OUTCOME" == "success" && "$UEFI_OUTCOME" == "success" ]]
