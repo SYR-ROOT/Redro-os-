@@ -21,33 +21,38 @@ Both editions are native Linux systems. Redro does not modify or redistribute Wi
 - Preserve upstream licenses, copyright notices, trademarks, and attribution.
 - Never claim compatibility, performance, build success, or release readiness without test evidence.
 
-## Current engineering focus
+## Current engineering status
 
-**Priority 1: produce a verified Redro OS Core ISO.** The Fedora 45 + KDE build has generated an ISO in CI, but the latest recorded image was 4,285,315,072 bytes (4.285 GB), above the strict 2,000,000,000-byte release ceiling. The latest build also exited with code 5 during post-build validation. It is not a release and has not passed VM boot or installation testing.
+**Core ISO 49 is available as an experimental prerelease. It is not a stable or installation-approved release.**
 
-The active Core build work is on the `work/core-iso-build` branch. Relevant open work includes:
-- [PR #5 — Core ISO output-path correction and Lorax diagnostics](https://github.com/mhamedshasho/Redro-os-/pull/5)
-- [PR #2 — strict ISO size ceiling below 2 GB](https://github.com/mhamedshasho/Redro-os-/pull/2)
-- [PR #3 — AI-agent and contributor documentation](https://github.com/mhamedshasho/Redro-os-/pull/3)
-- [Issue #4 — Core ISO build investigation](https://github.com/mhamedshasho/Redro-os-/issues/4)
+- Base: Fedora Linux 45, KDE Plasma, x86_64.
+- ISO size: 1,946,269,696 bytes (1.946270 decimal GB), below the strict 2,000,000,000-byte ceiling.
+- SHA-256: `26e580b48bddba520a52107112e586d06dd7e2d81860061b5a53addde8fb14c9`.
+- Build: [GitHub Actions Build #49](https://github.com/mhamedshasho/Redro-os-/actions/runs/49771068717).
+- Release: [Redro OS Core ISO 49 (Experimental)](https://github.com/mhamedshasho/Redro-os-/releases/tag/redro-core-iso-49).
+- The release includes the ISO, a BitTorrent `.torrent` file, and SHA-256 checksum files.
+- Automated ISO structure, size, kernel/initramfs, BIOS/UEFI boot-entry, and UEFI loader checks passed.
 
-Read [AGENTS.md](AGENTS.md) and [MANUS_HANDOFF.txt](MANUS_HANDOFF.txt) before making changes. They identify the correct branches, known failures, current priorities, and owner authorization.
+### Open validation gates
+
+Graphical boot reliability is not yet established. QEMU runs against the earlier ISO 48 have produced conflicting results: some runs detected KDE, while another reached a text login prompt in both BIOS and UEFI. The latest diagnostic rerun is investigating SDDM/Wayland session startup. ISO 49 has not yet passed its own QEMU desktop test.
+
+Anaconda installation, permanent-user security, installed-system updates, physical hardware compatibility, and Core Light validation remain unverified. Do not install this experimental image on a disk containing important data. Use a disposable virtual machine and virtual disk only.
+
+A subsequent Core build is in progress with the Redro terminal ASCII logo and system-information display. Its result and size have not yet been verified.
 
 ## ISO size requirement
 
-The current release requirement is **strictly below 2,000,000,000 bytes** (decimal 2 GB). An ISO of exactly 2,000,000,000 bytes fails. Do not remove essential firmware, drivers, security updates, accessibility, network support, or boot support merely to meet the ceiling. Record exact byte size and SHA-256 for every candidate. If the limit cannot be met responsibly, report the measured result and trade-offs.
+The release ceiling is **strictly below 2,000,000,000 bytes** (decimal 2 GB). An ISO at or above that value fails. Do not remove essential firmware, drivers, security, accessibility, network, installer, SELinux, firewall, or boot support merely to meet the limit. See [docs/ISO_SIZE_BUDGET.md](docs/ISO_SIZE_BUDGET.md).
 
 ## Updates
 
-- Core follows Fedora's official repositories and supported update mechanisms.
-- Core Light follows Debian's official repositories and supported update mechanisms.
-- Do not replace either distribution's package manager or mix their repositories.
-- Clearly communicate when updates require a reboot.
+Core follows Fedora's supported repositories and update mechanisms. Core Light follows Debian's supported repositories and update mechanisms. Never mix the distributions' package repositories.
 
-## Safety and release policy
+## Safety
 
-Do not install an experimental ISO on a computer containing important data. Test boot and installation in disposable virtual machines first. Verify the installer target disk, permanent-user creation, password and privilege policy, reboot, and updates. Live-session autologin or passwordless sudo must never silently become the installed system's security policy.
+Test experimental ISOs in disposable virtual machines. Verify the installer target, permanent-user creation, password/sudo policy, reboot, and updates. Live-session autologin and passwordless sudo must not leak into the installed system.
 
-## Licensing and attribution
+## Licensing
 
-Review licensing and attribution for every included application and asset before distribution. Redro branding must not imply that upstream software was authored by Redro.
+Review licenses and attribution for every application and asset before distribution.
