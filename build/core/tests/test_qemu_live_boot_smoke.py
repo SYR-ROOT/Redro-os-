@@ -111,6 +111,21 @@ class DesktopMarkerTests(unittest.TestCase):
             )
         )
 
+    def test_password_prompt_is_detected(self) -> None:
+        self.assertTrue(QEMU_TEST.has_password_prompt("Password:"))
+        self.assertFalse(QEMU_TEST.has_password_prompt("fedora login:"))
+
+    def test_live_user_shell_prompt_requires_expected_user_and_prompt_marker(self) -> None:
+        self.assertTrue(
+            QEMU_TEST.has_live_user_shell_prompt("[redro@localhost-live ~]$", "redro")
+        )
+        self.assertFalse(
+            QEMU_TEST.has_live_user_shell_prompt("fedora login: redro", "redro")
+        )
+        self.assertFalse(
+            QEMU_TEST.has_live_user_shell_prompt("[fedora@localhost-live ~]$", "redro")
+        )
+
     def test_grub_selection_moves_to_first_entry_then_enters(self) -> None:
         class FakeQMP:
             def __init__(self) -> None:
@@ -196,6 +211,7 @@ class ConsoleDiagnosticInputTests(unittest.TestCase):
             "ls /usr/share/wayland-sessions",
             "ls /usr/share/xsessions",
             "cat /etc/sddm.conf.d/redro-autologin.conf",
+            "rpm -q plasma-desktop plasma-workspace plasma-workspace-x11 kwin sddm",
             "sudo -n journalctl -b -p err --no-pager -n 12",
         ]
         with patch.object(QEMU_TEST.time, "sleep"):
@@ -229,6 +245,66 @@ class ConsoleDiagnosticInputTests(unittest.TestCase):
         )
         sleep.assert_called_once_with(3)
         self.assertEqual(result["ocr_text"], "active")
+
+    def test_tty_diagnostics_do_not_type_username_before_login_prompt(self) -> None:
+        fake_qmp = self.FakeQMP()
+        state = {"matched": False, "ocr_text": "KDE desktop", "screenshots": []}
+        with (
+            patch.object(QEMU_TEST, "wait_for_console_condition", return_value=state),
+            patch.object(QEMU_TEST, "send_console_text") as send_text,
+            patch.object(QEMU_TEST, "run_console_diagnostic") as run_diagnostic,
+        ):
+            report = QEMU_TEST.collect_tty_diagnostics(
+                fake_qmp, "tesseract", Path("/tmp/redro-test-diagnostics")
+            )
+
+        self.assertFalse(report["tty_login_prompt_detected"])
+        self.assertFalse(report["shell_prompt_visible"])
+        send_text.assert_not_called()
+        run_diagnostic.assert_not_called()
+
+    def test_tty_diagnostics_do_not_run_commands_before_shell_prompt(self) -> None:
+        fake_qmp = self.FakeQMP()
+        states = [
+            {"matched": True, "ocr_text": "fedora login:", "screenshots": []},
+            {"matched": False, "ocr_text": "fedora login:", "screenshots": []},
+        ]
+        with (
+            patch.object(QEMU_TEST, "wait_for_console_condition", side_effect=states),
+            patch.object(QEMU_TEST, "send_console_text") as send_text,
+            patch.object(QEMU_TEST, "run_console_diagnostic") as run_diagnostic,
+        ):
+            report = QEMU_TEST.collect_tty_diagnostics(
+                fake_qmp, "tesseract", Path("/tmp/redro-test-diagnostics")
+            )
+
+        self.assertTrue(report["tty_login_prompt_detected"])
+        self.assertFalse(report["shell_prompt_visible"])
+        send_text.assert_called_once_with(fake_qmp, "redro")
+        self.assertEqual(fake_qmp.commands, ["sendkey ret 50"])
+        run_diagnostic.assert_not_called()
+
+    def test_tty_diagnostics_submit_empty_password_only_after_password_prompt(self) -> None:
+        fake_qmp = self.FakeQMP()
+        states = [
+            {"matched": True, "ocr_text": "fedora login:", "screenshots": []},
+            {"matched": True, "ocr_text": "Password:", "screenshots": []},
+            {"matched": False, "ocr_text": "fedora login:", "screenshots": []},
+        ]
+        with (
+            patch.object(QEMU_TEST, "wait_for_console_condition", side_effect=states),
+            patch.object(QEMU_TEST, "send_console_text") as send_text,
+            patch.object(QEMU_TEST, "run_console_diagnostic") as run_diagnostic,
+        ):
+            report = QEMU_TEST.collect_tty_diagnostics(
+                fake_qmp, "tesseract", Path("/tmp/redro-test-diagnostics")
+            )
+
+        self.assertTrue(report["empty_password_prompt_seen"])
+        self.assertFalse(report["shell_prompt_visible"])
+        send_text.assert_called_once_with(fake_qmp, "redro")
+        self.assertEqual(fake_qmp.commands, ["sendkey ret 50", "sendkey ret 50"])
+        run_diagnostic.assert_not_called()
 
 
 if __name__ == "__main__":
