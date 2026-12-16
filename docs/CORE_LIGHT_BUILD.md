@@ -32,3 +32,13 @@ These settings provide ongoing security updates after installation; they do not 
 Run the **Build Redro OS Core Light ISO** GitHub Actions workflow on branch `core-light/debian-xfce`. A successful run uploads the ISO, SHA-256 checksum, and build report as a 14-day workflow artifact.
 
 A successful build alone does not establish hardware compatibility. Test BIOS/UEFI boot, installer, networking, audio, graphics, storage, and package updates before publishing a stable release.
+
+## Redro Core Light desktop identity and low-memory profile
+
+The XFCE desktop uses the Redro-Classic dark charcoal theme with restrained red accents, a custom Redro Core Light wallpaper, a compact 32-pixel panel, and small system fonts. The greeter uses the same visual identity. Default XFCE settings disable window compositing, shadows, and animation-heavy effects to reduce graphics and memory overhead. Defaults are installed through `/etc/skel` for newly created users.
+
+The system includes `zram-tools`, configured for zstd-compressed RAM swap at 25 percent of physical memory, with high swap priority. This can reduce memory pressure on low-RAM machines, at the cost of some CPU time when memory is compressed. It does not replace physical RAM.
+
+The design target includes older standard-definition displays such as 1024x768 and common 1366x768 laptop panels. The wallpaper is authored at 1024x768 and scales to other resolutions.
+
+The low-memory profile avoids adding heavyweight desktop effects or large desktop suites. Hardware compatibility and actual idle RAM usage must be measured on real machines before publishing performance claims.
