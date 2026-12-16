@@ -1,6 +1,12 @@
 name: Redro Core QEMU live boot smoke test
 
 on:
+  push:
+    branches:
+      - work/core-iso-build
+    paths:
+      - 'build/core/qemu-live-boot-smoke.py'
+      - 'build/core/tests/test_qemu_live_boot_smoke.py'
   workflow_dispatch:
     inputs:
       source_run_id:
