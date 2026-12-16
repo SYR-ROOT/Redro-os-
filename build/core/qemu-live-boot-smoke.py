@@ -215,7 +215,7 @@ def capture_console_text(qmp: QMPClient, tesseract: str, path: Path) -> str:
     if not path.is_file() or path.stat().st_size == 0:
         return ""
     ocr = subprocess.run(
-        [tesseract, str(path), "stdout", "--psm", "11"],
+        [tesseract, str(path), "stdout", "--psm", "6"],
         check=True,
         capture_output=True,
         text=True,
