@@ -1,41 +1,49 @@
 # Redro OS
 
-Redro OS is a beginner-friendly Linux desktop distribution project designed to make the transition from Windows straightforward.
+Redro OS is a beginner-friendly Linux desktop project designed to make the transition from Windows straightforward. It customizes established Linux distributions and mature desktop applications with a consistent Redro identity and familiar workflows.
 
-## Editions
+## Official editions
 
-| Edition | Base | Desktop | Focus |
+| Edition | Base distribution | Desktop environment | Focus |
 |---|---|---|---|
 | Redro OS Core | Fedora Linux 45 | KDE Plasma | Full-featured everyday desktop |
 | Redro OS Core Light | Debian GNU/Linux | XFCE | Lower-overhead desktop |
 
-The editions use separate upstream package ecosystems. Redro customizes package selection, branding, defaults, live-session behavior, installer integration, and future Redro utilities. It does not maintain an independent kernel or package manager.
+Both editions are native Linux systems. Redro does not modify or redistribute Windows. Windows application compatibility is not guaranteed.
 
-## Product principles
+## Project direction
 
-- Familiar desktop workflows with graphical tools for routine tasks.
-- Mature upstream applications and official distribution repositories.
-- Redro identity: charcoal/black surfaces, red accents, approved logo and wallpapers.
-- Arabic-friendly UX and RTL readiness where practical.
-- Preserve upstream licenses, notices, trademarks, and attribution.
-- Keep security updates, firmware, drivers, accessibility, and supported boot paths.
-- Never claim compatibility or release readiness without test evidence.
+- Keep both editions independent and based on their upstream package ecosystems.
+- Use mature upstream applications wherever possible.
+- Keep routine desktop tasks accessible through graphical interfaces.
+- Apply the Redro visual identity: charcoal/black surfaces, Redro-red accents, approved logo and wallpapers.
+- Build an Arabic-friendly experience, with RTL support where appropriate and clear English fallback.
+- Preserve upstream licenses, copyright notices, trademarks, and attribution.
+- Never claim compatibility, performance, build success, or release readiness without test evidence.
 
 ## Current engineering status
 
-**Immediate priority: finish a verified Redro OS Core ISO.** Read [AGENTS.md](AGENTS.md), [MANUS_HANDOFF.txt](MANUS_HANDOFF.txt), and the canonical agent handoff files on the default branch before changing code.
+**Core ISO 49 is available as an experimental prerelease. It is not a stable or installation-approved release.**
 
-The latest recorded CI Build #31 generated a top-level ISO, proving the output-path correction works, but the image measured 4,285,315,072 bytes (4.285 GB) and the job exited with code 5 during/after post-build validation. It was not published as a successful ISO artifact and has not passed VM boot or installation tests.
+- Base: Fedora Linux 45, KDE Plasma, x86_64.
+- ISO size: 1,946,269,696 bytes (1.946270 decimal GB), below the strict 2,000,000,000-byte ceiling.
+- SHA-256: `26e580b48bddba520a52107112e586d06dd7e2d81860061b5a53addde8fb14c9`.
+- Build: [GitHub Actions Build #49](https://github.com/mhamedshasho/Redro-os-/actions/runs/49771068717).
+- Release: [Redro OS Core ISO 49 (Experimental)](https://github.com/mhamedshasho/Redro-os-/releases/tag/redro-core-iso-49).
+- The release includes the ISO, a BitTorrent `.torrent` file, and SHA-256 checksum files.
+- Automated ISO structure, size, kernel/initramfs, BIOS/UEFI boot-entry, and UEFI loader checks passed.
 
-- [PR #5 — output-path fix and Lorax diagnostics](https://github.com/mhamedshasho/Redro-os-/pull/5)
-- [PR #2 — strict size limit below 2 GB](https://github.com/mhamedshasho/Redro-os-/pull/2)
-- [PR #3 — contributor and AI-agent documentation](https://github.com/mhamedshasho/Redro-os-/pull/3)
-- [Issue #4 — Core ISO build investigation](https://github.com/mhamedshasho/Redro-os-/issues/4)
-- [Build #31 logs and diagnostics](https://github.com/mhamedshasho/Redro-os-/actions/runs/49550321924)
+### Open validation gates
+
+Graphical boot reliability is not yet established. QEMU runs against the earlier ISO 48 have produced conflicting results: some runs detected KDE, while another reached a text login prompt in both BIOS and UEFI. The latest diagnostic rerun is investigating SDDM/Wayland session startup. ISO 49 has not yet passed its own QEMU desktop test.
+
+Anaconda installation, permanent-user security, installed-system updates, physical hardware compatibility, and Core Light validation remain unverified. Do not install this experimental image on a disk containing important data. Use a disposable virtual machine and virtual disk only.
+
+A subsequent Core build is in progress with the Redro terminal ASCII logo and system-information display. Its result and size have not yet been verified.
 
 ## ISO size requirement
 
-The current ceiling is **strictly below 2,000,000,000 bytes** (decimal 2 GB). An ISO at or above that value fails. Do not remove essential firmware, drivers, security, accessibility, network, installer, or boot support merely to meet the limit. See [docs/ISO_SIZE_BUDGET.md](docs/ISO_SIZE_BUDGET.md).
+The release ceiling is **strictly below 2,000,000,000 bytes** (decimal 2 GB). An ISO at or above that value fails. Do not remove essential firmware, drivers, security, accessibility, network, installer, SELinux, firewall, or boot support merely to meet the limit. See [docs/ISO_SIZE_BUDGET.md](docs/ISO_SIZE_BUDGET.md).
 
 ## Updates
 
@@ -43,7 +51,7 @@ Core follows Fedora's supported repositories and update mechanisms. Core Light f
 
 ## Safety
 
-Test experimental ISOs in disposable virtual machines. Do not install on a computer containing important data. Verify the installer target, permanent-user creation, password/sudo policy, reboot, and updates. Live-session autologin and passwordless sudo must not leak into the installed system.
+Test experimental ISOs in disposable virtual machines. Verify the installer target, permanent-user creation, password/sudo policy, reboot, and updates. Live-session autologin and passwordless sudo must not leak into the installed system.
 
 ## Licensing
 
