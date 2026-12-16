@@ -126,6 +126,11 @@ class DesktopMarkerTests(unittest.TestCase):
             QEMU_TEST.has_live_user_shell_prompt("[fedora@localhost-live ~]$", "redro")
         )
 
+    def test_live_user_shell_prompt_accepts_tesseract_block_ocr_of_fedora_prompt(self) -> None:
+        self.assertTrue(
+            QEMU_TEST.has_live_user_shell_prompt("(redrogfedora ~]$ Bl", "redro")
+        )
+
     def test_grub_selection_moves_to_first_entry_then_enters(self) -> None:
         class FakeQMP:
             def __init__(self) -> None:
