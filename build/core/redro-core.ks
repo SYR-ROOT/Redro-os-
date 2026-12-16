@@ -59,8 +59,6 @@ chmod 0440 /etc/sudoers.d/90-redro-live
 install -d -m 0755 /etc/skel/Pictures/Redro
 install -d -m 0755 /usr/share/backgrounds/redro
 install -d -m 0755 /usr/share/redro/showcase
-install -D -m 0755 /workspace/build/core/redro-teldrive /usr/local/bin/redro-teldrive
-install -D -m 0644 /workspace/build/core/redro-teldrive.desktop /usr/share/applications/redro-teldrive.desktop
 cat > /etc/redro-release <<'EOF'
 Redro OS Core
 Based on Fedora Linux 45
@@ -71,6 +69,8 @@ EOF
 
 %post --nochroot
 set -eux
+install -D -m 0755 "/workspace/build/core/redro-teldrive" "$INSTALL_ROOT/usr/local/bin/redro-teldrive"
+install -D -m 0644 "/workspace/build/core/redro-teldrive.desktop" "$INSTALL_ROOT/usr/share/applications/redro-teldrive.desktop"
 install -D -m 0644 "/workspace/assets/images/logo for start.png" "$INSTALL_ROOT/usr/share/pixmaps/redro-logo.png"
 install -D -m 0644 "/workspace/assets/images/wallpaper 1.png" "$INSTALL_ROOT/usr/share/backgrounds/redro/wallpaper-1.png"
 install -D -m 0644 "/workspace/assets/images/wallpaper 2.png" "$INSTALL_ROOT/usr/share/backgrounds/redro/wallpaper-2.png"
