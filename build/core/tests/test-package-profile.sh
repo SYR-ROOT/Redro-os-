@@ -90,6 +90,7 @@ for required in \
   speech-dispatcher \
   espeak-ng \
   plasma-discover \
+  plasma-systemsettings \
   plasma-discover-notifier \
   qt6-qtpdf \
   PackageKit \
@@ -132,6 +133,8 @@ grep -Fxq 'systemctl enable sddm.service' "$KS" || { echo 'Core must enable its 
 for shell_file in \
   "$TEST_DIR/../desktop/redro-installer.sh" \
   "$TEST_DIR/../desktop/redro-welcome.sh" \
+  "$TEST_DIR/../desktop/redro-control-center.sh" \
+  "$TEST_DIR/../desktop/redro-update-center.sh" \
   "$TEST_DIR/../desktop/redro-apply-default-wallpaper.sh"; do
   bash -n "$shell_file" || { echo "Invalid Redro desktop shell script: $shell_file" >&2; exit 1; }
 done
@@ -139,15 +142,23 @@ done
 for desktop_file in \
   "$TEST_DIR/../desktop/redro-installer.sh" \
   "$TEST_DIR/../desktop/redro-welcome.sh" \
+  "$TEST_DIR/../desktop/redro-control-center.sh" \
+  "$TEST_DIR/../desktop/redro-update-center.sh" \
   "$TEST_DIR/../desktop/redro-apply-default-wallpaper.sh" \
   "$TEST_DIR/../desktop/redro-installer.desktop" \
   "$TEST_DIR/../desktop/redro-welcome.desktop" \
+  "$TEST_DIR/../desktop/redro-control-center.desktop" \
+  "$TEST_DIR/../desktop/redro-update-center.desktop" \
   "$TEST_DIR/../desktop/redro-welcome-autostart.desktop" \
   "$TEST_DIR/../desktop/redro-wallpaper-autostart.desktop"; do
   [[ -s "$desktop_file" ]] || { echo "Missing Redro desktop integration file: $desktop_file" >&2; exit 1; }
 done
 
+grep -Fq 'redro-control-center.sh' "$KS" || { echo 'Kickstart must install the Redro Control Center launcher.' >&2; exit 1; }
+grep -Fq 'redro-update-center.sh' "$KS" || { echo 'Kickstart must install the Redro Update Center launcher.' >&2; exit 1; }
 grep -Fq 'redro-installer.sh' "$KS" || { echo 'Kickstart must install the Redro installer launcher.' >&2; exit 1; }
+grep -Fq 'redro-control-center.desktop' "$KS" || { echo 'Kickstart must expose Redro Control Center in the application menu.' >&2; exit 1; }
+grep -Fq 'redro-update-center.desktop' "$KS" || { echo 'Kickstart must expose Redro Update Center in the application menu.' >&2; exit 1; }
 grep -Fq 'redro-welcome.sh' "$KS" || { echo 'Kickstart must install the Redro welcome app.' >&2; exit 1; }
 grep -Fq 'redro-apply-default-wallpaper.sh' "$KS" || { echo 'Kickstart must install the Redro wallpaper initializer.' >&2; exit 1; }
 grep -Fq 'plymouth-set-default-theme -R spinner' "$KS" || { echo 'Kickstart must rebuild the initramfs with the Redro Plymouth watermark.' >&2; exit 1; }
