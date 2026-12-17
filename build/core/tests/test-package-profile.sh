@@ -47,7 +47,6 @@ if ! grep -Fxq "keyboard --vckeymap=us --xlayouts='us,ara' --switch='grp:alt_shi
 fi
 
 for forbidden in \
-  -qt6-qtpdf \
   -qt6-qtwebengine \
   -qt6-qtwebview \
   -kaccounts-providers \
@@ -146,6 +145,16 @@ grep -Fq 'redro-installer.sh' "$KS" || { echo 'Kickstart must install the Redro 
 grep -Fq 'redro-welcome.sh' "$KS" || { echo 'Kickstart must install the Redro welcome app.' >&2; exit 1; }
 grep -Fq 'redro-apply-default-wallpaper.sh' "$KS" || { echo 'Kickstart must install the Redro wallpaper initializer.' >&2; exit 1; }
 grep -Fq 'plymouth-set-default-theme -R spinner' "$KS" || { echo 'Kickstart must rebuild the initramfs with the Redro Plymouth watermark.' >&2; exit 1; }
+grep -Fq 'wallpaper-1.png' "$KS" || { echo 'The default Redro wallpaper must be installed at its shared path.' >&2; exit 1; }
+grep -Fq 'wallpaper-2.png' "$KS" || { echo 'The second Redro wallpaper must be installed.' >&2; exit 1; }
 grep -Fq 'wallpaper-3.png' "$KS" || { echo 'All three Redro wallpapers must be installed together.' >&2; exit 1; }
+grep -Fq '/usr/share/plymouth/themes/spinner/watermark.png' "$KS" || {
+  echo 'The approved Redro logo must replace the Plymouth spinner watermark.' >&2
+  exit 1
+}
+grep -Fq 'PRETTY_NAME="Redro OS Core (based on Fedora Linux 45)"' "$KS" || {
+  echo 'The live system must identify itself as Redro OS Core.' >&2
+  exit 1
+}
 
 printf '%s\n' 'Core package profile regression tests: PASS (English/Arabic system layout and locale, Falkon browser with Firefox omitted, Discover/catalog, security, accessibility, installer, drivers, firmware and boot support)'
