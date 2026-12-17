@@ -119,3 +119,14 @@ Run #77 / ID `50095415986` failed during Anaconda software selection before imag
 The Kickstart explicitly excluded both `f45-backgrounds-base` and `f45-backgrounds-kde`, so Anaconda could not resolve the desktop. Those exclusions have been removed. The target package validator now requires both dependency packages, and the package-profile regression test rejects reintroducing either exclusion.
 
 The Redro wallpapers remain installed under `/usr/share/backgrounds/redro/` and are selected as the default. Fedora's background packages remain only because Fedora's SDDM and Plasma packages require them; their presence must not be confused with the default Redro desktop branding. No new ISO build was started for this correction.
+
+
+## Redro desktop utilities
+
+The application menu now exposes four Redro-branded entry points:
+- **Welcome to Redro OS** — first-login orientation with an install-or-explore choice.
+- **Install Redro OS** — launches Fedora's supported Anaconda live-install path.
+- **Redro Control Center** — opens KDE System Settings, reusing the native settings modules.
+- **Redro Update Center** — opens KDE Discover's update mode, which uses Fedora's package/update backend.
+
+These are native KDE desktop entries and small shell launchers, not HTML pages or a replacement desktop shell. The Control Center and Update Center depend on the existing `plasma-systemsettings` and `plasma-discover` packages. Their actual menu visibility and launch behavior still require a fresh live-session test.
