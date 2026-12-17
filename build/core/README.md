@@ -108,3 +108,14 @@ The QEMU workflow is also manual-only. It requires the exact successful build ru
 The latest source work adds checks that the approved Redro logo and all three wallpapers exist and are referenced by Kickstart, checks the Redro Plymouth watermark and system identity, and tests that QEMU requires an explicit artifact identity. These are source-level checks; they do not prove the live desktop or installer works.
 
 An earlier build run #77 (ID `50095415986`) had already started before the manual-only workflow policy was committed. It targets an older commit and is not the final consolidated build. Do not dispatch another ISO build until implementation is complete.
+
+
+## Fedora desktop dependency resolution finding — Run #77
+
+Run #77 / ID `50095415986` failed during Anaconda software selection before image composition. The package solver identified two excluded dependency chains:
+- `sddm` requires `desktop-backgrounds-compat`, which requires `f45-backgrounds-base`.
+- `plasma-workspace` requires `kde-settings-plasma`, which requires `system-backgrounds-kde`, provided by `desktop-backgrounds-kde`, which requires `f45-backgrounds-kde`.
+
+The Kickstart explicitly excluded both `f45-backgrounds-base` and `f45-backgrounds-kde`, so Anaconda could not resolve the desktop. Those exclusions have been removed. The target package validator now requires both dependency packages, and the package-profile regression test rejects reintroducing either exclusion.
+
+The Redro wallpapers remain installed under `/usr/share/backgrounds/redro/` and are selected as the default. Fedora's background packages remain only because Fedora's SDDM and Plasma packages require them; their presence must not be confused with the default Redro desktop branding. No new ISO build was started for this correction.
