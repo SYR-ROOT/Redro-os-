@@ -159,6 +159,22 @@ grep -Fq 'redro-update-center.sh' "$KS" || { echo 'Kickstart must install the Re
 grep -Fq 'redro-installer.sh' "$KS" || { echo 'Kickstart must install the Redro installer launcher.' >&2; exit 1; }
 grep -Fq 'redro-control-center.desktop' "$KS" || { echo 'Kickstart must expose Redro Control Center in the application menu.' >&2; exit 1; }
 grep -Fq 'redro-update-center.desktop' "$KS" || { echo 'Kickstart must expose Redro Update Center in the application menu.' >&2; exit 1; }
+grep -Fxq 'Name=Redro Control Center' "$TEST_DIR/../desktop/redro-control-center.desktop" || {
+  echo 'Redro Control Center desktop entry has the wrong application name.' >&2
+  exit 1
+}
+grep -Fxq 'Exec=/usr/local/bin/redro-control-center' "$TEST_DIR/../desktop/redro-control-center.desktop" || {
+  echo 'Redro Control Center desktop entry does not launch its native wrapper.' >&2
+  exit 1
+}
+grep -Fxq 'Name=Redro Update Center' "$TEST_DIR/../desktop/redro-update-center.desktop" || {
+  echo 'Redro Update Center desktop entry has the wrong application name.' >&2
+  exit 1
+}
+grep -Fxq 'Exec=/usr/local/bin/redro-update-center' "$TEST_DIR/../desktop/redro-update-center.desktop" || {
+  echo 'Redro Update Center desktop entry does not launch its native wrapper.' >&2
+  exit 1
+}
 grep -Fq 'redro-welcome.sh' "$KS" || { echo 'Kickstart must install the Redro welcome app.' >&2; exit 1; }
 grep -Fq 'redro-apply-default-wallpaper.sh' "$KS" || { echo 'Kickstart must install the Redro wallpaper initializer.' >&2; exit 1; }
 grep -Fq 'plymouth-set-default-theme -R spinner' "$KS" || { echo 'Kickstart must rebuild the initramfs with the Redro Plymouth watermark.' >&2; exit 1; }
