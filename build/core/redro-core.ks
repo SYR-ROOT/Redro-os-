@@ -210,7 +210,7 @@ ColorScheme=Redro
 AccentColor=190,20,45
 
 [Icons]
-Theme=breeze-dark
+Theme=Redro
 
 [KDE]
 widgetStyle=Breeze
@@ -321,6 +321,26 @@ install -D -m 0644 "/workspace/assets/images/logo for start.png" "$INSTALL_ROOT/
 install -D -m 0644 "/workspace/assets/images/logo for start.png" "$INSTALL_ROOT/usr/share/icons/hicolor/256x256/apps/redro-logo.png"
 install -D -m 0644 "/workspace/assets/images/logo for start.png" "$INSTALL_ROOT/usr/share/icons/hicolor/256x256/apps/start-here-kde.png"
 install -D -m 0644 "/workspace/assets/images/logo for start.png" "$INSTALL_ROOT/usr/share/icons/hicolor/256x256/apps/start-here.png"
+install -D -m 0644 "/workspace/assets/images/logo for start.png" "$INSTALL_ROOT/usr/share/icons/Redro/48/apps/start-here-kde.png"
+install -D -m 0644 "/workspace/assets/images/logo for start.png" "$INSTALL_ROOT/usr/share/icons/Redro/48/apps/start-here.png"
+install -D -m 0644 "/workspace/assets/images/logo for start.png" "$INSTALL_ROOT/usr/share/icons/Redro/256/apps/redro-logo.png"
+cat > "$INSTALL_ROOT/usr/share/icons/Redro/index.theme" <<'EOF'
+[Icon Theme]
+Name=Redro
+Comment=Redro OS icon overrides with Breeze Dark fallback
+Inherits=breeze-dark,hicolor
+Directories=48/apps,256/apps
+
+[48/apps]
+Size=48
+Context=Applications
+Type=Fixed
+
+[256/apps]
+Size=256
+Context=Applications
+Type=Fixed
+EOF
 install -D -m 0644 "/workspace/assets/images/wallpaper 1.png" "$INSTALL_ROOT/usr/share/backgrounds/redro/wallpaper-1.png"
 install -D -m 0644 "/workspace/assets/images/wallpaper 2.png" "$INSTALL_ROOT/usr/share/backgrounds/redro/wallpaper-2.png"
 install -D -m 0644 "/workspace/assets/images/wallpaper 3.png" "$INSTALL_ROOT/usr/share/backgrounds/redro/wallpaper-3.png"
