@@ -1,23 +1,8 @@
 name: Build Redro OS Core ISO
 
+# ISO builds are manual-only. Finish the full source implementation and static
+# validation before dispatching one consolidated build.
 on:
-  push:
-    branches:
-      - core/fedora-kde
-      - work/core-iso-build
-    paths:
-      - ".github/workflows/build-core-iso.yml"
-      - "build/core/build-iso.sh"
-      - "build/core/capture-target-rpm-inventory.sh"
-      - "build/core/validate-target-package-requirements.sh"
-      - "build/core/redro-core.ks"
-      - "build/core/desktop/**"
-      - "build/core/validate-iso.sh"
-      - "build/core/tests/test-capture-target-rpm-inventory.sh"
-      - "build/core/tests/test-package-profile.sh"
-      - "build/core/tests/test-target-package-requirements.sh"
-      - "build/core/tests/test-validate-iso.sh"
-      - "assets/images/**"
   workflow_dispatch:
 
 permissions:
