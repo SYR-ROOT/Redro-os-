@@ -209,10 +209,11 @@ class ConsoleDiagnosticInputTests(unittest.TestCase):
         fake_qmp = self.FakeQMP()
         commands = [
             "systemctl get-default",
-            "sudo -n systemctl is-active sddm",
-            "sudo -n systemctl is-enabled sddm",
-            "sudo -n systemctl status sddm --no-pager",
-            "sudo -n journalctl -b -u sddm --no-pager -n 40",
+            "systemctl is-active sddm",
+            "systemctl is-enabled sddm",
+            "systemctl status sddm --no-pager",
+            "journalctl -b -u sddm --no-pager -n 50",
+            "systemctl status graphical.target --no-pager",
             "ls /usr/share/wayland-sessions",
             "ls /usr/share/xsessions",
             "cat /etc/sddm.conf.d/redro-autologin.conf",
@@ -220,15 +221,13 @@ class ConsoleDiagnosticInputTests(unittest.TestCase):
             "ps -ef",
             "loginctl list-sessions",
             "rpm -q sddm-wayland-plasma plasma-workspace-x11 kwin-wayland",
-            "rpm -ql sddm-wayland-plasma",
             "ls /usr/lib/sddm/sddm.conf.d",
             "ls /usr/share/sddm/wayland-sessions",
             "command -v plasma-apply-wallpaperimage",
-            "rpm -ql plasma-workspace",
             "ls -l /usr/share/backgrounds/redro",
             "cat /home/redro/.config/plasma-org.kde.plasma.desktop-appletsrc",
             "systemctl list-units --failed",
-            "sudo -n journalctl -b -p err --no-pager -n 40",
+            "journalctl -b -p err --no-pager -n 50",
         ]
         with patch.object(QEMU_TEST.time, "sleep"):
             for command in commands:
@@ -261,6 +260,38 @@ class ConsoleDiagnosticInputTests(unittest.TestCase):
         )
         sleep.assert_called_once_with(3)
         self.assertEqual(result["ocr_text"], "active")
+
+    def test_tty_diagnostics_use_motd_when_ocr_misreads_shell_prompt(self) -> None:
+        fake_qmp = self.FakeQMP()
+        states = [
+            {"matched": True, "ocr_text": "fedora login:", "screenshots": []},
+            {
+                "matched": True,
+                "ocr_text": "Welcome to Redro OS Core.\\n[redro@fedora ~]$",
+                "screenshots": [],
+            },
+        ]
+        diagnostic_results = [
+            {"command": "id", "ocr_text": "uid=1000(redro) gid=1000(redro)", "screenshot": "id.png"}
+        ]
+        diagnostic_results.extend(
+            {"command": f"probe-{index}", "ocr_text": "ok", "screenshot": f"{index}.png"}
+            for index in range(20)
+        )
+        with (
+            patch.object(QEMU_TEST, "wait_for_console_condition", side_effect=states),
+            patch.object(QEMU_TEST, "send_console_text") as send_text,
+            patch.object(QEMU_TEST, "run_console_diagnostic", side_effect=diagnostic_results) as run_diagnostic,
+        ):
+            report = QEMU_TEST.collect_tty_diagnostics(
+                fake_qmp, "tesseract", Path("/tmp/redro-test-diagnostics")
+            )
+
+        self.assertTrue(report["authenticated_live_session"])
+        self.assertTrue(report["identity_probe_passed"])
+        self.assertEqual(report["verified_live_user"], "redro")
+        self.assertEqual(run_diagnostic.call_count, 21)
+        send_text.assert_called_once_with(fake_qmp, "redro")
 
     def test_tty_diagnostics_do_not_type_username_before_login_prompt(self) -> None:
         fake_qmp = self.FakeQMP()
