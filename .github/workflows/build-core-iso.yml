@@ -11,6 +11,7 @@ on:
       - "build/core/capture-target-rpm-inventory.sh"
       - "build/core/validate-target-package-requirements.sh"
       - "build/core/redro-core.ks"
+      - "build/core/desktop/**"
       - "build/core/validate-iso.sh"
       - "build/core/tests/test-capture-target-rpm-inventory.sh"
       - "build/core/tests/test-package-profile.sh"
