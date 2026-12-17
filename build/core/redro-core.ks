@@ -349,9 +349,13 @@ EOF
 
 install -D -m 0755 "/workspace/build/core/desktop/redro-installer.sh" "$INSTALL_ROOT/usr/local/bin/redro-installer"
 install -D -m 0755 "/workspace/build/core/desktop/redro-welcome.sh" "$INSTALL_ROOT/usr/local/bin/redro-welcome"
+install -D -m 0755 "/workspace/build/core/desktop/redro-control-center.sh" "$INSTALL_ROOT/usr/local/bin/redro-control-center"
+install -D -m 0755 "/workspace/build/core/desktop/redro-update-center.sh" "$INSTALL_ROOT/usr/local/bin/redro-update-center"
 install -D -m 0755 "/workspace/build/core/desktop/redro-apply-default-wallpaper.sh" "$INSTALL_ROOT/usr/local/bin/redro-apply-default-wallpaper"
 install -D -m 0644 "/workspace/build/core/desktop/redro-installer.desktop" "$INSTALL_ROOT/usr/share/applications/redro-installer.desktop"
 install -D -m 0644 "/workspace/build/core/desktop/redro-welcome.desktop" "$INSTALL_ROOT/usr/share/applications/redro-welcome.desktop"
+install -D -m 0644 "/workspace/build/core/desktop/redro-control-center.desktop" "$INSTALL_ROOT/usr/share/applications/redro-control-center.desktop"
+install -D -m 0644 "/workspace/build/core/desktop/redro-update-center.desktop" "$INSTALL_ROOT/usr/share/applications/redro-update-center.desktop"
 install -D -m 0644 "/workspace/build/core/desktop/redro-welcome-autostart.desktop" "$INSTALL_ROOT/etc/xdg/autostart/redro-welcome.desktop"
 install -D -m 0644 "/workspace/build/core/desktop/redro-wallpaper-autostart.desktop" "$INSTALL_ROOT/etc/xdg/autostart/redro-wallpaper.desktop"
 
