@@ -208,26 +208,18 @@ class ConsoleDiagnosticInputTests(unittest.TestCase):
     def test_runtime_diagnostic_commands_use_supported_console_keys(self) -> None:
         fake_qmp = self.FakeQMP()
         commands = [
-            "systemctl get-default",
-            "systemctl is-active sddm",
-            "systemctl is-enabled sddm",
-            "systemctl status sddm --no-pager",
-            "journalctl -b -u sddm --no-pager -n 50",
-            "systemctl status graphical.target --no-pager",
-            "ls /usr/share/wayland-sessions",
+            "systemctl status sddm.service --no-pager -l",
+            "journalctl -b -u sddm.service --no-pager -n 25",
             "ls /usr/share/xsessions",
-            "cat /etc/sddm.conf.d/redro-autologin.conf",
-            "rpm -q plasma-desktop plasma-workspace plasma-workspace-x11 kwin sddm",
-            "ps -ef",
+            "ls /usr/share/wayland-sessions",
+            "ls /usr/share/sddm/themes",
+            "rpm -q sddm sddm-breeze plasma-workspace plasma-workspace-x11 kwin-x11 kwin-wayland",
             "loginctl list-sessions",
-            "rpm -q sddm-wayland-plasma plasma-workspace-x11 kwin-wayland",
-            "ls /usr/lib/sddm/sddm.conf.d",
-            "ls /usr/share/sddm/wayland-sessions",
-            "command -v plasma-apply-wallpaperimage",
-            "ls -l /usr/share/backgrounds/redro",
-            "cat /home/redro/.config/plasma-org.kde.plasma.desktop-appletsrc",
             "systemctl list-units --failed",
-            "journalctl -b -p err --no-pager -n 50",
+            "journalctl -b -p err --no-pager -n 25",
+            "cat /etc/sddm.conf.d/redro-autologin.conf",
+            "ls -l /usr/share/backgrounds/redro",
+            "command -v plasma-apply-wallpaperimage",
         ]
         with patch.object(QEMU_TEST.time, "sleep"):
             for command in commands:
