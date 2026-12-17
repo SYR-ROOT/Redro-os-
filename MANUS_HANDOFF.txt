@@ -310,3 +310,34 @@ Next engineering work (source/static checks only):
 7. Only when all source work is ready, manually dispatch one consolidated ISO build. Then use that exact artifact's run ID, commit, name, byte size and SHA-256 for BIOS/UEFI QEMU tests.
 
 Do not publish a release or claim live-session/installer/security success until the corresponding evidence exists.
+
+
+## Further Core implementation and build diagnosis — 2026-12-17
+
+The previously running Run #77 / ID `50095415986` has completed with failure. It used the older source commit `b01eb6ec286f5d9ac8ee8cf75683443c5b90f01b`. Its package-profile, ISO-validator and target-RPM inventory regression tests passed, but Anaconda failed before image composition because the Kickstart excluded two Fedora packages required by the desktop dependency graph:
+- `sddm -> desktop-backgrounds-compat -> f45-backgrounds-base`
+- `plasma-workspace -> kde-settings-plasma -> system-backgrounds-kde -> desktop-backgrounds-kde -> f45-backgrounds-kde`
+
+The two explicit Kickstart exclusions were removed. The target package validator now requires `f45-backgrounds-base` and `f45-backgrounds-kde`, and the package-profile regression test rejects reintroducing those exclusions. Keep Redro wallpapers as the configured default; these Fedora packages are dependency requirements, not a reason to use Fedora branding or Fedora's default wallpaper.
+
+Additional source implementation:
+- Added native `Redro Control Center` launcher to open KDE System Settings.
+- Added native `Redro Update Center` launcher to open KDE Discover's update mode, using Fedora's official update backend.
+- Added application-menu desktop entries using the Redro logo, installed by Kickstart.
+- Added regression checks for wrapper syntax, required files, menu entries, launch targets, and the `plasma-systemsettings` dependency.
+- Added `LOGO=redro-logo` to os-release metadata while preserving Fedora's `ID=fedora` for native package-manager compatibility.
+- Expanded the package-profile test to check all approved Redro assets, all three wallpaper references, Plymouth watermark path, and Redro OS identity.
+
+Recent commits:
+- `a605fbf23e9de30b764220e6869b60a09eb80797`: restore required Fedora background dependency packages in Kickstart.
+- `021360c15f177e26e4c6990d04b31cf329b3e7c8`: prevent background dependency exclusions through regression test.
+- `bd91914190a6b5c1cece4a7fc3590eac2c489742`: require both Fedora background dependency RPMs in target inventory.
+- `9e437648b559c27bd0ab16653605f4c7c963a811`: add Redro Control Center and Update Center wrappers/desktop entries.
+- `57a8064c725679a2861d47786a156708cc80bd6a`: install the native Redro utility launchers in the live image.
+- `eff2e5e485e77d0a25be7c3bc5275f6fed2e48ae`: extend regression coverage for both utilities.
+- `bd503f4d308ede7c14b4a5775d7a3865f5959119`: set Redro logo in os-release metadata.
+- `faa5eac3f2e1256ff01c55a740608b4cfd21b956`: assert Redro os-release logo identity.
+- `e26ce9182f80795fce899a9110606c3a907e8bb2`: validate desktop entry labels and launch targets.
+- `fd732426978c65f5c3263248aee2420ccab364fe`: document the native Redro utility requirements.
+
+No ISO build was started for these corrections. The build workflow remains manual-only, and the QEMU workflow requires explicit final artifact metadata. The next build must wait until the entire source implementation and static verification are complete.
