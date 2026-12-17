@@ -97,3 +97,14 @@ CI sequence:
 - Run #77 / ID `50095415986`: queued for the corrected regression test. Inspect this run before proceeding.
 
 The branch now preserves mode 100755 on both `build/core/tests/test-package-profile.sh` and `build/core/validate-target-package-requirements.sh`. No new ISO from this repair has passed build, size, checksum, or VM validation yet.
+
+
+## Current engineering workflow — implementation before ISO build
+
+The owner requires the complete source implementation to be finished before the next ISO build. Do not trigger an ISO build for individual source commits. The Core ISO workflow is therefore manual-only; dispatch it once after desktop integration, installer, package selection, security review, regression tests, and documentation are ready.
+
+The QEMU workflow is also manual-only. It requires the exact successful build run ID, source commit, artifact name, ISO byte size, and SHA-256. The QEMU runner has no baked-in ISO checksum or size, preventing accidental testing of an outdated artifact.
+
+The latest source work adds checks that the approved Redro logo and all three wallpapers exist and are referenced by Kickstart, checks the Redro Plymouth watermark and system identity, and tests that QEMU requires an explicit artifact identity. These are source-level checks; they do not prove the live desktop or installer works.
+
+An earlier build run #77 (ID `50095415986`) had already started before the manual-only workflow policy was committed. It targets an older commit and is not the final consolidated build. Do not dispatch another ISO build until implementation is complete.
