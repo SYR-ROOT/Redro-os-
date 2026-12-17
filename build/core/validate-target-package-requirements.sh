@@ -21,7 +21,10 @@ REQUIRED_PACKAGES=(
   PackageKit-Qt6
   dnf5daemon-server
   appstream-data
+  kdialog
+  plymouth-theme-spinner
   anaconda
+  anaconda-gui
   anaconda-core
   kernel-core
   kernel-modules-core
