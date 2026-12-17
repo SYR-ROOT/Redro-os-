@@ -89,6 +89,13 @@ grep -Fxq 'selinux --enforcing' "$KS" || { echo 'SELinux must remain enforcing.'
 grep -Fxq 'systemctl set-default graphical.target' "$KS" || { echo 'Core must boot into graphical.target by default.' >&2; exit 1; }
 grep -Fxq 'systemctl enable sddm.service' "$KS" || { echo 'Core must enable its graphical SDDM display manager.' >&2; exit 1; }
 
+for shell_file in \
+  "$TEST_DIR/../desktop/redro-installer.sh" \
+  "$TEST_DIR/../desktop/redro-welcome.sh" \
+  "$TEST_DIR/../desktop/redro-apply-default-wallpaper.sh"; do
+  bash -n "$shell_file" || { echo "Invalid Redro desktop shell script: $shell_file" >&2; exit 1; }
+done
+
 for desktop_file in \
   "$TEST_DIR/../desktop/redro-installer.sh" \
   "$TEST_DIR/../desktop/redro-welcome.sh" \
