@@ -58,6 +58,7 @@ for required in \
   appstream-data \
   anaconda \
   anaconda-gui \
+  desktop-backgrounds-kde \
   kdialog \
   plymouth-theme-spinner \
   anaconda-tui \

@@ -25,6 +25,7 @@ REQUIRED_PACKAGES=(
   plymouth-theme-spinner
   anaconda
   anaconda-gui
+  desktop-backgrounds-kde
   anaconda-core
   kernel-core
   kernel-modules-core

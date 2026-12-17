@@ -102,7 +102,6 @@ google-noto-emoji-fonts
 -plasma-workspace-wallpapers
 -f45-backgrounds-kde
 -f45-backgrounds-base
--desktop-backgrounds-kde
 -firefox
 -firefox-langpacks
 %end
