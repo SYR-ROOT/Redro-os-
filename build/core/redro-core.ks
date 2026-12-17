@@ -379,6 +379,11 @@ if [[ -f "$INSTALL_ROOT/usr/lib/os-release" ]]; then
     -e 's/^NAME=.*/NAME="Redro OS"/' \
     -e 's/^PRETTY_NAME=.*/PRETTY_NAME="Redro OS Core (based on Fedora Linux 45)"/' \
     "$INSTALL_ROOT/usr/lib/os-release"
+  if grep -q '^LOGO=' "$INSTALL_ROOT/usr/lib/os-release"; then
+    sed -i 's/^LOGO=.*/LOGO=redro-logo/' "$INSTALL_ROOT/usr/lib/os-release"
+  else
+    printf '\nLOGO=redro-logo\n' >> "$INSTALL_ROOT/usr/lib/os-release"
+  fi
 fi
 
 install -d -m 0755 "$INSTALL_ROOT/home/redro/.config" "$INSTALL_ROOT/etc/skel/.config"
