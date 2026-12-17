@@ -100,8 +100,6 @@ google-noto-naskh-arabic-vf-fonts
 google-noto-emoji-fonts
 -glibc-all-langpacks
 -plasma-workspace-wallpapers
--f45-backgrounds-kde
--f45-backgrounds-base
 -firefox
 -firefox-langpacks
 %end
