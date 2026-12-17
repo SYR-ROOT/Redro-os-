@@ -26,6 +26,8 @@ REQUIRED_PACKAGES=(
   anaconda
   anaconda-gui
   desktop-backgrounds-kde
+  f45-backgrounds-base
+  f45-backgrounds-kde
   anaconda-core
   kernel-core
   kernel-modules-core
