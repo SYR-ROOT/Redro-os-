@@ -67,6 +67,12 @@ if grep -Fxq -- '-desktop-backgrounds-kde' "$KS"; then
   echo 'Core profile must retain Fedora KDE background dependency required by kde-settings-plasma.' >&2
   exit 1
 fi
+for required_background_dependency in -f45-backgrounds-base -f45-backgrounds-kde; do
+  if grep -Fxq -- "$required_background_dependency" "$KS"; then
+    echo "Core profile excludes a required SDDM/Plasma background dependency: $required_background_dependency" >&2
+    exit 1
+  fi
+done
 grep -Fxq -- '-firefox' "$KS" || { echo 'Core profile must explicitly omit Firefox to control live-image size.' >&2; exit 1; }
 grep -Fxq -- '-firefox-langpacks' "$KS" || { echo 'Core profile must explicitly omit the Firefox locale bundle.' >&2; exit 1; }
 if grep -Fxq 'firefox' "$KS"; then
