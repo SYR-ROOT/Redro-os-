@@ -5,6 +5,37 @@ TEST_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 KS="${1:-$TEST_DIR/../redro-core.ks}"
 [[ -r "$KS" ]] || { echo "Core Kickstart is missing or unreadable: $KS" >&2; exit 2; }
 
+CORE_DIR="$(cd -- "$TEST_DIR/.." && pwd)"
+REPO_ROOT="$(cd -- "$CORE_DIR/../.." && pwd)"
+ASSET_DIR="$REPO_ROOT/assets/images"
+
+for asset in \
+  "logo for start.png" \
+  "wallpaper 1.png" \
+  "wallpaper 2.png" \
+  "wallpaper 3.png"; do
+  [[ -s "$ASSET_DIR/$asset" ]] || {
+    echo "Missing or empty approved Redro image asset: $ASSET_DIR/$asset" >&2
+    exit 1
+  }
+done
+
+for source_wallpaper in "wallpaper 1.png" "wallpaper 2.png" "wallpaper 3.png"; do
+  grep -Fq -- "$source_wallpaper" "$KS" || {
+    echo "Kickstart does not install approved Redro wallpaper asset: $source_wallpaper" >&2
+    exit 1
+  }
+done
+
+grep -Fq 'logo for start.png' "$KS" || {
+  echo 'Kickstart does not install the approved Redro logo asset.' >&2
+  exit 1
+}
+grep -Fq 'Name=Redro' "$KS" || {
+  echo 'Kickstart is missing the Redro icon-theme identity.' >&2
+  exit 1
+}
+
 if ! grep -Fxq '%packages --excludedocs --inst-langs=en_US:en:ar --exclude-weakdeps' "$KS"; then
   echo 'Core profile must filter translation payloads and exclude weak dependencies.' >&2
   exit 1
