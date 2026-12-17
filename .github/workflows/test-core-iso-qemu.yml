@@ -159,7 +159,7 @@ jobs:
             cat "$config"
           done
 
-      - name: Boot with legacy BIOS (no guest hard disk or network)
+      - name: Boot and collect live-session diagnostics with legacy BIOS (no guest hard disk or network)
         id: bios_boot
         continue-on-error: true
         run: |
@@ -172,7 +172,7 @@ jobs:
             --expected-sha256 "$EXPECTED_ISO_SHA256" \
             --timeout-seconds 600
 
-      - name: Boot with UEFI (disposable OVMF variables; no guest hard disk or network)
+      - name: Boot and collect live-session diagnostics with UEFI (disposable OVMF variables; no guest hard disk or network)
         id: uefi_boot
         continue-on-error: true
         run: |
