@@ -56,3 +56,18 @@ Test experimental ISOs in disposable virtual machines. Verify the installer targ
 ## Licensing
 
 Review licenses and attribution for every application and asset before distribution.
+
+
+## Redro OS Core documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Product requirements](docs/PRODUCT_REQUIREMENTS.md)
+- [Build guide](docs/BUILDING.md)
+- [Testing and acceptance gates](docs/TESTING.md)
+- [Installation guide](docs/INSTALLATION.md)
+- [Security model](docs/SECURITY.md)
+- [ISO size budget](docs/ISO_SIZE_BUDGET.md)
+- [Wallpaper and artwork policy](docs/WALLPAPER_POLICY.md)
+- [Changelog](CHANGELOG.md)
+
+Core is currently in active engineering. The next ISO build is intentionally deferred until the complete source implementation and static validation are ready.
