@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Boot the Run #48 live ISO in QEMU and require a visible KDE desktop.
+"""Boot an explicitly identified Redro Core ISO in QEMU and require a visible KDE desktop.
 
 The guest receives a read-only optical ISO, no network interface, and no hard
  disk. UEFI mode uses a disposable copy of OVMF variables in the output folder.
