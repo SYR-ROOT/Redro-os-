@@ -33,6 +33,10 @@ if grep -Fxq -- '-qt6-qtpdf' "$KS"; then
 fi
 
 grep -Fxq 'falkon' "$KS" || { echo 'Core profile must include the Falkon browser.' >&2; exit 1; }
+if grep -Fxq -- '-desktop-backgrounds-kde' "$KS"; then
+  echo 'Core profile must retain Fedora KDE background dependency required by kde-settings-plasma.' >&2
+  exit 1
+fi
 grep -Fxq -- '-firefox' "$KS" || { echo 'Core profile must explicitly omit Firefox to control live-image size.' >&2; exit 1; }
 grep -Fxq -- '-firefox-langpacks' "$KS" || { echo 'Core profile must explicitly omit the Firefox locale bundle.' >&2; exit 1; }
 if grep -Fxq 'firefox' "$KS"; then
@@ -58,7 +62,6 @@ for required in \
   appstream-data \
   anaconda \
   anaconda-gui \
-  desktop-backgrounds-kde \
   kdialog \
   plymouth-theme-spinner \
   anaconda-tui \
