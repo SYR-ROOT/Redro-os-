@@ -31,3 +31,14 @@ Use the Redro identity: charcoal/black surfaces with Redro red accents. Prioriti
 ## Image policy
 
 Only approved Redro logos and reviewed non-geographical abstract/technology artwork. No cities, landmarks, skylines, maps, governorates, or geographical references.
+
+
+## Redro-branded native utilities
+
+The KDE application menu must expose:
+- Welcome to Redro OS
+- Install Redro OS
+- Redro Control Center (native KDE System Settings)
+- Redro Update Center (native KDE Discover update view)
+
+These entries must use the Redro logo, clear Redro names, and real native launch targets. They must not be web-page imitations of desktop applications.
