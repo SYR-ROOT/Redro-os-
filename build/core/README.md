@@ -82,3 +82,18 @@ The Kickstart contains `zerombr`, `clearpart --all --initlabel`, and explicit pa
 - Anaconda installation to disposable virtual disk tested.
 - Permanent user, password, sudo, SELinux, firewall, reboot, and updates verified.
 - No release claim until evidence is recorded.
+
+
+## Live branding repair CI update — 2026-12-17
+
+The first-run Welcome script was rewritten after the previous source edit left duplicated text outside the conditional. Its exact replacement passed `bash -n` locally. The installer and wallpaper initialization scripts also passed local `bash -n`.
+
+The Fedora package resolver showed that `kde-settings-plasma` depends on `system-backgrounds-kde`, supplied by `desktop-backgrounds-kde`. The profile must not exclude `desktop-backgrounds-kde`; the target RPM inventory validator requires it, while the Kickstart regression test now checks that it is not explicitly excluded rather than requiring it to be listed as a direct install request.
+
+CI sequence:
+- Run #74 / ID `50039805910`: failed at shell syntax validation of the malformed Welcome script.
+- Run #75 / ID `50094905625`: failed because the package-profile test file had lost its executable bit during a Git tree update.
+- Run #76 / ID `50095053396`: the executable bit was restored; the test then correctly caught that the KDE background dependency was not a direct Kickstart package line. This was a test expectation error, not a DNF dependency-resolution failure.
+- Run #77 / ID `50095415986`: queued for the corrected regression test. Inspect this run before proceeding.
+
+The branch now preserves mode 100755 on both `build/core/tests/test-package-profile.sh` and `build/core/validate-target-package-requirements.sh`. No new ISO from this repair has passed build, size, checksum, or VM validation yet.
