@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import importlib.util
+import sys
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -14,6 +15,35 @@ SPEC = importlib.util.spec_from_file_location("qemu_live_boot_smoke", SCRIPT)
 assert SPEC is not None and SPEC.loader is not None
 QEMU_TEST = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(QEMU_TEST)
+
+
+class ExplicitArtifactIdentityTests(unittest.TestCase):
+    def test_qemu_runner_requires_explicit_size_and_checksum(self) -> None:
+        with patch.object(
+            sys,
+            "argv",
+            ["qemu-live-boot-smoke.py", "--iso", "candidate.iso", "--firmware", "bios", "--output-dir", "out"],
+        ):
+            with self.assertRaises(SystemExit) as raised:
+                QEMU_TEST.parse_args()
+        self.assertEqual(raised.exception.code, 2)
+
+    def test_qemu_runner_accepts_explicit_final_artifact_identity(self) -> None:
+        with patch.object(
+            sys,
+            "argv",
+            [
+                "qemu-live-boot-smoke.py",
+                "--iso", "candidate.iso",
+                "--firmware", "bios",
+                "--output-dir", "out",
+                "--expected-size", "123456",
+                "--expected-sha256", "a" * 64,
+            ],
+        ):
+            args = QEMU_TEST.parse_args()
+        self.assertEqual(args.expected_size, 123456)
+        self.assertEqual(args.expected_sha256, "a" * 64)
 
 
 class DesktopMarkerTests(unittest.TestCase):
