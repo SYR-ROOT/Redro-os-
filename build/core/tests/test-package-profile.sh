@@ -174,4 +174,4 @@ grep -Fq 'PRETTY_NAME="Redro OS Core (based on Fedora Linux 45)"' "$KS" || {
   exit 1
 }
 
-printf '%s\n' 'Core package profile regression tests: PASS (English/Arabic system layout and locale, Falkon browser with Firefox omitted, Discover/catalog, security, accessibility, installer, drivers, firmware and boot support)'
+printf '%s\n' 'Core package profile regression tests: PASS (Redro branding/assets, Welcome, installer, Control Center, Update Center, English/Arabic layout, Discover, security, accessibility, drivers, firmware and boot support)'
