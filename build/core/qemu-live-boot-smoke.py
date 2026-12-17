@@ -279,7 +279,12 @@ def collect_tty_diagnostics(
     tesseract: str,
     output_dir: Path,
 ) -> dict[str, Any]:
-    """Wait for the live TTY and shell before collecting read-only diagnostics."""
+    """Log into the live TTY and collect read-only desktop/session diagnostics.
+
+    The shell prompt is intentionally not used as the sole login signal: OCR
+    frequently misreads the live user's prompt, while the configured MOTD is a
+    reliable indication that PAM completed authentication.
+    """
     diagnostic_dir = output_dir / "console-diagnostics"
     diagnostic_dir.mkdir(parents=True, exist_ok=True)
     report: dict[str, Any] = {"login_user": "redro", "screenshots": []}
@@ -306,11 +311,16 @@ def collect_tty_diagnostics(
         tesseract,
         diagnostic_dir,
         "login-after-user",
-        lambda text: has_password_prompt(text) or has_live_user_shell_prompt(text, "redro"),
-        timeout_seconds=15,
+        lambda text: (
+            has_password_prompt(text)
+            or has_live_user_shell_prompt(text, "redro")
+            or "welcome to redro os core" in normalize_ocr_text(text)
+        ),
+        timeout_seconds=20,
     )
     report["login_ocr"] = login_state["ocr_text"]
     report["screenshots"].extend(login_state["screenshots"])
+
     if has_password_prompt(login_state["ocr_text"]):
         report["empty_password_prompt_seen"] = True
         send_key(qmp, "ret")  # The live redro account intentionally has an empty password.
@@ -319,19 +329,32 @@ def collect_tty_diagnostics(
             tesseract,
             diagnostic_dir,
             "login-after-empty-password",
-            lambda text: has_live_user_shell_prompt(text, "redro"),
-            timeout_seconds=15,
+            lambda text: (
+                has_live_user_shell_prompt(text, "redro")
+                or "welcome to redro os core" in normalize_ocr_text(text)
+            ),
+            timeout_seconds=20,
         )
         report["screenshots"].extend(shell_state["screenshots"])
     else:
         shell_state = login_state
-    report["shell_prompt_visible"] = bool(
-        shell_state["matched"] and has_live_user_shell_prompt(shell_state["ocr_text"], "redro")
+
+    normalized_login = normalize_ocr_text(shell_state["ocr_text"])
+    authenticated = (
+        shell_state["matched"]
+        and (
+            has_live_user_shell_prompt(shell_state["ocr_text"], "redro")
+            or "welcome to redro os core" in normalized_login
+        )
     )
-    if not report["shell_prompt_visible"]:
+    report["authenticated_live_session"] = bool(authenticated)
+    report["shell_prompt_visible"] = bool(authenticated)
+    if not authenticated:
         report["post_login_ocr"] = shell_state["ocr_text"]
         return report
 
+    # Run id even if OCR could not recognize the prompt. Its output verifies
+    # which account actually reached the shell.
     identity_result = run_console_diagnostic(
         qmp, tesseract, diagnostic_dir, 0, "id", "identity-probe"
     )
@@ -340,17 +363,16 @@ def collect_tty_diagnostics(
     report["identity_probe_ocr"] = identity_text
     report["identity_probe_screenshot"] = str(identity_path)
     shell_ready = has_live_user_identity(identity_text, report["login_user"])
-    report["shell_prompt_visible"] = shell_ready
     report["verified_live_user"] = report["login_user"] if shell_ready else None
-    if not shell_ready:
-        return report
+    report["identity_probe_passed"] = shell_ready
 
     commands = [
         "systemctl get-default",
-        "sudo -n systemctl is-active sddm",
-        "sudo -n systemctl is-enabled sddm",
-        "sudo -n systemctl status sddm --no-pager",
-        "sudo -n journalctl -b -u sddm --no-pager -n 40",
+        "systemctl is-active sddm",
+        "systemctl is-enabled sddm",
+        "systemctl status sddm --no-pager",
+        "journalctl -b -u sddm --no-pager -n 50",
+        "systemctl status graphical.target --no-pager",
         "ls /usr/share/wayland-sessions",
         "ls /usr/share/xsessions",
         "cat /etc/sddm.conf.d/redro-autologin.conf",
@@ -358,15 +380,13 @@ def collect_tty_diagnostics(
         "ps -ef",
         "loginctl list-sessions",
         "rpm -q sddm-wayland-plasma plasma-workspace-x11 kwin-wayland",
-        "rpm -ql sddm-wayland-plasma",
         "ls /usr/lib/sddm/sddm.conf.d",
         "ls /usr/share/sddm/wayland-sessions",
         "command -v plasma-apply-wallpaperimage",
-        "rpm -ql plasma-workspace",
         "ls -l /usr/share/backgrounds/redro",
         "cat /home/redro/.config/plasma-org.kde.plasma.desktop-appletsrc",
         "systemctl list-units --failed",
-        "sudo -n journalctl -b -p err --no-pager -n 40",
+        "journalctl -b -p err --no-pager -n 50",
     ]
     results: list[dict[str, str]] = []
     for index, command in enumerate(commands, start=1):
