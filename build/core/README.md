@@ -6,6 +6,29 @@ Redro OS Core is an experimental Fedora Linux 45 desktop profile using KDE Plasm
 
 The Kickstart profile selects KDE Plasma, SDDM, Anaconda, Falkon, Dolphin, Konsole, Kate, Ark, Spectacle, Discover, NetworkManager/Wi-Fi, Firewalld, SELinux, kernel and bootloader packages, recovery tools, English and Arabic locale/font coverage, and Redro artwork. Falkon uses QtWebEngine, which is already present for Discover. Firefox is not preinstalled to reduce the live image, but remains installable from Fedora's official repositories. The profile avoids the broad `@kde-desktop-environment` group. The build extracts `/LiveOS/squashfs.img` from the completed ISO, mounts the direct SquashFS root read-only, and records the target RPM manifest, exact package names, and installed sizes.
 
+## Redro desktop integration
+
+The live desktop installs the three approved Redro wallpapers under
+`/usr/share/backgrounds/redro/`. A first-session KDE autostart helper applies
+the default Redro wallpaper once, then records a per-user marker so later
+wallpaper choices are preserved. The wallpaper selector can browse the same
+directory.
+
+The Redro icon theme overlays the launcher icons while inheriting Breeze Dark
+for all other icons. The Plymouth spinner watermark is replaced with the
+approved Redro logo and the initramfs is rebuilt so the boot splash uses the
+same identity.
+
+A native KDE Welcome dialog is shown on first login. It offers an installation
+action and a desktop-exploration path. The live desktop also exposes an
+`Install Redro OS` application-menu entry and desktop shortcut. The launcher
+uses Fedora's installed Anaconda GUI through the live-install path; it does not
+replace Anaconda or bypass its storage confirmation flow.
+
+These integrations are source-implemented but must still be confirmed in a
+fresh BIOS/UEFI live boot. Do not mark the desktop or installer gate passed
+until screenshots and a disposable-disk installation test are recorded.
+
 ## Live session security
 
 The experimental live image creates a `redro` user, enables SDDM automatic sign-in, removes the live user's password, and grants passwordless sudo through the wheel group. This is a convenience configuration for a disposable live session only. It is not an acceptable permanent installed-system security model.
