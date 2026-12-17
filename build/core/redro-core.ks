@@ -43,6 +43,7 @@ sddm
 dolphin
 konsole
 kate
+kdialog
 ark
 spectacle
 falkon
@@ -97,6 +98,9 @@ google-noto-naskh-arabic-vf-fonts
 google-noto-emoji-fonts
 -glibc-all-langpacks
 -plasma-workspace-wallpapers
+-f45-backgrounds-kde
+-f45-backgrounds-base
+-desktop-backgrounds-kde
 -firefox
 -firefox-langpacks
 %end
@@ -312,9 +316,48 @@ EOF
 %post --nochroot
 set -eux
 install -D -m 0644 "/workspace/assets/images/logo for start.png" "$INSTALL_ROOT/usr/share/pixmaps/redro-logo.png"
+install -D -m 0644 "/workspace/assets/images/logo for start.png" "$INSTALL_ROOT/usr/share/icons/hicolor/256x256/apps/redro-logo.png"
+install -D -m 0644 "/workspace/assets/images/logo for start.png" "$INSTALL_ROOT/usr/share/icons/hicolor/256x256/apps/start-here-kde.png"
+install -D -m 0644 "/workspace/assets/images/logo for start.png" "$INSTALL_ROOT/usr/share/icons/hicolor/256x256/apps/start-here.png"
 install -D -m 0644 "/workspace/assets/images/wallpaper 1.png" "$INSTALL_ROOT/usr/share/backgrounds/redro/wallpaper-1.png"
 install -D -m 0644 "/workspace/assets/images/wallpaper 2.png" "$INSTALL_ROOT/usr/share/backgrounds/redro/wallpaper-2.png"
-install -D -m 0644 "/workspace/assets/images/wallpaper 3.png" "$INSTALL_ROOT/usr/share/redro/showcase/desktop-concept.png"
+install -D -m 0644 "/workspace/assets/images/wallpaper 3.png" "$INSTALL_ROOT/usr/share/backgrounds/redro/wallpaper-3.png"
+cat > "$INSTALL_ROOT/usr/share/backgrounds/redro/.directory" <<'EOF'
+[Desktop Entry]
+Name=Redro Wallpapers
+Icon=redro-logo
+EOF
+
+install -D -m 0755 "/workspace/build/core/desktop/redro-installer.sh" "$INSTALL_ROOT/usr/local/bin/redro-installer"
+install -D -m 0755 "/workspace/build/core/desktop/redro-welcome.sh" "$INSTALL_ROOT/usr/local/bin/redro-welcome"
+install -D -m 0755 "/workspace/build/core/desktop/redro-apply-default-wallpaper.sh" "$INSTALL_ROOT/usr/local/bin/redro-apply-default-wallpaper"
+install -D -m 0644 "/workspace/build/core/desktop/redro-installer.desktop" "$INSTALL_ROOT/usr/share/applications/redro-installer.desktop"
+install -D -m 0644 "/workspace/build/core/desktop/redro-welcome.desktop" "$INSTALL_ROOT/usr/share/applications/redro-welcome.desktop"
+install -D -m 0644 "/workspace/build/core/desktop/redro-welcome-autostart.desktop" "$INSTALL_ROOT/etc/xdg/autostart/redro-welcome.desktop"
+install -D -m 0644 "/workspace/build/core/desktop/redro-wallpaper-autostart.desktop" "$INSTALL_ROOT/etc/xdg/autostart/redro-wallpaper.desktop"
+
+install -D -m 0644 "/workspace/assets/images/logo for start.png" "$INSTALL_ROOT/usr/share/plymouth/themes/spinner/watermark.png"
+cat > "$INSTALL_ROOT/etc/plymouth/plymouthd.conf" <<'EOF'
+[Daemon]
+Theme=spinner
+ShowDelay=0
+EOF
+if [[ -x "$INSTALL_ROOT/usr/sbin/plymouth-set-default-theme" ]]; then
+  chroot "$INSTALL_ROOT" /usr/sbin/plymouth-set-default-theme -R spinner
+elif [[ -x "$INSTALL_ROOT/usr/bin/plymouth-set-default-theme" ]]; then
+  chroot "$INSTALL_ROOT" /usr/bin/plymouth-set-default-theme -R spinner
+else
+  echo "ERROR: plymouth-set-default-theme is unavailable; Redro splash cannot be embedded." >&2
+  exit 1
+fi
+
+if [[ -f "$INSTALL_ROOT/usr/lib/os-release" ]]; then
+  sed -i \
+    -e 's/^NAME=.*/NAME="Redro OS"/' \
+    -e 's/^PRETTY_NAME=.*/PRETTY_NAME="Redro OS Core (based on Fedora Linux 45)"/' \
+    "$INSTALL_ROOT/usr/lib/os-release"
+fi
+
 install -d -m 0755 "$INSTALL_ROOT/home/redro/.config" "$INSTALL_ROOT/etc/skel/.config"
 cat > "$INSTALL_ROOT/home/redro/.config/plasma-org.kde.plasma.desktop-appletsrc" <<'EOF'
 [Containments][1]
@@ -331,5 +374,8 @@ Image=file:///usr/share/backgrounds/redro/wallpaper-1.png
 EOF
 install -m 0644 "$INSTALL_ROOT/home/redro/.config/plasma-org.kde.plasma.desktop-appletsrc" "$INSTALL_ROOT/etc/skel/.config/plasma-org.kde.plasma.desktop-appletsrc"
 install -m 0644 "$INSTALL_ROOT/home/redro/.config/kdeglobals" "$INSTALL_ROOT/etc/skel/.config/kdeglobals"
+install -d -m 0755 "$INSTALL_ROOT/home/redro/Desktop"
+install -m 0644 "$INSTALL_ROOT/usr/share/applications/redro-installer.desktop" "$INSTALL_ROOT/home/redro/Desktop/Install Redro OS.desktop"
+chmod 0755 "$INSTALL_ROOT/home/redro/Desktop/Install Redro OS.desktop"
 chown -R 1000:1000 "$INSTALL_ROOT/home/redro"
 %end
