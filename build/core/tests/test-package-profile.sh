@@ -173,5 +173,9 @@ grep -Fq 'PRETTY_NAME="Redro OS Core (based on Fedora Linux 45)"' "$KS" || {
   echo 'The live system must identify itself as Redro OS Core.' >&2
   exit 1
 }
+grep -Fq 'LOGO=redro-logo' "$KS" || {
+  echo 'The operating-system metadata must point to the Redro logo.' >&2
+  exit 1
+}
 
 printf '%s\n' 'Core package profile regression tests: PASS (Redro branding/assets, Welcome, installer, Control Center, Update Center, English/Arabic layout, Discover, security, accessibility, drivers, firmware and boot support)'
