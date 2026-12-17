@@ -275,3 +275,38 @@ CI state at handoff:
 - No new ISO from these changes has completed size validation, and no new live boot or installer test has passed yet.
 
 Do not mark branding, desktop boot, installer, installed-system security, or release gates as passed until the latest build artifact is booted in BIOS and UEFI and Anaconda is tested only against a fresh disposable VM disk. If the Plymouth initramfs rebuild, package resolution, or strict ISO size check fails, fix the exact logged cause before proceeding.
+
+
+## Consolidated implementation-first workflow — 2026-12-17
+
+Owner clarified the release workflow: **complete all source implementation and static verification first; build the ISO only once the full implementation is ready.** Do not launch an ISO build after individual commits or small fixes.
+
+Workflow changes now committed:
+- `.github/workflows/build-core-iso.yml` is manual-only (`workflow_dispatch`); pushes no longer start an ISO build.
+- `.github/workflows/test-core-iso-qemu.yml` is manual-only and requires explicit source run ID, source commit, artifact name, exact ISO byte size, and SHA-256. Removed stale Run #49 defaults.
+- `build/core/qemu-live-boot-smoke.py` now requires explicit `--expected-size` and `--expected-sha256`; removed the stale hard-coded ISO identity.
+- QEMU smoke-test unit coverage checks that exact artifact identity is mandatory.
+- The package-profile regression test now verifies all four approved image assets exist in the repository and that Kickstart references the Redro logo and all three wallpapers.
+- `assets/images/README.md` now inventories the actual logo and wallpaper files rather than claiming the folder is empty.
+
+Relevant commits after the earlier desktop fixes:
+- `3e99693460c98bff316290ee49ada5a6db0f2658`: make Core ISO builds manual-only.
+- `abcdfa1541b7b6356c90ab9a5f88852500415e64`: document the actual Redro image assets.
+- `3b1bceb8e39dc297a9796eeac00d3d6cad88bbf2`: test image asset presence and Kickstart references.
+- `8567671f6ab3fc977b77ef70a47819d3b6c54c14`: make QEMU validation manual-only and require explicit artifact metadata.
+- `e561bc504cf104dadc2378916fd02c00220dba1a`: require explicit ISO size and checksum in the QEMU runner.
+- `b3c2378fad8c196a37ff7f762e6ff1112182825b`: remove stale Run #48 wording.
+- `6f5fc1085adc71d36ac688b4965c2fa33b85cfb7`: test explicit artifact identity requirements.
+
+One older ISO build, Run #77 / ID `50095415986`, was already running from commit `b01eb6ec286f5d9ac8ee8cf75683443c5b90f01b` before the manual-only policy was committed. It is not the final consolidated build and must not be used as evidence for the latest source head. No further ISO build should be dispatched until all implementation and static checks are complete.
+
+Next engineering work (source/static checks only):
+1. Review Kickstart's live-user, SDDM autologin, empty live password, and passwordless sudo boundary; prove these settings cannot persist into an installed system using disposable VM testing after the final build.
+2. Finish SDDM/login-screen identity, Plasma launcher branding, theme consistency, and terminal system-information presentation.
+3. Review every wallpaper/logo asset and verify the actual desktop config, icon theme inheritance, Plymouth watermark and initramfs integration.
+4. Audit installer launch path and Anaconda user/storage behavior; never test destructive storage against a real disk.
+5. Review package dependencies, firmware, locale, accessibility, network/audio, and upstream Fedora security updates.
+6. Complete regression tests, shell/Python syntax checks, Kickstart validation, workflow YAML validation, documentation and security review.
+7. Only when all source work is ready, manually dispatch one consolidated ISO build. Then use that exact artifact's run ID, commit, name, byte size and SHA-256 for BIOS/UEFI QEMU tests.
+
+Do not publish a release or claim live-session/installer/security success until the corresponding evidence exists.
