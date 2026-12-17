@@ -341,3 +341,18 @@ Recent commits:
 - `fd732426978c65f5c3263248aee2420ccab364fe`: document the native Redro utility requirements.
 
 No ISO build was started for these corrections. The build workflow remains manual-only, and the QEMU workflow requires explicit final artifact metadata. The next build must wait until the entire source implementation and static verification are complete.
+
+
+## Documentation completion pass — 2026-12-17
+
+Added and linked the Core engineering/user documentation:
+- `docs/BUILDING.md`: Fedora 45/Lorax build architecture, manual-only consolidated build policy, outputs and limits.
+- `docs/TESTING.md`: static, image-structure, BIOS/UEFI, desktop, installer and security test matrix.
+- `docs/INSTALLATION.md`: cautious experimental installation guidance and explicit unverified status.
+- `docs/SECURITY.md`: Fedora upstream updates, SELinux/firewalld, live-user boundaries and open installed-system security gate.
+- `CHANGELOG.md`: unreleased source-level improvements and validation caveat.
+- Root `README.md` links the architecture, requirements, build, testing, installation, security, size and artwork documents.
+
+Only two workflows exist in `.github/workflows/`: the ISO build and QEMU validation workflows. Both are now manual-only. No workflow was dispatched for the documentation or source updates.
+
+Current latest source commit at this note: `716f65840989afa1933ec2b2c2fcc256ea08bc33`. The branch is still implementation-only. Do not start the consolidated build until source review and static validation are complete.
