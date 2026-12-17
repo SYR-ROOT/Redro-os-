@@ -206,7 +206,7 @@ def send_console_text(qmp: QMPClient, text: str) -> None:
         if key is None:
             raise ValueError(f"Unsupported console diagnostic character: {character!r}")
         send_key(qmp, key)
-        time.sleep(0.06)
+        time.sleep(0.12)
 
 
 def capture_console_text(qmp: QMPClient, tesseract: str, path: Path) -> str:
@@ -267,7 +267,7 @@ def run_console_diagnostic(
     send_key(qmp, "ctrl+l")
     send_console_text(qmp, command)
     send_key(qmp, "ret")
-    time.sleep(3)
+    time.sleep(5)
     basename = screenshot_name or f"command-{index:02d}"
     screenshot = diagnostic_dir / f"{basename}.ppm"
     text = capture_console_text(qmp, tesseract, screenshot)
@@ -367,26 +367,18 @@ def collect_tty_diagnostics(
     report["identity_probe_passed"] = shell_ready
 
     commands = [
-        "systemctl get-default",
-        "systemctl is-active sddm",
-        "systemctl is-enabled sddm",
-        "systemctl status sddm --no-pager",
-        "journalctl -b -u sddm --no-pager -n 50",
-        "systemctl status graphical.target --no-pager",
-        "ls /usr/share/wayland-sessions",
+        "systemctl status sddm.service --no-pager -l",
+        "journalctl -b -u sddm.service --no-pager -n 25",
         "ls /usr/share/xsessions",
-        "cat /etc/sddm.conf.d/redro-autologin.conf",
-        "rpm -q plasma-desktop plasma-workspace plasma-workspace-x11 kwin sddm",
-        "ps -ef",
+        "ls /usr/share/wayland-sessions",
+        "ls /usr/share/sddm/themes",
+        "rpm -q sddm sddm-breeze plasma-workspace plasma-workspace-x11 kwin-x11 kwin-wayland",
         "loginctl list-sessions",
-        "rpm -q sddm-wayland-plasma plasma-workspace-x11 kwin-wayland",
-        "ls /usr/lib/sddm/sddm.conf.d",
-        "ls /usr/share/sddm/wayland-sessions",
-        "command -v plasma-apply-wallpaperimage",
-        "ls -l /usr/share/backgrounds/redro",
-        "cat /home/redro/.config/plasma-org.kde.plasma.desktop-appletsrc",
         "systemctl list-units --failed",
-        "journalctl -b -p err --no-pager -n 50",
+        "journalctl -b -p err --no-pager -n 25",
+        "cat /etc/sddm.conf.d/redro-autologin.conf",
+        "ls -l /usr/share/backgrounds/redro",
+        "command -v plasma-apply-wallpaperimage",
     ]
     results: list[dict[str, str]] = []
     for index, command in enumerate(commands, start=1):
