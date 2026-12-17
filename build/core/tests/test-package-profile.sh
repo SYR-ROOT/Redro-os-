@@ -57,6 +57,9 @@ for required in \
   dnf5daemon-server \
   appstream-data \
   anaconda \
+  anaconda-gui \
+  kdialog \
+  plymouth-theme-spinner \
   anaconda-tui \
   isomd5sum \
   kernel \
@@ -85,5 +88,22 @@ grep -Fxq 'firewall --enabled' "$KS" || { echo 'Firewall must remain enabled.' >
 grep -Fxq 'selinux --enforcing' "$KS" || { echo 'SELinux must remain enforcing.' >&2; exit 1; }
 grep -Fxq 'systemctl set-default graphical.target' "$KS" || { echo 'Core must boot into graphical.target by default.' >&2; exit 1; }
 grep -Fxq 'systemctl enable sddm.service' "$KS" || { echo 'Core must enable its graphical SDDM display manager.' >&2; exit 1; }
+
+for desktop_file in \
+  "$TEST_DIR/../desktop/redro-installer.sh" \
+  "$TEST_DIR/../desktop/redro-welcome.sh" \
+  "$TEST_DIR/../desktop/redro-apply-default-wallpaper.sh" \
+  "$TEST_DIR/../desktop/redro-installer.desktop" \
+  "$TEST_DIR/../desktop/redro-welcome.desktop" \
+  "$TEST_DIR/../desktop/redro-welcome-autostart.desktop" \
+  "$TEST_DIR/../desktop/redro-wallpaper-autostart.desktop"; do
+  [[ -s "$desktop_file" ]] || { echo "Missing Redro desktop integration file: $desktop_file" >&2; exit 1; }
+done
+
+grep -Fq 'redro-installer.sh' "$KS" || { echo 'Kickstart must install the Redro installer launcher.' >&2; exit 1; }
+grep -Fq 'redro-welcome.sh' "$KS" || { echo 'Kickstart must install the Redro welcome app.' >&2; exit 1; }
+grep -Fq 'redro-apply-default-wallpaper.sh' "$KS" || { echo 'Kickstart must install the Redro wallpaper initializer.' >&2; exit 1; }
+grep -Fq 'plymouth-set-default-theme -R spinner' "$KS" || { echo 'Kickstart must rebuild the initramfs with the Redro Plymouth watermark.' >&2; exit 1; }
+grep -Fq 'wallpaper-3.png' "$KS" || { echo 'All three Redro wallpapers must be installed together.' >&2; exit 1; }
 
 printf '%s\n' 'Core package profile regression tests: PASS (English/Arabic system layout and locale, Falkon browser with Firefox omitted, Discover/catalog, security, accessibility, installer, drivers, firmware and boot support)'
