@@ -250,3 +250,28 @@ Follow-up commits on main:
 - `f05ac649ea375c6734c8dda40a223bdd976fdf69`: preserve the source run ID in release notes for both automatic and manual publishing.
 
 Build #57 run `49773868722`, attempt 3, was still reported in progress at the last check. The existing release #57 remains wrong until the corrected release workflow runs against a completed successful source build. Do not direct users to its torrent as fixed. Manual recovery is now available from Actions → Publish Redro Core ISO prerelease → Run workflow, using the successful Core build run ID.
+
+
+## Redro live desktop integration repair — 2026-12-17
+
+The owner reported that the live ISO still displayed Fedora branding, did not apply Redro wallpapers, and had no visible Welcome or installer entry. The Run #49 target package inventory confirms that Fedora logo/background packages remained in the image; all three Redro wallpapers were not exposed in one wallpaper directory; Anaconda GUI was installed but no Redro desktop launcher was provided.
+
+Source changes now on `work/core-iso-build` (latest source commit at this note: `c3dd1c465e879d06ec287ed76ddf768b13c84055`):
+- Add native KDE Welcome dialog and first-run autostart, with a choice to install or explore the live desktop.
+- Add a Redro installer wrapper that launches `liveinst` when available or Anaconda's live-install mode, plus application-menu and desktop launchers.
+- Put all three approved Redro wallpapers in `/usr/share/backgrounds/redro/`; add a one-time KDE wallpaper initializer that preserves later user changes.
+- Add a Redro icon-theme overlay inheriting Breeze Dark, including Redro launcher icon names.
+- Replace the Plymouth spinner watermark with the Redro logo, select the spinner theme, and rebuild the initramfs.
+- Set `NAME` and `PRETTY_NAME` in the upstream os-release payload to Redro OS while retaining Fedora's `ID=fedora` for package-manager compatibility.
+- Include KDialog, Anaconda GUI, and Plymouth spinner dependencies; exclude Fedora background payloads from the live image.
+- Add regression checks for the desktop scripts, launcher assets, required packages, and wallpaper/splash integration. The ISO build workflow now watches `build/core/desktop/**`.
+
+QEMU diagnostics were also improved: the TTY login detector accepts the Redro MOTD as evidence of successful PAM login when OCR misreads the shell prompt, then runs a read-only identity probe and captures SDDM state, journal, session files, failed units, and wallpaper utility availability. Keypress spacing and per-command capture delays were increased to reduce OCR/input loss.
+
+CI state at handoff:
+- Build run `50039341997` started on the initial desktop integration commit `84c01a719d22ea8f59ab68de9e68aa5d4e9a377d`; it was still running when this note was written. It includes the Redro Welcome/installer/wallpaper/splash changes but predates the final icon overlay and test refinements.
+- A build for the latest source commit `c3dd1c465e879d06ec287ed76ddf768b13c84055` is queued as run `50039805910`.
+- QEMU run `50038294871` is still reported in progress while testing the previous verified ISO 49. It was started before the final SDDM diagnostic-command and keyboard-delay refinements. Main-branch QEMU run `50038652939` is queued to use the newer test script.
+- No new ISO from these changes has completed size validation, and no new live boot or installer test has passed yet.
+
+Do not mark branding, desktop boot, installer, installed-system security, or release gates as passed until the latest build artifact is booted in BIOS and UEFI and Anaconda is tested only against a fresh disposable VM disk. If the Plymouth initramfs rebuild, package resolution, or strict ISO size check fails, fix the exact logged cause before proceeding.
