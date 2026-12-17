@@ -19,8 +19,6 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
-EXPECTED_ISO_SIZE = 1_943_545_856
-EXPECTED_ISO_SHA256 = "fe05687a7cb72b46e7f00505bb8eab5569bc1d23d16aa48c51db52d1960df9ac"
 BOOT_CHECKPOINT_SECONDS = (15, 60, 180, 300, 540)
 
 
@@ -397,8 +395,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--firmware", choices=("bios", "uefi"), required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--timeout-seconds", type=int, default=1200)
-    parser.add_argument("--expected-size", type=int, default=EXPECTED_ISO_SIZE)
-    parser.add_argument("--expected-sha256", default=EXPECTED_ISO_SHA256)
+    parser.add_argument("--expected-size", type=int, required=True)
+    parser.add_argument("--expected-sha256", required=True)
     parser.add_argument("--ovmf-code", type=Path)
     parser.add_argument("--ovmf-vars", type=Path)
     return parser.parse_args()
