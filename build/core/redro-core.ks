@@ -64,9 +64,11 @@ wireplumber
 alsa-utils
 udisks2
 anaconda
+anaconda-gui
 anaconda-tui
 dracut-live
 isomd5sum
+plymouth-theme-spinner
 kernel
 grub2-pc-modules
 grub2-efi-x64
