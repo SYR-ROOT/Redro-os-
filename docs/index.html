@@ -2,179 +2,168 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#0b0b0d">
-  <meta name="description" content="Redro OS مشروع لينكس مفتوح قيد التطوير، يجمع بين العمل البشري وأدوات الذكاء الاصطناعي، مع إصداري Fedora KDE وDebian XFCE.">
-  <title>Redro OS — مشروع لينكس بتعاون بشري وذكاء اصطناعي</title>
-  <link rel="icon" href="../assets/images/logo%20for%20start.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7f1">
+  <meta name="description" content="Redro OS مشروع لينكس مفتوح قيد التطوير، بهوية مستقلة ومساران مخططان: Fedora مع KDE Plasma وDebian مع XFCE.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Redro OS — لينكس بطابعك">
+  <meta property="og:description" content="مشروع لينكس مفتوح يُبنى خطوة بخطوة. تابع حالة التطوير وساهم في تشكيل التجربة.">
+  <meta property="og:image" content="https://mhamedshasho.github.io/Redro-os-/assets/images/wallpaper-2.webp">
+  <link rel="canonical" href="https://mhamedshasho.github.io/Redro-os-/">
+  <link rel="icon" href="assets/images/logo-for-start.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="site.css">
   <script defer src="site.js"></script>
+  <title>Redro OS — لينكس بطابعك</title>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#home" aria-label="الصفحة الرئيسية لـ Redro OS">
-      <img src="../assets/images/logo%20for%20start.png" alt="شعار Redro">
-      <span>REDRO<span class="brand-os">OS</span></span>
-    </a>
-    <nav class="nav" aria-label="التنقل الرئيسي">
-      <a href="#editions">الإصدارات</a>
-      <a href="#progress">حالة التطوير</a>
-      <a href="#downloads">التنزيل</a>
-      <a href="#vision">الرؤية</a>
-      <a href="#roadmap">خارطة الطريق</a>
-      <a href="#community">المجتمع</a>
-    </nav>
-    <div class="nav-actions">
-      <a class="github-link" href="https://github.com/mhamedshasho/Redro-os-" target="_blank" rel="noreferrer">مستودع المشروع <span>↗</span></a>
-      <button class="menu-toggle" id="menuToggle" aria-label="فتح القائمة" aria-expanded="false">☰</button>
+  <a class="skip-link" href="#main">انتقل إلى المحتوى</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#home" aria-label="Redro OS — الصفحة الرئيسية">
+        <img src="assets/images/logo-for-start.webp" alt="" width="42" height="42">
+        <span class="brand-name">Redro <span>OS</span></span>
+      </a>
+      <button class="menu-toggle" id="menuToggle" aria-label="فتح القائمة" aria-controls="primaryNav" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="nav" id="primaryNav" aria-label="التنقل الرئيسي">
+        <a href="#editions">الإصدارات</a>
+        <a href="#status">حالة التطوير</a>
+        <a href="#about">عن Redro</a>
+        <a href="#roadmap">الخطوات القادمة</a>
+        <a class="nav-github" href="https://github.com/mhamedshasho/Redro-os-" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
     </div>
   </header>
 
-  <main id="home">
-    <section class="hero wrap">
+  <main id="main">
+    <section class="hero section-wrap" id="home" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <div class="eyebrow"><span class="pulse"></span><span>مشروع لينكس مفتوح وقيد التطوير</span></div>
-        <h1>نظام يُبنى<br>بشغف، <em>خطوة بخطوة.</em></h1>
-        <p class="hero-lead">Redro OS مشروع لتقديم تجربة لينكس عملية ومألوفة، بهوية مستقلة، وأساس تقني يعتمد على توزيعات موثوقة. ما تراه هنا هو رحلة تطوير حقيقية، لا إعلان عن إصدار مكتمل.</p>
+        <div class="eyebrow"><span class="status-dot" aria-hidden="true"></span> مشروع لينكس مفتوح · قيد التطوير</div>
+        <h1 id="hero-title">لينكس، بإحساس<br><em>أبسط وأقرب إليك.</em></h1>
+        <p class="hero-lead">Redro OS مشروع لتقديم تجربة لينكس عملية ومألوفة، بهوية مستقلة وأساس تقني موثوق. نبنيه خطوة بخطوة، ونشارك التقدم والملفات التجريبية كما هي — بلا ادعاء جاهزية مبكرة.</p>
         <div class="hero-actions">
-          <a class="button button-primary" href="#progress">تابع التقدم <span>↘</span></a>
-          <a class="button button-quiet" href="https://github.com/mhamedshasho/Redro-os-" target="_blank" rel="noreferrer">افتح الشيفرة ↗</a>
+          <a class="button button-primary" href="#status">اكتشف حالة المشروع <span aria-hidden="true">↓</span></a>
+          <a class="button button-secondary" href="https://github.com/mhamedshasho/Redro-os-" target="_blank" rel="noopener noreferrer">تصفّح الشيفرة <span aria-hidden="true">↗</span></a>
         </div>
-        <div class="hero-meta"><span>تطوير بشري بمساعدة الذكاء الاصطناعي</span><span class="meta-line"></span><span>FEDORA · DEBIAN</span></div>
+        <div class="hero-facts" aria-label="تقنيات المشروع">
+          <span><b>Fedora</b> · KDE Plasma</span>
+          <span class="fact-separator" aria-hidden="true"></span>
+          <span><b>Debian</b> · XFCE لاحقاً</span>
+        </div>
       </div>
-      <aside class="hero-panel" aria-label="ملخص المشروع">
-        <div class="panel-top"><span>REDRO OS / PROJECT STATUS</span><span class="live-dot">● قيد العمل</span></div>
-        <div class="hero-monogram">R<span>.</span></div>
-        <div class="panel-divider"></div>
-        <div class="hero-panel-bottom"><div><strong>02</strong><small>إصداران مخططان</small></div><div><strong>01</strong><small>مسار بناء نشط</small></div><div><strong>∞</strong><small>مجال للتحسين</small></div></div>
+
+      <aside class="hero-visual" aria-label="الهوية البصرية لـ Redro OS">
+        <div class="visual-window">
+          <div class="window-bar" aria-hidden="true"><span class="window-dots"><i></i><i></i><i></i></span><span>redro-os · project</span><span class="window-mark">R</span></div>
+          <img class="wallpaper" src="assets/images/wallpaper-2.webp" alt="خلفية Redro OS بالأسود والأحمر" width="1672" height="941">
+          <div class="visual-caption"><span class="caption-mark">R</span><span><strong>هوية Redro</strong><small>فنّ بصري للمشروع</small></span><span class="caption-arrow" aria-hidden="true">↗</span></div>
+        </div>
+        <div class="floating-note"><span class="note-icon" aria-hidden="true">✓</span><span><strong>مفتوح المصدر</strong><small>تابع العمل وشارك برأيك</small></span></div>
+        <span class="visual-orbit orbit-one" aria-hidden="true"></span>
+        <span class="visual-orbit orbit-two" aria-hidden="true"></span>
       </aside>
     </section>
 
-    <section class="principle-strip">
-      <div class="wrap strip-inner">
-        <span>أساسان مستقلان</span>
-        <strong>FEDORA LINUX 45</strong><b>×</b><strong>DEBIAN GNU/LINUX</strong><b>×</b><strong>REDRO IDENTITY</strong>
+    <section class="principles-band" aria-label="مبادئ Redro OS">
+      <div class="section-wrap principles-inner">
+        <span class="band-intro">رؤية واحدة، خيارات لينكس متعددة</span>
+        <span><i aria-hidden="true">01</i> تجربة مألوفة</span>
+        <span><i aria-hidden="true">02</i> مكونات أصلية</span>
+        <span><i aria-hidden="true">03</i> تطوير مسؤول</span>
       </div>
     </section>
 
-    <section class="section wrap" id="editions">
+    <section class="content-section section-wrap" id="editions" aria-labelledby="editions-title">
       <div class="section-heading">
-        <div><div class="eyebrow">إصدارات المشروع</div><h2>أساسان، <em>وهوية واحدة.</em></h2></div>
-        <p>كل إصدار يتبع منظومة التوزيعة التي بُني عليها. لن نخلط المستودعات أو أدوات إدارة الحزم بين Fedora وDebian.</p>
+        <div><span class="section-kicker">إصدارات المشروع</span><h2 id="editions-title">أساسان مختلفان.<br><em>هوية Redro واحدة.</em></h2></div>
+        <p>كل إصدار يتبع أدوات ومستودعات التوزيعة التي يستند إليها. لا نخلط بين منظومتي Fedora وDebian.</p>
       </div>
       <div class="edition-grid">
-        <article class="edition-card featured">
-          <div class="card-top"><span class="edition-index">01 / الأولوية الحالية</span><span class="status status-progress">قيد البناء والاختبار</span></div>
-          <div class="edition-symbol fedora-symbol">F</div>
+        <article class="edition-card edition-current">
+          <div class="edition-card-top"><span class="edition-index">الأولوية الحالية</span><span class="pill pill-progress"><i aria-hidden="true"></i> تجريبي · قيد التحقق</span></div>
+          <div class="edition-logo fedora-logo" aria-hidden="true">F</div>
           <h3>Redro OS Core</h3>
-          <p class="edition-subtitle">Fedora Linux 45 <span>·</span> KDE Plasma</p>
-          <p>الإصدار الرئيسي الذي يتركز عليه العمل حالياً. يجري تطوير ملف Kickstart، واختيار الحزم، وبناء صورة النظام، وفحص ملفات الإقلاع وحجم ISO.</p>
-          <div class="tag-row"><span>KDE Plasma</span><span>Fedora 45</span><span>بناء آلي</span><span>تحقق من ISO</span></div>
-          <a class="text-link" href="https://github.com/mhamedshasho/Redro-os-/tree/work/core-iso-build" target="_blank" rel="noreferrer">تابع فرع بناء Core ↗</a>
+          <p class="edition-platform">Fedora Linux 45 <span aria-hidden="true">·</span> KDE Plasma</p>
+          <p class="edition-description">المسار الرئيسي للمشروع. نتحقق من الإقلاع الحي وتجربة سطح المكتب قبل أي إصدار عام.</p>
+          <div class="tag-row"><span>Fedora</span><span>KDE Plasma</span><span>تجريبي</span></div>
+          <a class="text-link" href="https://github.com/mhamedshasho/Redro-os-/tree/work/core-iso-build" target="_blank" rel="noopener noreferrer">تابع تطوير Core <span aria-hidden="true">↗</span></a>
         </article>
-        <article class="edition-card">
-          <div class="card-top"><span class="edition-index">02 / المسار التالي</span><span class="status status-planned">مخطط — لم يبدأ خط البناء</span></div>
-          <div class="edition-symbol debian-symbol">D</div>
+        <article class="edition-card edition-planned">
+          <div class="edition-card-top"><span class="edition-index">المسار التالي</span><span class="pill pill-planned">مخطط · لم يبدأ البناء</span></div>
+          <div class="edition-logo debian-logo" aria-hidden="true">D</div>
           <h3>Redro OS Core Light</h3>
-          <p class="edition-subtitle">Debian GNU/Linux <span>·</span> XFCE</p>
-          <p>نسخة أخف للأجهزة ذات الموارد المحدودة. ستُبنى بشكل مستقل باستخدام أدوات Debian وحزمها ومستودعاتها، بعد تثبيت أساس Core.</p>
-          <div class="tag-row"><span>XFCE</span><span>Debian</span><span>خفيف</span><span>مسار مستقل</span></div>
-          <a class="text-link" href="https://github.com/mhamedshasho/Redro-os-/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noreferrer">اقرأ التصور المعماري ↗</a>
+          <p class="edition-platform">Debian GNU/Linux <span aria-hidden="true">·</span> XFCE</p>
+          <p class="edition-description">تصور لنسخة أخف للأجهزة محدودة الموارد، بمسار بناء مستقل بعد تثبيت أساس Core.</p>
+          <div class="tag-row"><span>Debian</span><span>XFCE</span><span>مستقبلي</span></div>
+          <a class="text-link" href="https://github.com/mhamedshasho/Redro-os-/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">اقرأ التصور المعماري <span aria-hidden="true">↗</span></a>
         </article>
       </div>
-      <p class="honesty-note"><span>!</span><span>لا يوجد حالياً إصدار نهائي أو ملف ISO معتمد للتنزيل. لن ننشر رابط تنزيل قبل اجتياز البناء والتحقق واختبارات التثبيت الفعلية.</span></p>
+      <div class="release-notice"><span class="notice-icon" aria-hidden="true">i</span><p><strong>أحدث نسخة منشورة: ISO 57 التجريبية.</strong> حجمها 1,946,347,520 بايت، وهي ليست إصداراً مستقراً. لم يُوثّق إقلاعها الرسومي بعد.</p><a class="notice-link" href="https://github.com/mhamedshasho/Redro-os-/releases/tag/redro-core-iso-57" target="_blank" rel="noopener noreferrer">عرض النسخة التجريبية <span aria-hidden="true">↗</span></a></div>
     </section>
 
-    <section class="progress-section" id="progress">
-      <div class="wrap">
-        <div class="section-heading">
-          <div><div class="eyebrow">لقطة هندسية موثقة</div><h2>التقدم كما هو، <em>بلا مبالغة.</em></h2></div>
-          <p>هذه الحالة مبنية على آخر سجل بناء موثق في المستودع، وليست وعداً بأن العمل انتهى أو أن النتيجة صالحة للتثبيت.</p>
+    <section class="status-section" id="status" aria-labelledby="status-title">
+      <div class="section-wrap">
+        <div class="section-heading status-heading">
+          <div><span class="section-kicker">شفافية قبل كل شيء</span><h2 id="status-title">التقدم الحقيقي،<br><em>بلا مبالغة.</em></h2></div>
+          <p>نشارك نتيجة الاختبار الأخيرة حتى عندما لا تكون كما نريد. هذه ليست علامة إصدار، بل صورة دقيقة لما تحقق وما لا يزال مفتوحاً.</p>
         </div>
-        <div class="build-summary">
-          <div class="build-summary-main">
-            <span class="summary-label">آخر بناء موثق · GitHub Actions #35</span>
-            <strong>تم إنشاء صورة ISO وفحص بنيتها</strong>
-            <p>اجتازت الصورة فحوصات ملفات النظام والإقلاع الأساسية، لكنها لم تجتز شرط الحجم الصارم.</p>
-            <a class="text-link" href="https://github.com/mhamedshasho/Redro-os-/actions/runs/49636631999" target="_blank" rel="noreferrer">عرض سجل البناء والتشخيصات ↗</a>
+        <div class="status-card">
+          <div class="status-card-main">
+            <div class="status-card-label"><span class="status-pulse" aria-hidden="true"></span> آخر إقلاع مكتمل فعلياً · QEMU #15 · 16 ديسمبر 2026</div>
+            <h3>نتيجة ISO 49 لم تحسم<br>إقلاع سطح المكتب</h3>
+            <p>في اختبار QEMU #15 أخفقت ISO 49 في بوابة اكتشاف سطح المكتب في BIOS وUEFI. نُشرت ISO 57 بعدها، لكن لم يُوثّق إقلاعها: أحدث تشغيل تشخيصي #19 استخدم ISO 49 وتخطّى خطوات BIOS وUEFI. لذلك لا توجد نتيجة إقلاع أحدث لـ ISO 57، وسبب إخفاق ISO 49 لم يُحسم.</p>
+            <a class="text-link" href="https://github.com/mhamedshasho/Redro-os-/actions/runs/49774494724" target="_blank" rel="noopener noreferrer">عرض سجل اختبار QEMU <span aria-hidden="true">↗</span></a>
           </div>
-          <div class="build-result"><span class="result-label">نتيجة شرط الحجم</span><strong>2.24 GB</strong><span class="result-fail">أعلى من الحد المطلوب</span></div>
+          <div class="status-rail" aria-label="ملخص الاختبارات">
+            <div class="status-row"><span class="status-symbol status-symbol-warn" aria-hidden="true">!</span><span><strong>ISO 49 · BIOS وUEFI</strong><small>اختبار سطح المكتب أخفق في QEMU #15</small></span><b class="state-open">غير متحقق</b></div>
+            <div class="status-row"><span class="status-symbol status-symbol-ok" aria-hidden="true">✓</span><span><strong>ISO 57 · أحدث صورة</strong><small>بناء تجريبي وحجم أقل من 2 GB</small></span><b class="state-done">متاحة</b></div>
+            <div class="status-row"><span class="status-symbol status-symbol-muted" aria-hidden="true">—</span><span><strong>التثبيت والأمان والتحديثات</strong><small>لم تُعتمد بعد ضمن اختبارات الإصدار</small></span><b class="state-pending">مفتوح</b></div>
+          </div>
         </div>
-        <div class="metric-grid">
-          <article class="metric-card"><span class="metric-value">2,239,905,792</span><span class="metric-title">حجم ISO بالبايت</span><p>الحد المطلوب أقل من 2,000,000,000 بايت.</p></article>
-          <article class="metric-card"><span class="metric-value">1,378</span><span class="metric-title">حزمة RPM في الصورة</span><p>تم استخراج قائمة الحزم من نظام SquashFS داخل الصورة.</p></article>
-          <article class="metric-card"><span class="metric-value">PASS</span><span class="metric-title">فحوصات البنية والإقلاع</span><p>تم التحقق آلياً من Kernel وInitramfs وملفات EFI ومدخلي BIOS وUEFI.</p></article>
-          <article class="metric-card"><span class="metric-value">OPEN</span><span class="metric-title">اختبارات الجهاز الافتراضي</span><p>الإقلاع والتثبيت والأمان والتحديثات لم تُعتمد بعد.</p></article>
-        </div>
-        <div class="progress-details">
-          <article><span class="detail-state done">منجز في خط البناء</span><h3>بنية بناء Fedora آلية</h3><p>استخدام Fedora 45 داخل حاوية Podman على GitHub Actions، مع تسجيل السجلات ومعلومات البناء.</p></article>
-          <article><span class="detail-state done">منجز في Build #35</span><h3>جرد الحزم والتحقق البنيوي</h3><p>استخراج جرد RPM من نظام SquashFS، وفحص ملفات النواة وinitramfs وملفات إقلاع UEFI وBIOS.</p></article>
-          <article><span class="detail-state active">العمل الجاري</span><h3>تقليل الحجم بمراجعة مسؤولة</h3><p>مراجعة مجموعات الحزم وأحجامها لتقليل الصورة دون التضحية بالتعريفات أو الأمان أو دعم الشبكة والإقلاع.</p></article>
-          <article><span class="detail-state pending">لم يُعتمد بعد</span><h3>الإقلاع والتثبيت في VM</h3><p>اختبار سطح المكتب والمثبت والمستخدم الدائم والصلاحيات والتحديثات داخل جهاز افتراضي تجريبي معزول.</p></article>
-        </div>
+        <p class="status-footnote">النسخة المتاحة تجريبية فقط. لا توجد نسخة مستقرة معتمدة؛ اختبر ISO 57 في جهاز افتراضي منفصل. <a href="https://github.com/mhamedshasho/Redro-os-/actions/runs/50038652939" target="_blank" rel="noopener noreferrer">تشغيل QEMU التشخيصي #19 تخطّى خطوات الإقلاع <span aria-hidden="true">↗</span></a></p>
       </div>
     </section>
 
-
-    <section class="download-section" id="downloads">
-      <div class="wrap download-layout">
-        <div class="download-intro"><div class="eyebrow">حرية اختيار طريقة التنزيل</div><h2>اتصالك ينقطع؟<br><em>لا تبدأ من الصفر.</em></h2><p>نخطط لتوفير أكثر من طريقة للحصول على ملفات Redro OS، حتى يتمكن المستخدم من اختيار الوسيلة الأنسب لاتصاله وظروفه.</p></div>
-        <div class="download-options">
-          <article class="download-option"><span class="download-number">01</span><div><h3>تنزيل مباشر لملف ISO</h3><p>رابط مباشر يمكن فتحه من المتصفح أو باستخدام مدير تنزيل يدعم استكمال التحميل مثل IDM، عندما يدعم الخادم استئناف التنزيل.</p><span class="download-label">خيار مخطط</span></div></article>
-          <article class="download-option"><span class="download-number">02</span><div><h3>ملف Torrent اختياري</h3><p>تنزيل مجزأ وقابل للاستكمال. إذا انقطع الإنترنت أو أُغلق الجهاز، يستطيع برنامج التورنت متابعة الأجزاء الناقصة عند عودة الاتصال وتوفر مصادر للملف.</p><span class="download-label">خيار مخطط</span></div></article>
-          <article class="download-option"><span class="download-number">03</span><div><h3>التحقق من سلامة الملف</h3><p>نخطط لنشر قيمة SHA256 لكل صورة، حتى يتمكن المستخدم من التأكد أن ملف ISO اكتمل ووصل دون تلف.</p><span class="download-label">ضمن خطة الإصدار</span></div></article>
-        </div>
-      </div>
-      <div class="wrap download-footnote"><span>!</span><p>هذه خيارات ضمن خطة التوزيع المستقبلية وليست روابط متاحة الآن. لن ننشر ملفات ISO أو Torrent قبل اجتياز البناء والاختبارات واعتماد الإصدار.</p></div>
-    </section>
-\n    <section class="experience-section" id="vision">
-      <div class="wrap experience-layout">
-        <div class="experience-intro"><div class="eyebrow">ما الذي نبنيه؟</div><h2>مألوف في الاستخدام.<br><em>أصيل في لينكس.</em></h2><p>Redro ليس نظاماً جديداً من الصفر ولا نسخة من Windows. إنه مشروع لتخصيص توزيعات لينكس ناضجة وتقديمها بتجربة متماسكة وواضحة.</p></div>
-        <div class="feature-list">
-          <article><span class="feature-number">01</span><div><h3>سطح مكتب عملي</h3><p>التركيز على إدارة الملفات والتطبيقات والنوافذ والإشعارات والمهام اليومية.</p></div></article>
-          <article><span class="feature-number">02</span><div><h3>أدوات النظام الأصلية</h3><p>الاعتماد على مكونات سطح المكتب والتطبيقات المعروفة بدلاً من إعادة اختراع أدوات موجودة دون حاجة.</p></div></article>
-          <article><span class="feature-number">03</span><div><h3>تحديثات آمنة من المصدر</h3><p>Fedora يتبع مستودعات Fedora، وDebian يتبع مستودعات Debian، مع الحفاظ على آليات التحديث الأصلية.</p></div></article>
-          <article><span class="feature-number">04</span><div><h3>دعم اللغة وسهولة الوصول</h3><p>الاهتمام بالعربية والخطوط وإمكانية الوصول، مع تصميم قابل للتوسع لمجتمع دولي.</p></div></article>
-        </div>
+    <section class="about-section section-wrap" id="about" aria-labelledby="about-title">
+      <div class="about-intro"><span class="section-kicker">ما الذي نبنيه؟</span><h2 id="about-title">مألوف في الاستخدام.<br><em>أصيل في لينكس.</em></h2><p>Redro ليس نظاماً جديداً من الصفر ولا نسخة من نظام آخر. إنه مشروع لتخصيص توزيعات لينكس ناضجة وتقديم تجربة متماسكة وواضحة.</p></div>
+      <div class="value-list">
+        <article><span class="value-number">01</span><div><h3>سطح مكتب عملي</h3><p>اهتمام بالملفات والتطبيقات والنوافذ والمهام اليومية، لا بالمظاهر وحدها.</p></div></article>
+        <article><span class="value-number">02</span><div><h3>أدوات لينكس الأصلية</h3><p>نبني على مكونات KDE وXFCE والتطبيقات المعروفة بدلاً من إعادة اختراعها.</p></div></article>
+        <article><span class="value-number">03</span><div><h3>دعم العربية وإمكانية الوصول</h3><p>اللغة والخطوط وسهولة الاستخدام جزء من التجربة، لا إضافات لاحقة.</p></div></article>
+        <article><span class="value-number">04</span><div><h3>قرارات بشرية واختبار مسؤول</h3><p>الأدوات تساعد على العمل؛ أما الاختيارات والمراجعة والمسؤولية فتبقى بشرية.</p></div></article>
       </div>
     </section>
 
-    <section class="collaboration-section">
-      <div class="wrap collaboration-layout">
-        <div><div class="eyebrow">كيف يُصنع Redro؟</div><h2>جهد بشري،<br><em>وأدوات ذكية.</em></h2></div>
-        <div class="collaboration-copy">
-          <p>Redro OS ثمرة تعاون بشري مدعوم بأدوات الذكاء الاصطناعي. الإنسان يحدد الرؤية والأولويات والهوية ويتخذ القرارات ويراجع النتائج، بينما تساعد أدوات الذكاء الاصطناعي في البرمجة والتحليل والتوثيق والاختبار وتسريع العمل.</p>
-          <p>نؤمن أن التقنية أداة تساعد على البناء، لكن قيمة المشروع تأتي من الفكرة والجهد والمراجعة والمسؤولية والشغف الذي يقف خلفه.</p>
-          <div class="collaboration-tags"><span>رؤية وقرارات بشرية</span><span>مساعدة الذكاء الاصطناعي</span><span>مراجعة واختبار مستمران</span></div>
-        </div>
+    <section class="roadmap-section" id="roadmap" aria-labelledby="roadmap-title">
+      <div class="section-wrap">
+        <div class="section-heading"><div><span class="section-kicker">من هنا إلى الأمام</span><h2 id="roadmap-title">الخطوة التالية،<br><em>ثم التي تليها.</em></h2></div><p>المشروع يتقدم وفق نتائج الاختبار. لا نضع مواعيد إصدار قبل أن تكون خطوات التحقق مكتملة.</p></div>
+        <ol class="roadmap-list">
+          <li class="roadmap-item roadmap-active"><span class="roadmap-step">01</span><div><span class="roadmap-state">قيد التحقيق</span><h3>فهم اختلاف نتائج الإقلاع</h3><p>جمع أدلة BIOS وUEFI عن الخدمة والجلسة والحزم وسجلات النظام قبل تعديل الصورة.</p></div></li>
+          <li class="roadmap-item"><span class="roadmap-step">02</span><div><span class="roadmap-state">بعد استقرار سطح المكتب</span><h3>اختبار التجربة كاملة</h3><p>التحقق من التفاعل والشبكة والتطبيقات الأساسية والتثبيت على قرص افتراضي تجريبي.</p></div></li>
+          <li class="roadmap-item"><span class="roadmap-step">03</span><div><span class="roadmap-state">مسار لاحق</span><h3>استكشاف Core Light</h3><p>دراسة مسار Debian مع XFCE بعد تثبيت متطلبات الجودة للإصدار الأساسي.</p></div></li>
+        </ol>
       </div>
     </section>
 
-    <section class="section wrap roadmap" id="roadmap">
-      <div class="section-heading"><div><div class="eyebrow">الخطوات القادمة</div><h2>نبني الأساس، <em>ثم نتوسع.</em></h2></div><p>المشروع كبير ويحتاج مراحل تطوير وتجربة، والعمل عليه كان مكثفاً خلال أسبوع من العمل الفعلي. لا نقيس التقدم بعدد الأيام فقط؛ الأهم أن نبني أساساً مستقراً ونختبره قبل تسليمه للناس. قد تتغير الأولويات وفق نتائج البناء والاختبارات.</p></div>
-      <div class="roadmap-grid">
-        <article><span class="roadmap-state">01 · الآن</span><h3>الوصول إلى ISO مطابق</h3><p>تحليل أحجام الحزم، تحسين اختيارها، وإعادة البناء حتى يصبح حجم الصورة أقل من الحد المطلوب مع الحفاظ على المكونات الأساسية.</p></article>
-        <article><span class="roadmap-state">02 · بعد البناء</span><h3>الاختبار والتحقق</h3><p>اختبار الإقلاع والتثبيت وسلامة إعدادات المستخدم والأمان والشبكة والصوت والتحديثات داخل أجهزة افتراضية.</p></article>
-        <article><span class="roadmap-state">03 · لاحقاً</span><h3>تطوير Core Light</h3><p>إعداد مسار Debian XFCE مستقل، ثم توحيد الهوية والتوثيق وتجربة المستخدم بين الإصدارين.</p></article>
-      </div>
-    </section>
-
-    <section class="community-section" id="community">
-      <div class="wrap community-inner">
-        <div><div class="eyebrow">المجتمع يصنع الفرق</div><h2>ساهم في بناء<br><em>Redro OS.</em></h2><p>المشروع مفتوح للمساهمين من مختلف البلدان والخلفيات. نرحب بالمختبرين ومطوري لينكس ومراجعي الحزم والمصممين والمترجمين وكل من لديه ملاحظة مفيدة.</p><a class="button button-primary" href="https://github.com/mhamedshasho/Redro-os-/issues" target="_blank" rel="noreferrer">شارك بملاحظاتك <span>↗</span></a></div>
-        <div class="community-panel"><div class="panel-mark">R</div><span class="panel-label">REDRO OS · OPEN PROJECT</span><h3>كل مساهمة<br>تدفعنا للأمام.</h3><ul><li>اختبر الصور التجريبية عند توفرها</li><li>أبلغ عن الأخطاء مع تفاصيلها</li><li>راجع التوافق والحزم</li><li>ساهم في البرمجة والتوثيق والترجمة</li></ul></div>
+    <section class="community-section" id="community" aria-labelledby="community-title">
+      <div class="section-wrap community-inner">
+        <div><span class="section-kicker">المجتمع يصنع الفرق</span><h2 id="community-title">ابنِ معنا،<br><em>على مهل وبإتقان.</em></h2><p>نرحب بالأفكار والاختبارات وملاحظات الاستخدام ومساهمات البرمجة والتوثيق والترجمة.</p><a class="button button-primary" href="https://github.com/mhamedshasho/Redro-os-/issues" target="_blank" rel="noopener noreferrer">شارك ملاحظتك <span aria-hidden="true">↗</span></a></div>
+        <aside class="community-card"><div class="community-card-mark" aria-hidden="true">R</div><span class="community-label">REDRO OS · مشروع مفتوح</span><h3>كل ملاحظة جيدة<br>تساعدنا نتحسن.</h3><ul><li>أبلغ عن مشكلة مع خطوات واضحة</li><li>شارك رأيك في تجربة الاستخدام</li><li>ساهم في الشيفرة أو التوثيق</li></ul></aside>
       </div>
     </section>
   </main>
 
-  <footer class="footer wrap">
-    <a class="brand footer-brand" href="#home"><img src="../assets/images/logo%20for%20start.png" alt=""><span>REDRO<span class="brand-os">OS</span></span></a>
-    <p>مشروع لينكس مفتوح يُبنى بالتعاون البشري وأدوات الذكاء الاصطناعي.</p>
-    <div><a href="https://github.com/mhamedshasho/Redro-os-" target="_blank" rel="noreferrer">GitHub ↗</a><a href="https://github.com/mhamedshasho/Redro-os-/tree/work/core-iso-build" target="_blank" rel="noreferrer">فرع التطوير ↗</a></div>
-    <small>© <span id="year"></span> REDRO OS · <span>تطوير مفتوح ومسؤول.</span></small>
+  <footer class="site-footer">
+    <div class="section-wrap footer-inner">
+      <a class="brand footer-brand" href="#home"><img src="assets/images/logo-for-start.webp" alt="" width="38" height="38"><span class="brand-name">Redro <span>OS</span></span></a>
+      <p>مشروع لينكس مفتوح يُبنى بشغف ومسؤولية.</p>
+      <div class="footer-links"><a href="https://github.com/mhamedshasho/Redro-os-" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a><a href="https://github.com/mhamedshasho/Redro-os-/issues" target="_blank" rel="noopener noreferrer">الملاحظات <span aria-hidden="true">↗</span></a></div>
+      <small>© <span id="year"></span> Redro OS · تطوير مفتوح ومسؤول</small>
+    </div>
   </footer>
 </body>
 </html>
